@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="extensions">
+  <defs>
+    <linearGradient id="fill" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#D5B3FF"/><stop offset="1" stop-color="#8261DB"/></linearGradient>
+  </defs>
+  <path d="M5 4h5.5v5.5H5z M13.5 4H19v5.5h-5.5z M5 13h5.5v5.5H5z M13.5 13H19v5.5h-5.5z" transform="translate(0 .8)" fill="#10192d" opacity=".32"/>
+  <path d="M5 4h5.5v5.5H5z M13.5 4H19v5.5h-5.5z M5 13h5.5v5.5H5z M13.5 13H19v5.5h-5.5z" fill="url(#fill)" stroke="#D5B3FF" stroke-opacity=".65" stroke-width=".65" stroke-linejoin="round"/>
+  <path d="M7 6h1 M15.5 6h1 M7 15h1 M15.5 15h1" fill="none" stroke="#263b5a" stroke-opacity=".86" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

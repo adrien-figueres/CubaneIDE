@@ -1,0 +1,499 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cubane.App.ViewModels"
+        xmlns:agents="using:Cubane.Core.Agents"
+        xmlns:views="using:Cubane.App.Views"
+        x:Class="Cubane.App.Views.AgentSettingsWindow"
+        x:DataType="vm:AgentSettingsViewModel"
+        Title="Paramètres des agents — Cubane"
+        Width="900" Height="640" MinWidth="640" MinHeight="540"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource CubaneWindowBrush}">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
+  </Window.KeyBindings>
+  <Window.Styles>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,10,0,4" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneErrorBrush}" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CubaneOverlayCornerRadius}" />
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style Selector="Border.warning">
+      <Setter Property="Background" Value="{DynamicResource CubaneWarningBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <views:CubaneTitleBar DockPanel.Dock="Top" ShowMinimizeButton="False" />
+    <!-- Boutons de validation -->
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="0,1,0,0" Padding="12,10"
+            Background="{DynamicResource CubanePanelBrush}">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBlock Classes="hint" VerticalAlignment="Center" Margin="0,0,12,0" TextWrapping="Wrap"
+                   Text="Les modifications sont appliquées à l'enregistrement. Cubane ne stocke aucun identifiant." />
+        <Button Grid.Column="1" Content="Annuler" Margin="0,0,8,0" Command="{Binding CancelCommand}" />
+        <Button Grid.Column="2" Classes="accent" Content="Enregistrer" Command="{Binding SaveCommand}" IsDefault="True" />
+      </Grid>
+    </Border>
+
+    <TabControl Margin="8,4,8,0">
+      <!-- ───────── Fournisseurs ───────── -->
+      <TabItem Header="Fournisseurs">
+        <Grid ColumnDefinitions="220,*">
+          <DockPanel Margin="0,4,12,8">
+            <Button DockPanel.Dock="Bottom" Content="Tout vérifier" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Margin="0,8,0,0" Command="{Binding CheckAllCommand}"
+                    ToolTip.Tip="Détecter à nouveau toutes les CLI (version, connexion, modes). Ne lance aucune session." />
+            <ListBox ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" Background="{DynamicResource CubanePanelBrush}"
+                     AutomationProperties.Name="Fournisseurs d'agents">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:AgentProviderSettingsItemViewModel">
+                  <StackPanel Margin="0,2">
+                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+                    <TextBlock Classes="hint" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+
+          <ScrollViewer Grid.Column="1" Padding="0,4,8,8">
+            <ContentControl Content="{Binding SelectedProvider}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:AgentProviderSettingsItemViewModel">
+                  <StackPanel>
+                    <!-- État détecté -->
+                    <Border Classes="card">
+                      <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                          <TextBlock Classes="h2" Text="{Binding DisplayName}" VerticalAlignment="Center" />
+                          <Button Grid.Column="1" Content="Vérifier" Margin="0,0,8,0" Command="{Binding CheckCommand}"
+                                  IsEnabled="{Binding !IsChecking}"
+                                  ToolTip.Tip="Lit la version, l'état de connexion et les options de la CLI installée" />
+                          <Button Grid.Column="2" Content="Se connecter…" Command="{Binding LoginCommand}"
+                                  IsEnabled="{Binding CanLogin}" IsVisible="{Binding SupportsLogin}"
+                                  ToolTip.Tip="Ouvre le parcours de connexion officiel dans un terminal externe" />
+                        </Grid>
+                        <TextBlock Classes="hint" Text="{Binding IntegrationText}" />
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0,6,0,0">
+                          <TextBlock Text="État :" Margin="0,0,8,2" Classes="hint" />
+                          <SelectableTextBlock Grid.Column="1" Text="{Binding StatusText}" TextWrapping="Wrap" />
+                          <TextBlock Grid.Row="1" Text="Connexion :" Margin="0,0,8,0" Classes="hint" />
+                          <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AuthText}" TextWrapping="Wrap" />
+                        </Grid>
+                        <TextBlock Classes="error" Text="{Binding ErrorText}" IsVisible="{Binding HasError}" />
+                        <TextBlock Classes="hint" Text="{Binding InstallHint}" IsVisible="{Binding IsMissing}" />
+                        <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <Border Classes="warning">
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" />
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+
+                    <!-- Exécutable -->
+                    <Border Classes="card">
+                      <StackPanel>
+                        <TextBlock Classes="label" Margin="0,0,0,4" Text="Chemin de l'exécutable" />
+                        <!-- Le champ prend toute la largeur ; les boutons dessous, pour rester lisible en fenêtre étroite. -->
+                        <TextBox Text="{Binding ExecutablePathText}" PlaceholderText="Vide = détection automatique"
+                                 AutomationProperties.Name="Chemin de l'exécutable" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                          <Button Content="Parcourir…" Command="{Binding BrowseCommand}" />
+                          <Button Content="Réinitialiser" Command="{Binding ResetPathCommand}"
+                                  ToolTip.Tip="Revenir à la détection automatique" />
+                        </StackPanel>
+                        <TextBlock Classes="error" Margin="0,4,0,0" Text="{Binding ExecutablePathError}"
+                                   IsVisible="{Binding ExecutablePathError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="hint" Margin="0,4,0,0" Text="{Binding EffectivePathText}" />
+                      </StackPanel>
+                    </Border>
+
+                    <!-- Options de session -->
+                    <Border Classes="card">
+                      <StackPanel>
+                        <TextBlock Classes="label" Margin="0,0,0,4" Text="Options par défaut des sessions" />
+                        <TextBlock Classes="hint" IsVisible="{Binding HasNoAgentOptions}"
+                                   Text="Indisponibles : Cubane n'intègre pas encore les sessions de ce fournisseur." />
+
+                        <StackPanel IsVisible="{Binding SupportsPermissionModes}">
+                          <TextBlock Classes="label" Text="Mode d'autorisation" />
+                          <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding PermissionModes}"
+                                    SelectedItem="{Binding SelectedPermissionMode}" AutomationProperties.Name="Mode d'autorisation par défaut">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate x:DataType="agents:PermissionModeInfo">
+                                <TextBlock Text="{Binding Label}" />
+                              </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                          <TextBlock Classes="hint" Margin="0,4,0,0" Text="{Binding SelectedPermissionMode.Description, FallbackValue=''}" />
+                          <TextBlock Classes="hint" Margin="0,4,0,0" Text="{Binding PermissionModesHint}" />
+                          <Border Classes="warning" IsVisible="{Binding IsDangerousModeSelected}">
+                            <TextBlock TextWrapping="Wrap" FontSize="12"
+                                       Text="⚠ Mode automatique : l'agent décide lui-même du risque de chaque action, sans vous demander. Une confirmation sera demandée à l'enregistrement." />
+                          </Border>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding SupportsModelSelection}">
+                          <TextBlock Classes="label" Text="Modèle" />
+                          <StackPanel DataContext="{Binding ModelSelector}" x:DataType="vm:ModelSelectorViewModel" Spacing="4">
+                            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}"
+                                      AutomationProperties.Name="Modèle par défaut">
+                              <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="agents:ModelChoice">
+                                  <TextBlock Text="{Binding Label}" />
+                                </DataTemplate>
+                              </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBox Text="{Binding CustomModel}" IsVisible="{Binding IsCustom}"
+                                     PlaceholderText="Identifiant ou alias indiqué par la documentation de la CLI (ex. claude-sonnet-5-5)"
+                                     AutomationProperties.Name="Modèle personnalisé" />
+                            <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+                            <TextBlock Classes="hint" Text="{Binding Description}" />
+                            <TextBlock Classes="hint"
+                                       Text="Modifiable aussi dans la saisie de la conversation ; appliqué dès le prochain message, y compris dans une session en cours." />
+                          </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding SupportsToolAllowList}">
+                          <TextBlock Classes="label" Text="Outils autorisés" />
+                          <TextBox Text="{Binding AllowedTools}" PlaceholderText="Ex. Read, Grep, Bash(git log:*) — séparés par des virgules"
+                                   AutomationProperties.Name="Outils autorisés" />
+                          <TextBlock Classes="hint" Margin="0,4,0,0"
+                                     Text="Ces outils sont utilisables sans approbation, quel que soit le mode. Laissez vide pour ne rien préautoriser." />
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+
+                    <!-- Capacités -->
+                    <Border Classes="card">
+                      <StackPanel>
+                        <TextBlock Classes="label" Margin="0,0,0,4" Text="Capacités dans Cubane" />
+                        <ItemsControl ItemsSource="{Binding CapabilityLines}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <TextBlock Text="{Binding}" FontSize="12" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="hint" Margin="0,8,0,0" Text="{Binding UsageNotice}" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Fichiers des agents">
+        <ScrollViewer>
+          <StackPanel Margin="16" Spacing="12">
+            <TextBlock Classes="h2" Text="Instructions et configuration" />
+            <TextBlock TextWrapping="Wrap" Text="Créez ou modifiez les fichiers natifs de Claude Code, Codex et Gemini CLI : CLAUDE.md, AGENTS.md, GEMINI.md, settings.json et config.toml." />
+            <TextBlock Classes="hint" Text="Choisissez la portée (projet ou utilisateur), consultez le chemin exact et la documentation officielle, puis rédigez les instructions avec le formulaire guidé ou l’éditeur. Les fichiers existants sont chargés tels quels ; un modèle ne s’applique jamais automatiquement." />
+            <Button Content="Configurer les fichiers des agents…" Command="{Binding OpenAgentFilesCommand}" HorizontalAlignment="Left" />
+            <TextBlock Classes="hint" Text="Ces fichiers s’enregistrent séparément dans leur éditeur, avec confirmation. Le bouton Annuler de cette fenêtre ne revient pas sur les fichiers déjà enregistrés. Pour vérifier leur prise en compte par l’agent, ouvrez ensuite une nouvelle conversation." />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ───────── Catalogue (§3.3.2) ───────── -->
+      <TabItem Header="Catalogue">
+        <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,Auto,*">
+          <TextBlock Grid.ColumnSpan="2" Classes="hint" Margin="0,4,0,6" Text="{Binding Catalog.CatalogText}" />
+          <!-- Actions globales sur une ligne (repliée si la fenêtre est étroite) : la liste garde toute la hauteur. -->
+          <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,8" DataContext="{Binding Catalog}" x:DataType="vm:AgentCliCatalogViewModel">
+            <Button Content="Détecter les installations" Margin="0,0,8,4" Command="{Binding DetectAllCommand}" IsEnabled="{Binding !IsDetectingAll}"
+                    ToolTip.Tip="Cherche chaque outil dans le PATH et les emplacements documentés et lit sa version. N'installe rien et ne lance aucune session." />
+            <Button Content="Rechercher les mises à jour" Margin="0,0,8,4" Command="{Binding CheckAllUpdatesCommand}" IsEnabled="{Binding !IsCheckingAll}"
+                    ToolTip.Tip="Interroge le registre officiel de chaque outil installé (npm, PyPI). Ne transmet que le nom du paquet et n'installe rien." />
+            <Button Content="Ajouter une CLI personnalisée…" Margin="0,0,16,4" Command="{Binding AddCustomCommand}"
+                    ToolTip.Tip="Outil absent du catalogue : nom, exécutable et arguments de version. Détection et lancement en terminal seulement." />
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+              <CheckBox Content="Recherche automatique" IsChecked="{Binding UpdateCheckEnabled}" VerticalAlignment="Center"
+                        ToolTip.Tip="Rechercher les mises à jour automatiquement. Désactivé par défaut. Seulement quand Cubane est ouvert ; ne fait que rechercher, sans rien installer." />
+              <ComboBox MinWidth="150" ItemsSource="{Binding IntervalChoices}" SelectedItem="{Binding SelectedInterval}" VerticalAlignment="Center"
+                        IsEnabled="{Binding UpdateCheckEnabled}" AutomationProperties.Name="Fréquence de la recherche automatique" />
+              <TextBlock Classes="hint" VerticalAlignment="Center" Text="{Binding LastRunText}" />
+            </StackPanel>
+          </WrapPanel>
+          <DockPanel Grid.Row="2" Margin="0,0,12,8" DataContext="{Binding Catalog}" x:DataType="vm:AgentCliCatalogViewModel">
+            <TextBox DockPanel.Dock="Top" Text="{Binding Query}" PlaceholderText="Rechercher un agent, un éditeur…"
+                     AutomationProperties.Name="Rechercher dans le catalogue" />
+            <ComboBox DockPanel.Dock="Top" Margin="0,6,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Filters}"
+                      SelectedItem="{Binding SelectedFilter}" AutomationProperties.Name="Filtre du catalogue">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:AgentCliFilterChoice">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock DockPanel.Dock="Bottom" Classes="error" Margin="0,6,0,0" Text="{Binding StoreError}" TextWrapping="Wrap"
+                       IsVisible="{Binding StoreError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock DockPanel.Dock="Bottom" Classes="hint" Margin="0,6,0,0" Text="{Binding CountText}" />
+            <Panel Margin="0,6,0,0">
+              <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedEntry}" Background="{DynamicResource CubanePanelBrush}"
+                       AutomationProperties.Name="Agents du catalogue">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AgentCliEntryViewModel">
+                    <StackPanel Margin="0,2">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                      <TextBlock Classes="hint" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                 ToolTip.Tip="{Binding StatusText}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Classes="hint" Margin="10" TextWrapping="Wrap" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" />
+            </Panel>
+          </DockPanel>
+
+          <ScrollViewer Grid.Row="2" Grid.Column="1" Padding="0,0,8,8">
+            <ContentControl Content="{Binding Catalog.SelectedEntry}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="vm:AgentCliEntryViewModel">
+                  <StackPanel>
+                    <Border Classes="card">
+                      <StackPanel Spacing="4">
+                        <SelectableTextBlock Classes="h2" Text="{Binding Header}" TextWrapping="Wrap" />
+                        <WrapPanel Margin="0,4,0,0">
+                          <Button Content="Détecter" Margin="0,0,8,4" Command="{Binding DetectCommand}"
+                                  IsEnabled="{Binding !IsDetecting}" ToolTip.Tip="Recherche locale de cet outil et de sa version" />
+                          <Button Content="Rechercher les mises à jour" Margin="0,0,8,4" Command="{Binding CheckUpdatesCommand}"
+                                  IsEnabled="{Binding CanCheckUpdates}"
+                                  ToolTip.Tip="Interroge le registre officiel correspondant à l'origine de chaque installation détectée" />
+                          <Button Content="Documentation" Margin="0,0,8,4" Command="{Binding OpenDocsCommand}"
+                                  IsVisible="{Binding HasDocs}" ToolTip.Tip="{Binding DocsUrl}" />
+                          <Button Content="Ouvrir dans un terminal" Margin="0,0,8,4" Command="{Binding OpenInTerminalCommand}"
+                                  IsVisible="{Binding CanOpenInTerminal}" ToolTip.Tip="Lance l'outil dans un terminal externe" />
+                          <Button Content="Retirer…" Margin="0,0,8,4" Command="{Binding RemoveCustomCommand}" IsVisible="{Binding IsCustom}" />
+                        </WrapPanel>
+                        <TextBlock Classes="hint" Text="{Binding IntegrationText}" />
+                        <Border Classes="warning" IsVisible="{Binding IsCustom}">
+                          <TextBlock Text="{Binding CustomText}" TextWrapping="Wrap" FontSize="12" />
+                        </Border>
+                        <SelectableTextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+                        <TextBlock Classes="hint" Text="{Binding CheckedText}" />
+                        <TextBlock Classes="hint" Text="{Binding ExecutablesText}" />
+                        <Border Classes="warning" IsVisible="{Binding HasOperationMessage}">
+                          <StackPanel Spacing="6">
+                            <SelectableTextBlock Text="{Binding OperationMessage}" TextWrapping="Wrap" FontSize="12" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPendingOperation}">
+                              <Button Content="Vérifier le résultat" Command="{Binding VerifyResultCommand}"
+                                      ToolTip.Tip="Recherche à nouveau l'exécutable et sa version pour savoir si l'opération a réussi" />
+                              <Button Content="Abandonner le suivi" Command="{Binding AbandonOperationCommand}" />
+                            </StackPanel>
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                    </Border>
+
+                    <Border Classes="card" IsVisible="{Binding IsCatalogEntry}">
+                      <StackPanel>
+                        <TextBlock Classes="label" Margin="0,0,0,4" Text="Télécharger et installer" />
+                        <TextBlock Classes="hint" Text="Le téléchargement utilise le gestionnaire officiel dans un terminal externe. Une confirmation présente la source et la commande avant le lancement." />
+                        <Button Content="Téléchargement officiel…" Command="{Binding OpenDocsCommand}" IsVisible="{Binding HasDocs}"
+                                HorizontalAlignment="Left" Margin="0,4,0,6" ToolTip.Tip="Ouvre les instructions de téléchargement et d’installation de l’éditeur dans le navigateur" />
+                        <TextBlock Classes="hint" Text="{Binding InstallUnavailableText}" IsVisible="{Binding !HasInstallChoices}" />
+                        <ItemsControl ItemsSource="{Binding InstallChoices}" IsVisible="{Binding HasInstallChoices}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CliInstallChoiceViewModel">
+                              <StackPanel Spacing="4" Margin="0,2">
+                                <Button Content="{Binding Label}" Command="{Binding InstallCommand}"
+                                        ToolTip.Tip="Affiche la source, la commande et les droits nécessaires, puis lance l'installation dans un terminal externe après confirmation" />
+                                <TextBlock Classes="hint" VerticalAlignment="Center" Text="{Binding Detail}" />
+                              </StackPanel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+
+                    <Border Classes="card" IsVisible="{Binding HasInstallations}">
+                      <StackPanel>
+                        <TextBlock Classes="label" Margin="0,0,0,4" Text="Installations trouvées" />
+                        <TextBlock Classes="hint" IsVisible="{Binding HasMultiple}"
+                                   Text="Plusieurs installations : Cubane utilise la première. « Utiliser celle-ci » l'impose dans les réglages (appliqué à l'enregistrement)." />
+                        <ItemsControl ItemsSource="{Binding Installations}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CliInstallationViewModel">
+                              <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                                <StackPanel>
+                                  <SelectableTextBlock Text="{Binding Path}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                  <SelectableTextBlock Text="{Binding ResolvedText}" TextWrapping="Wrap" FontSize="12"
+                                                       Foreground="{DynamicResource CubaneMutedBrush}"
+                                                       IsVisible="{Binding ResolvedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                  <TextBlock Classes="hint" Text="{Binding Summary}" />
+                                  <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                  <Border Classes="warning" IsVisible="{Binding IdentityWarning, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <TextBlock Text="{Binding IdentityWarning}" TextWrapping="Wrap" FontSize="12" />
+                                  </Border>
+                                  <SelectableTextBlock Text="{Binding UpdateText}" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0"
+                                                       IsVisible="{Binding UpdateText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                  <SelectableTextBlock Text="{Binding UpdateSourceText}" TextWrapping="Wrap" FontSize="11"
+                                                       Foreground="{DynamicResource CubaneMutedBrush}"
+                                                       IsVisible="{Binding UpdateSourceText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                  <TextBlock Text="{Binding StaleText}" TextWrapping="Wrap" FontSize="11" FontStyle="Italic"
+                                             Foreground="{DynamicResource CubaneMutedBrush}"
+                                             IsVisible="{Binding StaleText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="4" VerticalAlignment="Top">
+                                  <Button Content="Mettre à jour" Classes="accent" IsVisible="{Binding CanUpdate}" Command="{Binding UpdateCommand}"
+                                          ToolTip.Tip="Avec le gestionnaire qui a installé cet exécutable, dans un terminal externe, après confirmation" />
+                                  <Button Content="Utiliser celle-ci" IsVisible="{Binding CanUse}" Command="{Binding UseCommand}" />
+                                </StackPanel>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+
+                    <Border Classes="card" IsVisible="{Binding IsCatalogEntry}">
+                      <StackPanel>
+                        <TextBlock Classes="label" Margin="0,0,0,4" Text="Plateformes" />
+                        <ItemsControl ItemsSource="{Binding PlatformLines}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" /></DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="label" Text="Prérequis" />
+                        <ItemsControl ItemsSource="{Binding PrerequisiteLines}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" /></DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="label" Text="Authentification" />
+                        <TextBlock Text="{Binding AuthenticationText}" TextWrapping="Wrap" FontSize="12" />
+                        <TextBlock Classes="label" Text="Méthodes officielles d'installation" />
+                        <ItemsControl ItemsSource="{Binding InstallMethodLines}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" /></DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+
+      <!-- ───────── Général ───────── -->
+      <TabItem Header="Général">
+        <ScrollViewer Padding="0,4,8,8">
+          <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Classes="label" Margin="0,0,0,4" Text="Fournisseur par défaut" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Providers}" SelectedItem="{Binding DefaultProvider}"
+                          AutomationProperties.Name="Fournisseur par défaut">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AgentProviderSettingsItemViewModel">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="hint" Margin="0,4,0,0" Text="Fournisseur sélectionné à l'ouverture du panneau Agents et pour les nouvelles sessions." />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Classes="label" Margin="0,0,0,4" Text="Plan de l'agent" />
+                <CheckBox Content="Demander à l'agent de tenir une liste de tâches pour les demandes en plusieurs étapes"
+                          IsChecked="{Binding TaskListHint}" />
+                <TextBlock Classes="hint" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Claude Code reçoit une consigne : à partir de trois étapes ou de plusieurs fichiers, créer une tâche par étape et la faire avancer, pour que Cubane affiche son plan sous « En réflexion… ». Le travail peut être un peu plus long et consommer davantage de jetons ; l'agent reste libre de ne pas suivre la consigne. Pris en compte au prochain message." />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Classes="label" Margin="0,0,0,4" Text="Préfixe des conversations" />
+                <TextBox Text="{Binding TitlePrefix}" PlaceholderText="Ex. [{projet}] ou {semaine} ·" MaxLength="40"
+                         AutomationProperties.Name="Préfixe ajouté au titre des nouvelles conversations" />
+                <TextBlock Classes="error" Margin="0,4,0,0" Text="{Binding TitlePrefixError}" TextWrapping="Wrap"
+                           IsVisible="{Binding TitlePrefixError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="hint" Margin="0,4,0,0" Text="{Binding TitlePrefixPreview}" TextWrapping="Wrap" />
+                <TextBlock Classes="hint" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Ajouté automatiquement au titre de chaque nouvelle conversation, au premier message ; les conversations existantes ne sont pas renommées. Vide : aucun préfixe. Un projet peut avoir son propre préfixe ou n'en avoir aucun (clic droit sur le projet › Préfixe des conversations…). Variables :" />
+                <TextBlock Classes="hint" Margin="12,2,0,0" FontSize="12" Text="{Binding TitlePrefixVariables}" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Classes="label" Margin="0,0,0,4" Text="Historique des sessions" />
+                <CheckBox Content="Conserver l'historique local des sessions" IsChecked="{Binding HistoryEnabled}" />
+                <Grid ColumnDefinitions="Auto,120" Margin="0,8,0,0" IsEnabled="{Binding HistoryEnabled}">
+                  <TextBlock Text="Nombre maximal de sessions conservées :" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <TextBox Grid.Column="1" Text="{Binding HistoryMaxSessionsText}" AutomationProperties.Name="Nombre maximal de sessions conservées" />
+                </Grid>
+                <TextBlock Classes="error" Margin="0,4,0,0" Text="{Binding HistoryMaxSessionsError}"
+                           IsVisible="{Binding HistoryMaxSessionsError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="hint" Margin="0,6,0,0"
+                           Text="Les sessions les plus anciennes au-delà de cette limite sont supprimées. Les secrets reconnus sont masqués à l'écriture (heuristique)." />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                  <SelectableTextBlock Classes="hint" Text="{Binding HistoryDirectory}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12" />
+                  <Button Grid.Column="1" Content="Ouvrir le dossier" Margin="8,0,0,0" Command="{Binding OpenHistoryFolderCommand}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Classes="label" Margin="0,0,0,4" Text="Dossiers autorisés pour les agents" />
+                <TextBlock Classes="hint" Text="Cubane demande votre autorisation avant la première exécution d'un agent dans un dossier. Retirer un dossier ne supprime aucun fichier." />
+                <TextBlock Classes="hint" Margin="0,8,0,0" FontStyle="Italic" Text="Aucun dossier autorisé." IsVisible="{Binding HasNoTrustedFolders}" />
+                <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding TrustedFolders}" IsVisible="{Binding HasTrustedFolders}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                        <SelectableTextBlock Text="{Binding}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <Button Grid.Column="1" Content="Retirer…" Margin="8,0,0,0"
+                                Command="{Binding $parent[Window].((vm:AgentSettingsViewModel)DataContext).RemoveTrustedFolderCommand}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

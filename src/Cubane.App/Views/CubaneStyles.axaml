@@ -1,0 +1,497 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="CubaneDiffAddedBrush" Color="#86EFAC" />
+          <SolidColorBrush x:Key="CubaneDiffAddedBackgroundBrush" Color="#203A29" />
+          <SolidColorBrush x:Key="CubanePanelBrush" Color="#101012" />
+          <SolidColorBrush x:Key="CubaneEditorBrush" Color="#09090B" />
+          <SolidColorBrush x:Key="CubaneWindowBrush" Color="#09090B" />
+          <SolidColorBrush x:Key="CubaneConversationBrush" Color="#09090B" />
+          <SolidColorBrush x:Key="CubaneCardBrush" Color="#09090B" />
+          <SolidColorBrush x:Key="CubaneBubbleBrush" Color="#18181B" />
+          <SolidColorBrush x:Key="CubaneBorderBrush" Color="#27272A" />
+          <SolidColorBrush x:Key="CubaneStatusBrush" Color="#18181B" />
+          <SolidColorBrush x:Key="CubaneMutedBrush" Color="#A1A1AA" />
+          <SolidColorBrush x:Key="CubaneWarningBrush" Color="#5C4413" />
+          <SolidColorBrush x:Key="CubaneWarningTextBrush" Color="#E0B252" />
+          <SolidColorBrush x:Key="CubaneAccentBrush" Color="#FAFAFA" />
+          <SolidColorBrush x:Key="CubaneRailBrush" Color="#101012" />
+          <SolidColorBrush x:Key="CubaneSelectedBrush" Color="#27272A" />
+          <SolidColorBrush x:Key="CubaneIconBrush" Color="#A1A1AA" />
+          <SolidColorBrush x:Key="CubaneIconActiveBrush" Color="#FAFAFA" />
+          <SolidColorBrush x:Key="CubaneInputBrush" Color="#18181B" />
+          <SolidColorBrush x:Key="CubanePopupBrush" Color="#18181B" />
+          <SolidColorBrush x:Key="CubaneHoverBrush" Color="#303033" />
+          <SolidColorBrush x:Key="CubaneTextBrush" Color="#FAFAFA" />
+          <SolidColorBrush x:Key="CubaneAccentTextBrush" Color="#18181B" />
+          <SolidColorBrush x:Key="CubaneErrorBrush" Color="#E06C6C" />
+          <SolidColorBrush x:Key="CubaneErrorBackgroundBrush" Color="#22E06C6C" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="CubaneDiffAddedBrush" Color="#166534" />
+          <SolidColorBrush x:Key="CubaneDiffAddedBackgroundBrush" Color="#E3F5E8" />
+          <SolidColorBrush x:Key="CubanePanelBrush" Color="#FAFAFA" />
+          <SolidColorBrush x:Key="CubaneEditorBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CubaneWindowBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CubaneConversationBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CubaneCardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CubaneBubbleBrush" Color="#F4F4F5" />
+          <SolidColorBrush x:Key="CubaneBorderBrush" Color="#E4E4E7" />
+          <SolidColorBrush x:Key="CubaneStatusBrush" Color="#F4F4F5" />
+          <SolidColorBrush x:Key="CubaneMutedBrush" Color="#71717A" />
+          <SolidColorBrush x:Key="CubaneWarningBrush" Color="#FCEBC0" />
+          <SolidColorBrush x:Key="CubaneWarningTextBrush" Color="#8A5A00" />
+          <SolidColorBrush x:Key="CubaneAccentBrush" Color="#18181B" />
+          <SolidColorBrush x:Key="CubaneRailBrush" Color="#FAFAFA" />
+          <SolidColorBrush x:Key="CubaneSelectedBrush" Color="#F4F4F5" />
+          <SolidColorBrush x:Key="CubaneIconBrush" Color="#71717A" />
+          <SolidColorBrush x:Key="CubaneIconActiveBrush" Color="#18181B" />
+          <SolidColorBrush x:Key="CubaneInputBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CubanePopupBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CubaneHoverBrush" Color="#EAEAEB" />
+          <SolidColorBrush x:Key="CubaneTextBrush" Color="#18181B" />
+          <SolidColorBrush x:Key="CubaneAccentTextBrush" Color="#FAFAFA" />
+          <SolidColorBrush x:Key="CubaneErrorBrush" Color="#B3261E" />
+          <SolidColorBrush x:Key="CubaneErrorBackgroundBrush" Color="#22B3261E" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- Valeurs par défaut (thème Cubane) : ThemeManager les remplace au démarrage et à chaque changement de thème. -->
+      <CornerRadius x:Key="CubaneControlCornerRadius">6</CornerRadius>
+      <CornerRadius x:Key="CubaneOverlayCornerRadius">10</CornerRadius>
+      <CornerRadius x:Key="CubaneRowCornerRadius">6</CornerRadius>
+      <CornerRadius x:Key="CubaneBubbleCornerRadius">14</CornerRadius>
+      <Thickness x:Key="CubaneBorderThickness">1</Thickness>
+      <Thickness x:Key="CubaneShellInset">0</Thickness>
+      <Thickness x:Key="CubaneBubbleOutline">0</Thickness>
+      <x:Boolean x:Key="CubaneGlassVisible">False</x:Boolean>
+
+      <!-- Icônes au trait (grille 24×24), dessinées pour Cubane -->
+      <StreamGeometry x:Key="IconFiles">M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h4</StreamGeometry>
+      <StreamGeometry x:Key="IconSearch">M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14z M20 20l-4-4</StreamGeometry>
+      <StreamGeometry x:Key="IconAgents">M21 12a8.5 8.5 0 0 1-12.3 7.6L4 20.5l1.1-4.4A8.5 8.5 0 1 1 21 12z M12.5 8l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z</StreamGeometry>
+      <StreamGeometry x:Key="IconActivity">M3 12h4l2.5-6 5 12 2.5-6h4</StreamGeometry>
+      <StreamGeometry x:Key="IconCode">M9 7l-5 5 5 5 M15 7l5 5-5 5 M13.5 5l-3 14</StreamGeometry>
+      <StreamGeometry x:Key="IconTerminal">M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M7 10l3 2.5-3 2.5 M12 15h5</StreamGeometry>
+      <StreamGeometry x:Key="IconSettings">M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 5v4 M9 15v4</StreamGeometry>
+      <StreamGeometry x:Key="IconFolder">M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z</StreamGeometry>
+      <StreamGeometry x:Key="IconFolderOpen">M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1 M3 7v10a2 2 0 0 0 2 2h12.5l3.5-8H7.5L4 19</StreamGeometry>
+      <StreamGeometry x:Key="IconCompose">M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z</StreamGeometry>
+      <StreamGeometry x:Key="IconChat">M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z</StreamGeometry>
+      <StreamGeometry x:Key="IconPlan">M8 6h12 M8 12h12 M8 18h8 M3 6h1 M3 12h1 M3 18h1</StreamGeometry>
+      <StreamGeometry x:Key="IconBug">M8 9h8v7a4 4 0 0 1-8 0z M9 9V7a3 3 0 0 1 6 0v2 M4 13h4 M16 13h4 M4 19l4-2 M16 17l4 2 M4 7l4 3 M16 10l4-3 M12 9v11</StreamGeometry>
+      <StreamGeometry x:Key="IconCheck">M20 11v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9 M9 10l3 3 9-9</StreamGeometry>
+      <StreamGeometry x:Key="IconTrash">M3 6h18 M9 6V3h6v3 M5 6l1 14h12l1-14 M10 10v6 M14 10v6</StreamGeometry>
+      <StreamGeometry x:Key="IconSave">M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2z M7 3v6h10V3 M7 21v-8h10v8</StreamGeometry>
+      <StreamGeometry x:Key="IconFilePlus">M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 14h6 M12 11v6</StreamGeometry>
+      <!-- Menus contextuels -->
+      <StreamGeometry x:Key="IconPlus">M12 5v14 M5 12h14</StreamGeometry>
+      <StreamGeometry x:Key="IconCopy">M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1</StreamGeometry>
+      <StreamGeometry x:Key="IconExport">M12 3v12 M7 8l5-5 5 5 M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5</StreamGeometry>
+      <StreamGeometry x:Key="IconSection">M4 6h16 M4 12h16 M4 18h10 M18 16v4 M16 18h4</StreamGeometry>
+      <StreamGeometry x:Key="IconCollapse">M7 9l5-5 5 5 M7 15l5 5 5-5</StreamGeometry>
+      <StreamGeometry x:Key="IconArrowUp">M12 19V5 M6 11l6-6 6 6</StreamGeometry>
+      <StreamGeometry x:Key="IconArrowDown">M12 5v14 M6 13l6 6 6-6</StreamGeometry>
+      <StreamGeometry x:Key="IconBranch">M6 4v9a4 4 0 0 0 4 4h8 M15 14l3 3-3 3</StreamGeometry>
+      <StreamGeometry x:Key="IconHash">M9 4L7 20 M17 4l-2 16 M4 9h16 M3 15h16</StreamGeometry>
+      <StreamGeometry x:Key="IconFolderLink">M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M12 11v5 M9.5 13.5h5</StreamGeometry>      <StreamGeometry x:Key="IconFolderRemove">M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9.5 13.5h5</StreamGeometry>
+      <StreamGeometry x:Key="IconMove">M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 13h6 M13 11l2 2-2 2</StreamGeometry>
+      <!-- Barre de menus -->
+      <StreamGeometry x:Key="IconClock">M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M12 7v5l3 2</StreamGeometry>
+      <StreamGeometry x:Key="IconSaveAs">M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v4 M7 3v6h10V3 M7 21v-6h4 M14 21l.8-3 4.7-4.7 2.2 2.2-4.7 4.7z</StreamGeometry>
+      <StreamGeometry x:Key="IconSaveAll">M8 7V5a2 2 0 0 1 2-2h8l3 3v9a2 2 0 0 1-2 2h-2 M3 9a2 2 0 0 1 2-2h8l3 3v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M6 7v4h6V7 M6 21v-5h7v5</StreamGeometry>
+      <StreamGeometry x:Key="IconClose">M6 6l12 12 M18 6L6 18</StreamGeometry>
+      <StreamGeometry x:Key="IconExit">M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5 M15 8l4 4-4 4 M19 12H9</StreamGeometry>
+      <StreamGeometry x:Key="IconReplace">M4 7h12 M13 4l3 3-3 3 M20 17H8 M11 14l-3 3 3 3</StreamGeometry>
+      <StreamGeometry x:Key="IconSparkle">M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z</StreamGeometry>
+      <StreamGeometry x:Key="IconGoto">M3 12h13 M12 8l4 4-4 4 M20 5v14</StreamGeometry>
+      <StreamGeometry x:Key="IconFormat">M4 6h16 M8 10h12 M4 14h16 M8 18h12</StreamGeometry>
+      <!-- Fins de ligne : LF descend d'une ligne, CR revient en début de ligne, CRLF fait les deux -->
+      <StreamGeometry x:Key="IconLineFeed">M4 5h16 M12 9v11 M8 16l4 4 4-4</StreamGeometry>
+      <StreamGeometry x:Key="IconCarriageReturn">M20 12H6 M10 8l-4 4 4 4 M3 6v12</StreamGeometry>
+      <StreamGeometry x:Key="IconReturn">M20 5v6a3 3 0 0 1-3 3H5 M9 10l-4 4 4 4</StreamGeometry>
+      <StreamGeometry x:Key="IconText">M5 7V5h14v2 M12 5v14 M9 19h6</StreamGeometry>
+      <StreamGeometry x:Key="IconSidebar">M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M9 5v14</StreamGeometry>
+      <StreamGeometry x:Key="IconOutput">M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M7 10h10 M7 14h6</StreamGeometry>
+      <StreamGeometry x:Key="IconEye">M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6z</StreamGeometry>
+      <StreamGeometry x:Key="IconWrap">M4 6h16 M4 12h13a3 3 0 0 1 0 6h-4 M15 16l-2 2 2 2 M4 18h5</StreamGeometry>
+      <StreamGeometry x:Key="IconLineNumbers">M4 5h1.5v5 M4 10h3 M4 14h3l-3 5h3 M11 7h9 M11 12h9 M11 17h9</StreamGeometry>
+      <StreamGeometry x:Key="IconZoomIn">M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14z M20 20l-4-4 M8 11h6 M11 8v6</StreamGeometry>
+      <StreamGeometry x:Key="IconZoomOut">M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14z M20 20l-4-4 M8 11h6</StreamGeometry>
+      <StreamGeometry x:Key="IconZoomReset">M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14z M20 20l-4-4 M8.5 9.5h5 M8.5 12.5h5</StreamGeometry>
+      <StreamGeometry x:Key="IconPalette">M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.4 1.5-1.4H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z M7.5 11.5h.01 M10.5 7.5h.01 M15.5 8.5h.01</StreamGeometry>
+      <StreamGeometry x:Key="IconInfo">M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M12 11v5 M12 8h.01</StreamGeometry>
+      <StreamGeometry x:Key="IconRefresh">M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7</StreamGeometry>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- Barre d'activité -->
+  <Style Selector="Window">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource CubaneWindowBrush}" />
+  </Style>
+  <Style Selector="Button.rail">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="4,2" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.rail Path">
+    <Setter Property="Stroke" Value="{DynamicResource CubaneIconBrush}" />
+  </Style>
+  <Style Selector="Button.rail:pointerover Path, Button.rail.selected Path">
+    <Setter Property="Stroke" Value="{DynamicResource CubaneIconActiveBrush}" />
+  </Style>
+  <Style Selector="Button.rail:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+  </Style>
+  <Style Selector="Button.rail.selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
+  </Style>
+  <Style Selector="Button.rail:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.rail:disabled Path">
+    <Setter Property="Opacity" Value="0.35" />
+  </Style>
+  <Style Selector="Path.icon">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="StrokeThickness" Value="1.6" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+  <Style Selector="Path.icon.small">
+    <Setter Property="Width" Value="15" />
+    <Setter Property="Height" Value="15" />
+    <Setter Property="Stroke" Value="{DynamicResource CubaneIconBrush}" />
+  </Style>
+
+  <!-- Lignes cliquables de la barre latérale (projets, sessions) -->
+  <Style Selector="Button.navrow">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="Margin" Value="6,1" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="Button.navrow.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
+  </Style>
+  <Style Selector="Button.navrow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+  </Style>
+
+  <!-- Navigation des conversations : projet, session, conversations enfants. -->
+  <Style Selector="Border.projectheading">
+    <Setter Property="Background" Value="{DynamicResource CubaneStatusBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,1" />
+    <Setter Property="Padding" Value="6,5" />
+  </Style>
+  <Style Selector="Border.projectheading.current">
+    <Setter Property="BorderThickness" Value="2,1,0,1" />
+  </Style>
+  <Style Selector="Button.projectlink, Button.conversationlink">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="4,7" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="Button.projectlink">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+  <Style Selector="Button.projectlink:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.conversationlink:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.conversationrow">
+    <Setter Property="Margin" Value="4,1,0,1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.conversationrow:pointerover">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+  </Style>
+  <Style Selector="Border.conversationrow.active">
+    <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneAccentBrush}" />
+  </Style>
+  <Style Selector="Button.treeaction">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.treeaction:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.running">
+    <Setter Property="Foreground" Value="{DynamicResource CubaneAccentBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    <Setter Property="Margin" Value="12,14,12,8" />
+  </Style>
+  <Style Selector="Border.statusbar TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <!--
+    Mise en forme commune des contrôles. Les couleurs viennent des brosses Cubane* et des ressources Fluent
+    surchargées par ThemeManager ; les arrondis de ControlCornerRadius / OverlayCornerRadius / Cubane*CornerRadius.
+  -->
+  <Style Selector="Menu">
+    <Setter Property="Background" Value="{DynamicResource CubaneRailBrush}" />
+    <Setter Property="Padding" Value="4,2" />
+  </Style>
+  <Style Selector="Menu > MenuItem">
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="Margin" Value="1,0" />
+  </Style>
+  <Style Selector="MenuFlyoutPresenter, ContextMenu">
+    <Setter Property="Padding" Value="5" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneOverlayCornerRadius}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource CubaneBorderThickness}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+    <Setter Property="Background" Value="{DynamicResource CubanePopupBrush}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="MenuFlyoutPresenter MenuItem, ContextMenu MenuItem, MenuItem MenuItem">
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Margin" Value="4,1" />
+  </Style>
+  <Style Selector="MenuItem /template/ TextBlock#PART_InputGestureText">
+    <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="Margin" Value="24,0,0,0" />
+  </Style>
+  <Style Selector="MenuFlyoutPresenter Separator, ContextMenu Separator, MenuItem Separator">
+    <Setter Property="Margin" Value="6,5" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Height="1" Background="{DynamicResource CubaneBorderBrush}" />
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <!-- Badge texte des menus (encodages) : abréviation encadrée, de la taille d'une icône -->
+  <Style Selector="Border.menubadge">
+    <Setter Property="MinWidth" Value="18" />
+    <Setter Property="Height" Value="15" />
+    <Setter Property="Padding" Value="1,0" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneIconBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.menubadge > TextBlock">
+    <Setter Property="FontSize" Value="9" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneIconBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="MenuItem Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource CubaneIconBrush}" />
+  </Style>
+  <Style Selector="ToolTip">
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
+    <Setter Property="Padding" Value="8,5" />
+  </Style>
+
+  <Style Selector="Button">
+    <Setter Property="Padding" Value="12,7" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource CubaneBorderThickness}" />
+  </Style>
+  <!-- Anneau de focus clavier discret ; les variantes conservent leurs couleurs au survol. -->
+  <Style Selector="Button:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneAccentBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource CubaneBorderThickness}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource TextControlSelectionHighlightColor}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource CubaneAccentTextBrush}" />
+  </Style>
+  <Style Selector="SelectableTextBlock">
+    <Setter Property="SelectionBrush" Value="{DynamicResource CubaneAccentBrush}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource CubaneAccentTextBrush}" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource CubaneBorderThickness}" />
+  </Style>
+  <Style Selector="ComboBoxItem, ListBoxItem">
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    <Setter Property="Margin" Value="4,1" />
+    <Setter Property="Padding" Value="10,5" />
+  </Style>
+  <Style Selector="TreeViewItem">
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    <Setter Property="Margin" Value="4,0" />
+  </Style>
+  <Style Selector="Expander">
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="ProgressBar">
+    <Setter Property="Foreground" Value="{DynamicResource CubaneAccentBrush}" />
+  </Style>
+  <Style Selector="GridSplitter">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="GridSplitter:pointerover, GridSplitter:pressed">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <!-- Onglets des documents : pastilles, l'onglet actif sur fond de sélection -->
+  <Style Selector="TabControl.documents TabItem">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="10,0,4,0" />
+    <Setter Property="Margin" Value="4,4,0,4" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+  </Style>
+  <Style Selector="TabControl.documents TabItem:selected">
+    <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
+  </Style>
+  <Style Selector="TabControl.documents TabItem /template/ Border#PART_SelectedPipe">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <Style Selector="Button.tabclose">
+    <Setter Property="Padding" Value="5,0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.tabclose:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+  </Style>
+
+  <!-- Barre de titre Cubane (CubaneTitleBar) : boutons réduire / agrandir-restaurer / fermer -->
+  <Style Selector="Button.cubaneCaption">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Margin" Value="2,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.cubaneCaption Path">
+    <Setter Property="Stroke" Value="{DynamicResource CubaneIconBrush}" />
+  </Style>
+  <Style Selector="Button.cubaneCaption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+  </Style>
+  <Style Selector="Button.cubaneCaption:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
+  </Style>
+  <Style Selector="Button.cubaneClose:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#C42B1C" />
+  </Style>
+  <Style Selector="Button.cubaneClose:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#A82415" />
+  </Style>
+  <Style Selector="Button.cubaneClose:pointerover Path, Button.cubaneClose:pressed Path">
+    <Setter Property="Stroke" Value="White" />
+  </Style>
+  <!-- Menu principal intégré à la barre de titre : même fond que la barre -->
+  <Style Selector="Menu.titlebar">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="Height" Value="38" />
+  </Style>
+  <Style Selector="Menu.titlebar > MenuItem">
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    <Setter Property="Margin" Value="1,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
+  </Style>
+  <Style Selector="Menu.titlebar > MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Menu.titlebar > MenuItem:pointerover, Menu.titlebar > MenuItem:selected, Menu.titlebar > MenuItem:open">
+    <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
+  </Style>
+  <Style Selector="Button.titletool">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.titletool.selected">
+    <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
+  </Style>
+  <Style Selector="Button.titletool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+  </Style>
+  <Style Selector="Button.titletool:pointerover Path, Button.titletool.selected Path">
+    <Setter Property="Stroke" Value="{DynamicResource CubaneTextBrush}" />
+  </Style>
+
+</Styles>

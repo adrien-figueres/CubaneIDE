@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cubane.App/Cubane.App.csproj" />
+    <Project Path="src/Cubane.Core/Cubane.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cubane.Core.Tests/Cubane.Core.Tests.csproj" />
+  </Folder>
+</Solution>

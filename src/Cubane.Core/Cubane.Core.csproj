@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cubane.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cubane.Core.Tests" />
+    <EmbeddedResource Include="Agents\Catalog\agent-cli-catalog.json" LogicalName="Cubane.Core.Agents.Catalog.agent-cli-catalog.json" />
+    <!-- Correspondances du thème d'icônes Material Icon Theme (MIT), réduites ; les SVG sont dans Cubane.App/Assets/FileIcons. -->
+    <EmbeddedResource Include="Files\FileIcons\material-icons.json" LogicalName="Cubane.Core.Files.FileIcons.material-icons.json" />
+    <!-- Grammaires TextMate écrites pour Cubane, en plus de celles de TextMateSharp (voir Text/Syntax/SyntaxRegistry.cs). -->
+    <EmbeddedResource Include="Text\Syntax\Grammars\*.tmLanguage.json" LogicalName="Cubane.Core.Text.Syntax.Grammars.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Grammaires et tokeniseur TextMate (MIT) ; pas une bibliothèque d'interface. Même version qu'AvaloniaEdit.TextMate. -->
+    <PackageReference Include="TextMateSharp.Grammars" Version="2.0.3" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,97 @@
+{
+  "name": "Elixir",
+  "scopeName": "source.elixir",
+  "fileTypes": ["ex", "exs"],
+  "comment": "Grammaire écrite pour Cubane (TextMateSharp n'en fournit pas pour Elixir).",
+  "patterns": [{ "include": "#code" }],
+  "repository": {
+    "code": {
+      "patterns": [
+        { "name": "comment.line.number-sign.elixir", "match": "#.*$" },
+        { "include": "#strings" },
+        {
+          "name": "string.other.sigil.elixir",
+          "match": "~[a-zA-Z]+(?:\\((?:\\\\.|[^)\\\\])*\\)|\\[(?:\\\\.|[^\\]\\\\])*\\]|\\{(?:\\\\.|[^}\\\\])*\\}|<(?:\\\\.|[^>\\\\])*>|/(?:\\\\.|[^/\\\\])*/|\\|(?:\\\\.|[^|\\\\])*\\||\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*')[a-zA-Z]*"
+        },
+        {
+          "match": "\\b(defmodule|defprotocol|defimpl)\\s+([A-Z][\\w.]*)",
+          "captures": {
+            "1": { "name": "keyword.other.definition.elixir" },
+            "2": { "name": "entity.name.type.class.elixir" }
+          }
+        },
+        {
+          "match": "\\b(def|defp|defmacro|defmacrop|defguard|defguardp|defdelegate|defn|defnp)\\s+([a-z_]\\w*[?!]?)",
+          "captures": {
+            "1": { "name": "keyword.other.definition.elixir" },
+            "2": { "name": "entity.name.function.elixir" }
+          }
+        },
+        { "name": "keyword.other.definition.elixir", "match": "\\b(defstruct|defexception|defoverridable|defimpl|defprotocol|defmodule|def|defp|defmacro|defmacrop)\\b" },
+        { "name": "keyword.control.elixir", "match": "(?<![.:])\\b(do|end|fn|if|else|unless|case|cond|with|for|try|catch|rescue|after|raise|reraise|throw|receive|when|quote|unquote|unquote_splicing)\\b(?![?!:])" },
+        { "name": "keyword.operator.word.elixir", "match": "(?<![.:])\\b(and|or|not|in)\\b(?![?!:])" },
+        { "name": "keyword.other.elixir", "match": "(?<![.:])\\b(import|require|alias|use)\\b(?![?!:])" },
+        { "name": "constant.language.elixir", "match": "(?<![.:])\\b(true|false|nil)\\b(?![?!:])" },
+        { "name": "variable.other.constant.module-attribute.elixir", "match": "@[a-z_]\\w*" },
+        { "name": "constant.language.symbol.elixir", "match": "(?<!:):(?:[a-zA-Z_][\\w@]*[?!]?|\"(?:\\\\.|[^\"\\\\])*\"|<<>>|\\.\\.\\.|[-+*/<>=!&|^~@]+)" },
+        { "name": "constant.language.symbol.elixir", "match": "\\b[a-zA-Z_][\\w@]*[?!]?:(?!:)" },
+        { "name": "entity.name.type.elixir", "match": "\\b[A-Z]\\w*(?:\\.[A-Z]\\w*)*\\b" },
+        { "name": "constant.numeric.hex.elixir", "match": "\\b0x[\\h_]+\\b" },
+        { "name": "constant.numeric.octal.elixir", "match": "\\b0o[0-7_]+\\b" },
+        { "name": "constant.numeric.binary.elixir", "match": "\\b0b[01_]+\\b" },
+        { "name": "constant.numeric.elixir", "match": "\\b\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?\\b" },
+        {
+          "match": "\\b([a-z_]\\w*[?!]?)(?=\\s*\\.?\\()",
+          "captures": { "1": { "name": "entity.name.function.elixir" } }
+        },
+        { "name": "keyword.operator.elixir", "match": "\\|>|<>|<-|->|=>|\\+\\+|--|::|\\.\\.|&&|\\|\\||===?|!==?|=~|<=|>=|[-+*/=<>!&|^~\\\\]" },
+        { "include": "#braces" }
+      ]
+    },
+    "braces": {
+      "begin": "\\{",
+      "end": "\\}",
+      "patterns": [{ "include": "#code" }]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.triple.heredoc.elixir",
+          "begin": "\"\"\"",
+          "end": "^\\s*\"\"\"",
+          "patterns": [{ "include": "#escapes" }, { "include": "#interpolation" }]
+        },
+        {
+          "name": "string.quoted.single.heredoc.elixir",
+          "begin": "'''",
+          "end": "^\\s*'''",
+          "patterns": [{ "include": "#escapes" }, { "include": "#interpolation" }]
+        },
+        {
+          "name": "string.quoted.double.elixir",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [{ "include": "#escapes" }, { "include": "#interpolation" }]
+        },
+        {
+          "name": "string.quoted.single.elixir",
+          "begin": "'",
+          "end": "'",
+          "patterns": [{ "include": "#escapes" }, { "include": "#interpolation" }]
+        }
+      ]
+    },
+    "escapes": {
+      "name": "constant.character.escape.elixir",
+      "match": "\\\\(?:x\\h{1,2}|u\\h{4}|u\\{\\h+\\}|.)"
+    },
+    "interpolation": {
+      "name": "meta.template.expression.elixir",
+      "begin": "#\\{",
+      "beginCaptures": { "0": { "name": "punctuation.definition.template-expression.begin.elixir" } },
+      "end": "\\}",
+      "endCaptures": { "0": { "name": "punctuation.definition.template-expression.end.elixir" } },
+      "patterns": [{ "include": "#code" }]
+    }
+  }
+}

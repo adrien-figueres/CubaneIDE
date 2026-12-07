@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="settings">
+  <defs>
+    <linearGradient id="fill" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#D6E0F0"/><stop offset="1" stop-color="#8397B5"/></linearGradient>
+  </defs>
+  <path d="M10.3 3.5h3.4l.5 2.1a7 7 0 0 1 1.5.6l1.8-1.1 2.4 2.4-1.1 1.8a7 7 0 0 1 .6 1.5l2.1.5v3.4l-2.1.5a7 7 0 0 1-.6 1.5l1.1 1.8-2.4 2.4-1.8-1.1a7 7 0 0 1-1.5.6l-.5 2.1h-3.4l-.5-2.1a7 7 0 0 1-1.5-.6l-1.8 1.1-2.4-2.4 1.1-1.8a7 7 0 0 1-.6-1.5l-2.1-.5v-3.4l2.1-.5a7 7 0 0 1 .6-1.5L4.1 7.5l2.4-2.4 1.8 1.1a7 7 0 0 1 1.5-.6z" transform="translate(0 .8)" fill="#10192d" opacity=".32"/>
+  <path d="M10.3 3.5h3.4l.5 2.1a7 7 0 0 1 1.5.6l1.8-1.1 2.4 2.4-1.1 1.8a7 7 0 0 1 .6 1.5l2.1.5v3.4l-2.1.5a7 7 0 0 1-.6 1.5l1.1 1.8-2.4 2.4-1.8-1.1a7 7 0 0 1-1.5.6l-.5 2.1h-3.4l-.5-2.1a7 7 0 0 1-1.5-.6l-1.8 1.1-2.4-2.4 1.1-1.8a7 7 0 0 1-.6-1.5l-2.1-.5v-3.4l2.1-.5a7 7 0 0 1 .6-1.5L4.1 7.5l2.4-2.4 1.8 1.1a7 7 0 0 1 1.5-.6z" fill="url(#fill)" stroke="#D6E0F0" stroke-opacity=".65" stroke-width=".65" stroke-linejoin="round"/>
+  <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" fill="none" stroke="#263b5a" stroke-opacity=".86" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

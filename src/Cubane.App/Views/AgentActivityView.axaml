@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cubane.App.ViewModels"
+             xmlns:views="using:Cubane.App.Views"
+             xmlns:services="using:Cubane.App.Services"
+             x:Class="Cubane.App.Views.AgentActivityView"
+             x:DataType="vm:AgentPanelViewModel">
+  <DockPanel Width="340" MaxHeight="380">
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="8,4,8,12">
+      <TextBlock Text="Activité des agents" FontWeight="SemiBold" FontSize="15" />
+      <TextBlock Classes="muted" Text="{Binding RunningText}" FontSize="12" />
+    </StackPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="muted" IsVisible="{Binding HasNoWorkSessions}" Margin="8" TextWrapping="Wrap"
+                   Text="Aucune activité pour le moment. Les activités de toutes les conversations apparaîtront ici." />
+        <ItemsControl ItemsSource="{Binding WorkSessions}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SessionWorkViewModel">
+              <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,8"
+                      Padding="12" Click="OnSessionClick" CornerRadius="8"
+                      BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="1"
+                      ToolTip.Tip="Aller à cette conversation" AutomationProperties.Name="{Binding AccessibleName}">
+                <StackPanel Spacing="5">
+                  <TextBlock FontWeight="SemiBold" TextWrapping="Wrap">
+                    <TextBlock.Text>
+                      <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                        <Binding Path="Title" />
+                        <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                      </MultiBinding>
+                    </TextBlock.Text>
+                  </TextBlock>
+                  <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap">
+                    <Run><Run.Text><MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}"><Binding Path="ProjectName" /><Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" /></MultiBinding></Run.Text></Run><Run Text=" · " /><Run Text="{Binding StateText}" />
+                  </TextBlock>
+                  <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding Work.IsEmpty}"
+                             Text="L’agent travaille dans cette conversation." />
+                  <views:AgentWorkView DataContext="{Binding Work}" IsVisible="{Binding HasWork}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

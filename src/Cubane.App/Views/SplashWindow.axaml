@@ -1,0 +1,27 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Cubane.App.Views.SplashWindow"
+        Title="Démarrage de Cubane"
+        Icon="avares://Cubane/Assets/cubane-app-icon.png"
+        Width="420" Height="340" CanResize="False"
+        WindowStartupLocation="CenterScreen" WindowDecorations="None"
+        Background="{DynamicResource CubaneRailBrush}">
+  <Border BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="1" Padding="32">
+    <Grid RowDefinitions="*,Auto,Auto,Auto">
+      <Grid Width="160" Height="150" VerticalAlignment="Bottom">
+        <Ellipse x:Name="Shadow" Width="64" Height="9" Fill="{DynamicResource CubaneIconBrush}"
+                 Opacity="0.16" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+        <Image x:Name="BouncingIcon" Source="avares://Cubane/Assets/cubane-app-icon.png"
+               Width="88" Height="88" VerticalAlignment="Bottom" Margin="0,0,0,25"
+               AutomationProperties.Name="Icône Cubane" />
+      </Grid>
+      <TextBlock Grid.Row="1" Text="Cubane" FontSize="30" FontWeight="SemiBold"
+                 Foreground="{DynamicResource CubaneTextBrush}" HorizontalAlignment="Center" Margin="0,14,0,8" />
+      <TextBlock x:Name="LoadingStatus" Grid.Row="2" Text="Démarrage en cours…" FontSize="13"
+                 Foreground="{DynamicResource CubaneIconBrush}" HorizontalAlignment="Center"
+                 TextAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="CloseButton" Grid.Row="3" Content="Fermer" IsVisible="False"
+              HorizontalAlignment="Center" Margin="0,12,0,0" Click="CloseClick" />
+    </Grid>
+  </Border>
+</Window>

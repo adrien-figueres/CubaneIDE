@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cubane.App.ViewModels"
+             xmlns:ae="using:AvaloniaEdit"
+             xmlns:views="using:Cubane.App.Views"
+             xmlns:services="using:Cubane.App.Services"
+             x:Class="Cubane.App.Views.EditorView"
+             x:DataType="vm:DocumentViewModel">
+  <DockPanel>
+    <!-- Avertissement de modification externe -->
+    <Border DockPanel.Dock="Top" IsVisible="{Binding HasDiskWarning}" Background="{DynamicResource CubaneWarningBrush}" Padding="10,6">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding DiskWarning}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
+          <Button Content="Recharger depuis le disque" Click="OnReloadClick" />
+          <Button Content="Garder ma version" Click="OnKeepClick" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Panel>
+      <ae:TextEditor x:Name="Editor"
+                     IsVisible="{Binding IsEditable}"
+                     Document="{Binding Document}"
+                     FontFamily="{Binding Options.FontFamily}"
+                     FontSize="{Binding Options.FontSize}"
+                     WordWrap="{Binding Options.WordWrap}"
+                     ShowLineNumbers="{Binding Options.ShowLineNumbers}"
+                     HorizontalScrollBarVisibility="Auto"
+                     VerticalScrollBarVisibility="Visible"
+                     Background="{DynamicResource CubaneEditorBrush}"
+                     Padding="4,2,0,0"
+                     AutomationProperties.Name="{Binding Name}" />
+
+      <StackPanel IsVisible="{Binding !IsEditable}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520" Spacing="8" Margin="24">
+        <TextBlock FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center">
+          <TextBlock.Text>
+            <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+              <Binding Path="Name" />
+              <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+            </MultiBinding>
+          </TextBlock.Text>
+        </TextBlock>
+        <TextBlock Text="{Binding UnsupportedMessage}" TextWrapping="Wrap" TextAlignment="Center" Classes="muted" />
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

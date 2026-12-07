@@ -1,0 +1,75 @@
+{
+  "name": "Haskell",
+  "scopeName": "source.haskell",
+  "fileTypes": ["hs", "lhs", "hs-boot", "hsig"],
+  "comment": "Grammaire écrite pour Cubane (TextMateSharp n'en fournit pas pour Haskell).",
+  "patterns": [{ "include": "#code" }],
+  "repository": {
+    "code": {
+      "patterns": [
+        { "include": "#pragma" },
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#characters" },
+        {
+          "match": "^\\s*(module)\\s+([A-Z][\\w.']*)",
+          "captures": {
+            "1": { "name": "keyword.other.module.haskell" },
+            "2": { "name": "entity.name.namespace.haskell" }
+          }
+        },
+        {
+          "match": "^\\s*(import)(?:\\s+(qualified))?\\s+([A-Z][\\w.']*)(?:\\s+(as)\\s+([A-Z][\\w.']*))?",
+          "captures": {
+            "1": { "name": "keyword.other.import.haskell" },
+            "2": { "name": "keyword.other.haskell" },
+            "3": { "name": "entity.name.namespace.haskell" },
+            "4": { "name": "keyword.other.haskell" },
+            "5": { "name": "entity.name.namespace.haskell" }
+          }
+        },
+        {
+          "match": "^\\s*([a-z_][\\w']*|\\([^)\\s]+\\))\\s*(?=::)",
+          "captures": { "1": { "name": "entity.name.function.haskell" } }
+        },
+        { "name": "keyword.control.haskell", "match": "\\b(case|of|if|then|else|let|in|where|do|mdo|rec|proc)\\b" },
+        { "name": "keyword.other.haskell", "match": "\\b(module|import|qualified|as|hiding|deriving|instance|class|data|type|newtype|family|infixl|infixr|infix|forall|default|foreign|pattern|stock|anyclass|via)\\b" },
+        { "name": "keyword.operator.infix.haskell", "match": "`[\\w.']+`" },
+        { "name": "constant.language.unit.haskell", "match": "\\(\\)|\\[\\]" },
+        { "name": "constant.numeric.hex.haskell", "match": "\\b0[xX][\\h_]+\\b" },
+        { "name": "constant.numeric.octal.haskell", "match": "\\b0[oO][0-7_]+\\b" },
+        { "name": "constant.numeric.binary.haskell", "match": "\\b0[bB][01_]+\\b" },
+        { "name": "constant.numeric.haskell", "match": "\\b\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d[\\d_]*)?\\b" },
+        { "name": "entity.name.type.haskell", "match": "\\b[A-Z][\\w']*(?:\\.[A-Z][\\w']*)*\\b" },
+        { "name": "keyword.operator.haskell", "match": "[!#$%&*+./<=>?@\\\\^|~:-]+" }
+      ]
+    },
+    "pragma": {
+      "name": "meta.preprocessor.haskell",
+      "begin": "\\{-#",
+      "end": "#-\\}"
+    },
+    "comments": {
+      "patterns": [
+        { "include": "#block-comment" },
+        { "name": "comment.line.double-dash.haskell", "match": "--+(?![!#$%&*+./<=>?@\\\\^|~:]).*$" }
+      ]
+    },
+    "block-comment": {
+      "name": "comment.block.haskell",
+      "begin": "\\{-(?!#)",
+      "end": "-\\}",
+      "patterns": [{ "include": "#block-comment" }]
+    },
+    "strings": {
+      "name": "string.quoted.double.haskell",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [{ "name": "constant.character.escape.haskell", "match": "\\\\(?:[abfnrtv\\\\\"'&]|\\d+|x\\h+|o[0-7]+|\\^[A-Z@\\[\\]\\\\^_]|NUL|SOH|ESC|DEL)" }]
+    },
+    "characters": {
+      "name": "string.quoted.single.haskell",
+      "match": "(?<![\\w'])'(?:\\\\(?:[abfnrtv\\\\\"']|\\d+|x\\h+|o[0-7]+)|[^'\\\\])'"
+    }
+  }
+}

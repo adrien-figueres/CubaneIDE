@@ -1,0 +1,76 @@
+{
+  "name": "HCL",
+  "scopeName": "source.hcl",
+  "fileTypes": ["hcl", "tf", "tfvars", "nomad"],
+  "comment": "Grammaire écrite pour Cubane (HCL / Terraform ; TextMateSharp n'en fournit pas).",
+  "patterns": [{ "include": "#code" }],
+  "repository": {
+    "code": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#heredoc" },
+        { "include": "#strings" },
+        {
+          "name": "storage.type.block.hcl",
+          "match": "^\\s*[A-Za-z_][\\w-]*(?=(?:\\s+(?:\"[^\"]*\"|[A-Za-z_][\\w-]*))*\\s*\\{)"
+        },
+        {
+          "match": "\\b([A-Za-z_][\\w-]*)\\s*(=)(?![=>])",
+          "captures": {
+            "1": { "name": "variable.other.property.hcl" },
+            "2": { "name": "keyword.operator.assignment.hcl" }
+          }
+        },
+        { "name": "keyword.control.hcl", "match": "\\b(for|in|if|else|endif|endfor)\\b" },
+        { "name": "constant.language.hcl", "match": "\\b(true|false|null)\\b" },
+        { "name": "variable.language.hcl", "match": "\\b(var|local|module|data|each|count|self|path|terraform)\\b(?=\\.)" },
+        {
+          "match": "\\b([a-z_][\\w]*(?:::[a-z_][\\w]*)*)\\s*(?=\\()",
+          "captures": { "1": { "name": "entity.name.function.hcl" } }
+        },
+        { "name": "constant.numeric.hcl", "match": "\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b" },
+        { "name": "keyword.operator.hcl", "match": "=>|==|!=|<=|>=|&&|\\|\\||[-+*/%<>!?:]|\\.\\.\\." },
+        { "include": "#braces" }
+      ]
+    },
+    "braces": {
+      "begin": "\\{",
+      "end": "\\}",
+      "patterns": [{ "include": "#code" }]
+    },
+    "comments": {
+      "patterns": [
+        { "name": "comment.block.hcl", "begin": "/\\*", "end": "\\*/" },
+        { "name": "comment.line.hcl", "match": "(?:#|//).*$" }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.hcl",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        { "name": "constant.character.escape.hcl", "match": "\\\\(?:[nrt\"\\\\]|u\\h{4}|U\\h{8})|\\$\\$\\{|%%\\{" },
+        { "include": "#template" }
+      ]
+    },
+    "template": {
+      "name": "meta.template.expression.hcl",
+      "begin": "[$%]\\{~?",
+      "beginCaptures": { "0": { "name": "punctuation.definition.template-expression.begin.hcl" } },
+      "end": "~?\\}",
+      "endCaptures": { "0": { "name": "punctuation.definition.template-expression.end.hcl" } },
+      "patterns": [{ "include": "#code" }]
+    },
+    "heredoc": {
+      "name": "string.unquoted.heredoc.hcl",
+      "begin": "(<<-?)\\s*([A-Za-z_]\\w*)\\s*$",
+      "beginCaptures": {
+        "1": { "name": "keyword.operator.heredoc.hcl" },
+        "2": { "name": "keyword.control.heredoc-token.hcl" }
+      },
+      "end": "^\\s*(\\2)\\s*$",
+      "endCaptures": { "1": { "name": "keyword.control.heredoc-token.hcl" } },
+      "patterns": [{ "include": "#template" }]
+    }
+  }
+}

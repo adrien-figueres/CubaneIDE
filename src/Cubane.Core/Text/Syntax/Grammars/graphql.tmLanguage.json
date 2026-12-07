@@ -1,0 +1,64 @@
+{
+  "name": "GraphQL",
+  "scopeName": "source.graphql",
+  "fileTypes": ["graphql", "graphqls", "gql"],
+  "comment": "Grammaire écrite pour Cubane (TextMateSharp n'en fournit pas pour GraphQL).",
+  "patterns": [{ "include": "#code" }],
+  "repository": {
+    "code": {
+      "patterns": [
+        { "name": "comment.line.number-sign.graphql", "match": "#.*$" },
+        { "include": "#strings" },
+        {
+          "match": "\\b(type|interface|union|enum|input|scalar)\\s+([_A-Za-z]\\w*)",
+          "captures": {
+            "1": { "name": "storage.type.graphql" },
+            "2": { "name": "entity.name.type.graphql" }
+          }
+        },
+        {
+          "match": "\\b(query|mutation|subscription|fragment)\\s+([_A-Za-z]\\w*)",
+          "captures": {
+            "1": { "name": "keyword.other.graphql" },
+            "2": { "name": "entity.name.function.graphql" }
+          }
+        },
+        {
+          "match": "\\b(directive)\\s+(@[_A-Za-z]\\w*)",
+          "captures": {
+            "1": { "name": "keyword.other.graphql" },
+            "2": { "name": "entity.name.function.directive.graphql" }
+          }
+        },
+        { "name": "storage.type.graphql", "match": "\\b(type|interface|union|enum|input|scalar|schema)\\b" },
+        { "name": "keyword.other.graphql", "match": "\\b(query|mutation|subscription|fragment|on|extend|directive|implements|repeatable)\\b" },
+        { "name": "constant.language.graphql", "match": "\\b(true|false|null)\\b" },
+        { "name": "variable.other.graphql", "match": "\\$[_A-Za-z]\\w*" },
+        { "name": "entity.other.attribute-name.directive.graphql", "match": "@[_A-Za-z]\\w*" },
+        { "name": "support.type.builtin.graphql", "match": "\\b(Int|Float|String|Boolean|ID)\\b" },
+        { "name": "entity.name.type.graphql", "match": "\\b[A-Z]\\w*\\b" },
+        {
+          "match": "\\b([_A-Za-z]\\w*)\\s*(:)",
+          "captures": {
+            "1": { "name": "support.type.property-name.graphql" },
+            "2": { "name": "punctuation.separator.key-value.graphql" }
+          }
+        },
+        { "name": "variable.other.property.graphql", "match": "\\b[_a-z]\\w*\\b" },
+        { "name": "constant.numeric.graphql", "match": "-?\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b" },
+        { "name": "keyword.operator.graphql", "match": "\\.\\.\\.|[!=|&]" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.triple.graphql", "begin": "\"\"\"", "end": "\"\"\"" },
+        {
+          "name": "string.quoted.double.graphql",
+          "begin": "\"",
+          "end": "\"|$",
+          "patterns": [{ "name": "constant.character.escape.graphql", "match": "\\\\(?:u\\h{4}|[\"\\\\/bfnrt])" }]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,850 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cubane.App.ViewModels"
+             xmlns:agents="using:Cubane.Core.Agents"
+             xmlns:views="using:Cubane.App.Views"
+             xmlns:services="using:Cubane.App.Services"
+             x:Class="Cubane.App.Views.AgentPanelView"
+             x:DataType="vm:AgentPanelViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="CodeActionRow" x:DataType="vm:CodeActivityRowViewModel">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,4" AutomationProperties.Name="{Binding Detail}">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding Title}" Classes.codewarning="{Binding IsWarning}" TextWrapping="Wrap" FontSize="12.5" />
+          <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource CubaneMutedBrush}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="quiet" Content="Code" IsVisible="{Binding CanOpen}" Margin="6,0,0,0"
+                Click="OnOpenCodeActionClick" ToolTip.Tip="Ouvrir le fichier à la position annoncée (elle peut avoir changé)"
+                AutomationProperties.Name="{Binding Title}" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="TextBlock.codewarning">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneWarningTextBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- Éléments techniques du fil (avis, erreurs, fichiers modifiés) : un filet à gauche plutôt qu'un cadre complet -->
+    <Style Selector="Border.msg">
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="12,6,8,6" />
+      <Setter Property="Margin" Value="0,0,0,14" />
+      <Setter Property="BorderThickness" Value="2,0,0,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.msg.tool">
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="Border.msg.notice">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0,2" />
+    </Style>
+    <Style Selector="Border.msg.error">
+      <Setter Property="BorderThickness" Value="3,0,0,0" />
+      <Setter Property="CornerRadius" Value="0,6,6,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneErrorBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CubaneErrorBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.msg.summary">
+      <Setter Property="BorderThickness" Value="3,0,0,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneWarningTextBrush}" />
+    </Style>
+    <Style Selector="Border.msg.changes">
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneAccentBrush}" />
+    </Style>
+    <Style Selector="TextBlock.msgheader">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.msgbody">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="LineHeight" Value="20" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- Demande de l'utilisateur : bulle arrondie à droite -->
+    <Style Selector="Border.bubble">
+      <Setter Property="CornerRadius" Value="{DynamicResource CubaneBubbleCornerRadius}" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="Background" Value="{DynamicResource CubaneBubbleBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="BorderThickness" Value="{DynamicResource CubaneBubbleOutline}" />
+    </Style>
+    <!-- Auteur et heure sous une demande ou une réponse -->
+    <Style Selector="TextBlock.footer">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <!-- Fin de tour ordinaire -->
+    <Style Selector="SelectableTextBlock.statusline">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,0,0,14" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <!-- Commandes discrètes (Copier, Transmettre…) -->
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.quiet:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+    </Style>
+    <Style Selector="TextBlock.small">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- Zone de saisie centrale, arrondie -->
+    <Style Selector="Border.composer">
+      <Setter Property="BoxShadow" Value="{DynamicResource CubaneSurfaceShadow}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CubaneOverlayCornerRadius}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CubaneInputBrush}" />
+      <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Border.composer:focus-within">
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneAccentBrush}" />
+    </Style>
+    <Style Selector="TextBox.composer, TextBox.composer:pointerover, TextBox.composer:focus">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBox.composer /template/ Border#PART_BorderElement">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.chip">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6,3" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    </Style>
+    <Style Selector="Button.chip:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.chip">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.chip:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
+    </Style>
+    <Style Selector="Button.send">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.suggestion">
+      <Setter Property="Background" Value="{DynamicResource CubaneCardBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="Button.suggestion Path">
+      <Setter Property="Stroke" Value="{DynamicResource CubaneIconBrush}" />
+    </Style>
+    <Style Selector="Button.suggestion TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Button.suggestion TextBlock.description">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <Style Selector="Button.suggestion:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+    </Style>
+    <Style Selector="ComboBox.chip">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Padding" Value="6,2" />
+    </Style>
+    <Style Selector="Button.activity">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4,3" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    </Style>
+    <Style Selector="Button.activity:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+    </Style>
+    <Style Selector="TextBlock.activityheader">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.activityheader.running">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.activityheader.failed">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneErrorBrush}" />
+    </Style>
+    <!-- Indicateur animé pendant le tour -->
+    <Style Selector="Ellipse.pulse">
+      <Style.Animations>
+        <Animation Duration="0:0:0.9" IterationCount="INFINITE" PlaybackDirection="Alternate">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0.2" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="1" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Button.jump">
+      <Setter Property="Background" Value="{DynamicResource CubaneInputBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="12,5" />
+    </Style>
+    <Style Selector="Button.jump:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+    </Style>
+    <!-- Plan de l'agent (étapes du tour) et réflexion exposée par la CLI -->
+    <Style Selector="TextBlock.planglyph">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+      <Setter Property="Margin" Value="0,1,0,0" />
+    </Style>
+    <Style Selector="TextBlock.planglyph.running">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneAccentBrush}" />
+    </Style>
+    <Style Selector="TextBlock.plantitle.running">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.plantitle.done">
+      <Setter Property="TextDecorations" Value="Strikethrough" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.thought">
+      <Setter Property="FontStyle" Value="Italic" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel Background="{DynamicResource CubaneConversationBrush}">
+    <!-- Barre d'en-tête discrète : session, fournisseur, état -->
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold"
+                   TextTrimming="CharacterEllipsis">
+          <ToolTip.Tip>
+            <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+              <Binding Path="SessionHeader" />
+              <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+            </MultiBinding>
+          </ToolTip.Tip>
+          <TextBlock.Text>
+            <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+              <Binding Path="SessionHeader" />
+              <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+            </MultiBinding>
+          </TextBlock.Text>
+        </TextBlock>
+        <!-- Projet (ou « Hors projet ») et dossiers associés à la conversation -->
+        <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,4,0,0" IsVisible="{Binding HasFolder}">
+          <TextBlock Classes="muted" VerticalAlignment="Center" FontSize="12" Margin="0,0,8,0" IsVisible="{Binding IsStandalone}"
+                     Text="{Binding ProjectName}">
+            <ToolTip.Tip>
+              <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                <Binding Path="ProjectToolTip" />
+                <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                <Binding Path="WorkingFolderName" />
+              </MultiBinding>
+            </ToolTip.Tip>
+          </TextBlock>
+          <ItemsControl ItemsSource="{Binding Folders}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ConversationFolderItem">
+                <Border Background="{DynamicResource CubaneInputBrush}" BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="8,1,2,1" Margin="0,0,6,4">
+                  <ToolTip.Tip>
+                    <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                      <Binding Path="ToolTip" />
+                      <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                      <Binding Path="Name" />
+                    </MultiBinding>
+                  </ToolTip.Tip>
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Path Classes="icon small" Data="{StaticResource IconFolder}" Width="11" Height="11" VerticalAlignment="Center" />
+                    <TextBlock FontSize="12" VerticalAlignment="Center" MaxWidth="180" TextTrimming="CharacterEllipsis">
+                      <TextBlock.Text>
+                        <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                          <Binding Path="Name" />
+                          <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                        </MultiBinding>
+                      </TextBlock.Text>
+                    </TextBlock>
+                    <Button Classes="tabclose" Padding="4,0" Height="18" VerticalAlignment="Center" IsVisible="{Binding CanRemove}"
+                            Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).RemoveFolderCommand}" CommandParameter="{Binding}"
+                            ToolTip.Tip="Retirer ce dossier de la conversation (pris en compte au prochain message ; aucun fichier n'est supprimé)"
+                            AutomationProperties.Name="{Binding Name, StringFormat='Retirer le dossier {0} de la conversation'}">
+                      <Path Stroke="{DynamicResource CubaneMutedBrush}" StrokeThickness="1.6" StrokeLineCap="Round" Data="M1 1L8 8M8 1L1 8" Width="9" Height="9" Stretch="Uniform" />
+                    </Button>
+                    <Border Width="4" IsVisible="{Binding IsPrimary}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="chip" Content="+ Dossier" Command="{Binding AddFolderCommand}" Margin="0,0,0,4"
+                  ToolTip.Tip="{Binding AddFolderToolTip}" AutomationProperties.Name="Associer un dossier à la conversation" />
+        </WrapPanel>
+        <Button Grid.Column="1" Classes="tabclose" Margin="8,0,0,0" Click="OnAgentSettingsClick"
+                ToolTip.Tip="Paramètres des agents…" AutomationProperties.Name="Paramètres des agents">
+          <Path Classes="icon small" Data="{StaticResource IconSettings}" />
+        </Button>
+        <WrapPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,6,0,0" IsVisible="{Binding HasFolder}">
+        <ComboBox Classes="chip" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSessionItem}"
+                  IsVisible="{Binding HasFolder}" PlaceholderText="Historique" MaxWidth="220" Margin="0,0,8,0"
+                  AutomationProperties.Name="Sessions de ce projet"
+                  ToolTip.Tip="Sessions de ce projet. Changer de session ne l'interrompt pas : un tour en cours continue en arrière-plan.">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:AgentSessionItem">
+              <TextBlock TextTrimming="CharacterEllipsis">
+                <TextBlock.Text>
+                  <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                    <Binding Path="Label" />
+                    <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                    <Binding Path="Title" />
+                  </MultiBinding>
+                </TextBlock.Text>
+              </TextBlock>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Classes="chip" Content="+ Nouvelle" Command="{Binding NewSessionCommand}" IsVisible="{Binding HasFolder}"
+                ToolTip.Tip="Nouvelle session dans ce projet" AutomationProperties.Name="Nouvelle session" />
+        <Button Classes="chip" Content="Renommer" Command="{Binding RenameSessionCommand}" IsEnabled="{Binding !IsBusy}"
+                IsVisible="{Binding HasFolder}" ToolTip.Tip="Renommer cette conversation" AutomationProperties.Name="Renommer la conversation" />
+        <Button Classes="chip" Content="Exporter…" Command="{Binding ExportSessionCommand}"
+                IsVisible="{Binding HasFolder}" ToolTip.Tip="Exporter les échanges de cette conversation (Markdown, texte ou JSON) pour garder une trace de ce qui a été fait"
+                AutomationProperties.Name="Exporter la conversation" />
+        <Button Classes="chip" Command="{Binding DeleteSessionCommand}" IsEnabled="{Binding !IsBusy}"
+                IsVisible="{Binding HasFolder}" ToolTip.Tip="Supprimer cette session de l'historique" AutomationProperties.Name="Supprimer la session">
+          <Path Classes="icon small" Data="{StaticResource IconTrash}" />
+        </Button>
+        </WrapPanel>
+        <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Classes="muted" FontSize="11" Margin="0,6,0,0" IsVisible="{Binding HasParentConversation}" TextWrapping="Wrap">
+          <TextBlock.Text>
+            <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+              <Binding Path="ParentConversationLabel" />
+              <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+              <Binding Path="ParentConversationTitle" />
+            </MultiBinding>
+          </TextBlock.Text>
+        </TextBlock>
+      </Grid>
+    </Border>
+
+    <!-- Avertissements du fournisseur (non installé, connexion requise…) -->
+    <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center" MaxWidth="820" Margin="16,8,16,0" Spacing="4"
+                DataContext="{Binding SelectedProvider}" x:DataType="vm:ProviderItemViewModel" IsVisible="{Binding !IsReady, FallbackValue=False}">
+      <TextBlock Classes="small" Text="{Binding StatusText}" />
+      <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Classes="small" Foreground="{DynamicResource CubaneWarningTextBrush}" Text="{Binding StringFormat='⚠ {0}'}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Classes="small muted" Text="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).InstallHint}"
+                 IsVisible="{Binding IsMissing}" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Classes="accent" Content="Se connecter…" IsVisible="{Binding NeedsLogin}"
+                Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).LoginCommand}"
+                ToolTip.Tip="Ouvre la connexion officielle de la CLI dans un terminal" />
+        <Button Content="Vérifier à nouveau" Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).DetectAllCommand}"
+                ToolTip.Tip="Détecter à nouveau les CLI installées et leur état de connexion" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Rangée 0 : fil (ou titre d'accueil) ; rangée 1 : saisie ; rangée 2 : suggestions (session vide) ou mention d'usage -->
+    <Grid x:Name="ConversationGrid" RowDefinitions="*,Auto,*">
+      <ScrollViewer x:Name="MessagesScroll" Padding="16,12" IsVisible="{Binding !HasNoMessages}">
+        <ItemsControl ItemsSource="{Binding Messages}" MaxWidth="820" HorizontalAlignment="Stretch">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AgentMessageViewModel">
+              <Panel>
+                <!-- Volet d'activité du tour : « En réflexion… », puis « Temps d'activité : … » ; détail replié par défaut -->
+                <StackPanel IsVisible="{Binding IsActivity}" Margin="0,0,0,10">
+                  <Button Classes="activity" Command="{Binding ToggleExpandedCommand}" ToolTip.Tip="{Binding ExpandToolTip}"
+                          AutomationProperties.Name="{Binding ActivityHeader}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Ellipse Classes="pulse" Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource CubaneAccentBrush}"
+                               IsVisible="{Binding IsRunning}" />
+                      <TextBlock Classes="activityheader" Classes.running="{Binding IsRunning}" Classes.failed="{Binding IsActivityFailed}"
+                                 Text="{Binding ActivityHeader}" VerticalAlignment="Center" />
+                      <TextBlock Classes="muted" FontSize="12" Text="{Binding ActivityCount}" VerticalAlignment="Center" />
+                      <TextBlock Classes="muted" FontSize="14" Text="{Binding ExpandGlyph}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <!-- Début de la dernière réflexion transmise par la CLI, pendant le tour seulement -->
+                  <TextBlock IsVisible="{Binding ShowLatestThought}" Text="{Binding LatestThought}" Classes="muted"
+                             FontSize="12.5" FontStyle="Italic" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                             Margin="18,2,0,0" AutomationProperties.Name="{Binding LatestThought, StringFormat='Réflexion en cours : {0}'}" />
+                  <!-- Plan de l'agent pour ce tour : toujours visible, sans déplier (état écrit en toutes lettres dans l'info-bulle) -->
+                  <Border IsVisible="{Binding HasPlan}" Margin="0,8,0,0" Padding="12,8" CornerRadius="10"
+                          BorderThickness="1" BorderBrush="{DynamicResource CubaneBorderBrush}"
+                          AutomationProperties.Name="{Binding PlanHeader}">
+                    <StackPanel Spacing="2">
+                      <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Classes="msgheader" Text="{Binding PlanHeader}" />
+                        <TextBlock Grid.Column="1" Classes="muted" FontSize="11.5" Margin="10,0,0,0" HorizontalAlignment="Right"
+                                   Text="{Binding PlanStep}" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding Plan}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:AgentWorkItemViewModel">
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,2" Background="Transparent" ToolTip.Tip="{Binding ToolTip}"
+                                  AutomationProperties.Name="{Binding AccessibleName}">
+                              <TextBlock Classes="planglyph" Classes.running="{Binding ShowAsRunning}" Text="{Binding Glyph}" />
+                              <TextBlock Grid.Column="1" Classes="plantitle" Classes.done="{Binding IsDone}" Classes.running="{Binding ShowAsRunning}"
+                                         Text="{Binding Title}" TextWrapping="Wrap" FontSize="13" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                  <Border Margin="0,8,0,4" Padding="10" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource CubaneBorderBrush}">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{Binding CodeHeader}" FontWeight="SemiBold" FontSize="12" />
+                      <WrapPanel>
+                        <Button Content="Vérifier le résultat…" IsVisible="{Binding CanVerify}" Click="OnVerifyTurnClick"
+                                AutomationProperties.Name="Compiler, tester et consulter les diagnostics pour ce tour" />
+                        <TextBlock Text="{Binding VerificationSummary}" TextWrapping="Wrap" FontSize="11" Margin="0,4" />
+                      </WrapPanel>
+                      <TextBlock Text="{Binding CodeNotice}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource CubaneMutedBrush}" />
+                      <TextBlock Text="{Binding EmptyCodeText}" IsVisible="{Binding HasNoCodeRows}" TextWrapping="Wrap" FontSize="12" />
+                      <ItemsControl ItemsSource="{Binding RecentCodeRows}" ItemTemplate="{StaticResource CodeActionRow}" />
+                      <Expander Header="Toutes les actions disponibles" IsVisible="{Binding HasMoreCodeRows}">
+                        <ScrollViewer MaxHeight="260" HorizontalScrollBarVisibility="Disabled">
+                          <ItemsControl ItemsSource="{Binding CodeRows}" ItemTemplate="{StaticResource CodeActionRow}" />
+                        </ScrollViewer>
+                      </Expander>
+                    </StackPanel>
+                  </Border>
+                  <Border IsVisible="{Binding IsExpanded}" BorderThickness="2,0,0,0" BorderBrush="{DynamicResource CubaneBorderBrush}"
+                          Margin="7,4,0,0" Padding="12,2,0,2">
+                    <StackPanel Spacing="2">
+                      <TextBlock Classes="small muted" IsVisible="{Binding ShowNoDetails}" Text="{Binding NoDetailsText}" />
+                      <ItemsControl ItemsSource="{Binding Children}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:AgentMessageViewModel">
+                            <StackPanel Margin="0,3">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="msgheader" Text="{Binding Header}" />
+                                <TextBlock Grid.Column="1" Classes="msgheader" Text="{Binding Time}" />
+                              </Grid>
+                              <SelectableTextBlock Classes.thought="{Binding IsThinking}" Text="{Binding Body}" TextWrapping="Wrap" FontSize="12.5" />
+                              <Expander Header="Résultat" IsVisible="{Binding HasDetail}" Padding="6" Margin="0,3,0,0">
+                                <SelectableTextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12"
+                                                     FontFamily="Cascadia Code, Consolas, DejaVu Sans Mono, monospace" />
+                              </Expander>
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <!-- Demande de l'utilisateur : bulle à droite ; auteur, heure et « Copier » discrets en dessous -->
+                <StackPanel IsVisible="{Binding IsUser}" HorizontalAlignment="Right" Margin="80,12,0,16" Spacing="3">
+                  <ItemsControl ItemsSource="{Binding Files}" IsVisible="{Binding HasFiles}" HorizontalAlignment="Right">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="agents:AgentFileAttachment">
+                        <Button Classes="chip" Margin="0,0,0,4" MaxWidth="360"
+                                Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).PreviewFileCommand}"
+                                CommandParameter="{Binding}" ToolTip.Tip="{Binding Label}" AutomationProperties.Name="{Binding Label}">
+                          <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <ItemsControl ItemsSource="{Binding Images}" IsVisible="{Binding HasImages}" HorizontalAlignment="Right">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel HorizontalAlignment="Right" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:AttachedImageViewModel">
+                        <Button Classes="quiet" Padding="0" Margin="4,0,0,4" CornerRadius="10"
+                                Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).OpenImageCommand}"
+                                CommandParameter="{Binding}"
+                                ToolTip.Tip="{Binding ToolTip}" AutomationProperties.Name="{Binding AccessibleName}">
+                          <Panel>
+                            <Border CornerRadius="10" ClipToBounds="True" IsVisible="{Binding HasThumbnail}">
+                              <Image Source="{Binding Thumbnail}" MaxWidth="240" MaxHeight="180" Stretch="Uniform" />
+                            </Border>
+                            <Border Classes="bubble" IsVisible="{Binding IsMissing}">
+                              <TextBlock Classes="small muted" Text="Image introuvable" />
+                            </Border>
+                          </Panel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Border Classes="bubble" IsVisible="{Binding HasBody}" HorizontalAlignment="Right">
+                    <SelectableTextBlock Text="{Binding Body}" TextWrapping="Wrap" FontSize="14" LineHeight="21"
+                                         AutomationProperties.Name="{Binding AccessibleName}" />
+                  </Border>
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2">
+                    <TextBlock Classes="footer" Text="{Binding Footer}" />
+                    <Button Classes="quiet" Content="Copier" Click="OnCopyMessageClick"
+                            ToolTip.Tip="Copier le texte de la demande" AutomationProperties.Name="Copier la demande" />
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- Réponse de l'agent : texte composé sur le fond du fil, commandes discrètes en dessous (comme la référence visuelle) -->
+                <StackPanel IsVisible="{Binding IsAssistant}" Margin="0,2,0,20" Spacing="6">
+                  <views:MarkdownView Markdown="{Binding Body}" AutomationProperties.Name="{Binding AccessibleName}" />
+                  <StackPanel Orientation="Horizontal" Spacing="2" Margin="-6,0,0,0">
+                    <Button Classes="quiet" Content="Copier" Click="OnCopyMessageClick"
+                            ToolTip.Tip="Copier le texte de la réponse (Markdown)" AutomationProperties.Name="Copier la réponse" />
+                    <Button Classes="quiet" Content="Transmettre…"
+                            Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).TransferMessageCommand}" CommandParameter="{Binding}"
+                            ToolTip.Tip="Préparer ce message dans une autre session (autre projet ou autre fournisseur possible), avec son origine"
+                            AutomationProperties.Name="Transmettre à une autre session" />
+                    <TextBlock Classes="footer" Text="{Binding Footer}" Margin="6,0,0,0" />
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- Fin de tour ordinaire : une ligne d'état grisée -->
+                <SelectableTextBlock IsVisible="{Binding IsQuietSummary}" Classes="statusline" Text="{Binding Body}"
+                                     ToolTip.Tip="{Binding Hint}" AutomationProperties.Name="{Binding Body}" />
+
+                <!-- Avis, erreurs, fichiers modifiés, fin de tour à examiner : libellé explicite au-dessus -->
+                <Border Classes="msg" IsVisible="{Binding ShowHeader}" Classes.tool="{Binding IsTool}" Classes.notice="{Binding IsNotice}"
+                        Classes.error="{Binding IsError}" Classes.summary="{Binding IsSummary}" Classes.changes="{Binding IsChanges}">
+                  <StackPanel Spacing="3">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                      <TextBlock Classes="msgheader" Text="{Binding Header}" TextWrapping="Wrap" />
+                      <Button Grid.Column="1" Classes="quiet" Content="Copier" Margin="6,0,0,0"
+                              IsVisible="{Binding CanCopy}" Click="OnCopyMessageClick"
+                              ToolTip.Tip="Copier le texte du message" AutomationProperties.Name="Copier le message" />
+                      <Button Grid.Column="2" Classes="quiet" Content="Transmettre…" Margin="2,0"
+                              IsVisible="{Binding CanTransfer}"
+                              Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).TransferMessageCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="Préparer ce message dans une autre session (autre projet ou autre fournisseur possible), avec son origine"
+                              AutomationProperties.Name="Transmettre à une autre session" />
+                      <TextBlock Grid.Column="3" Classes="msgheader" Text="{Binding Time}" VerticalAlignment="Center" />
+                    </Grid>
+                    <SelectableTextBlock Classes="msgbody" Text="{Binding Body}" ToolTip.Tip="{Binding Hint}" />
+                    <Button Content="Voir les modifications…" IsVisible="{Binding IsChanges}" Click="OnShowChangesClick"
+                            HorizontalAlignment="Left" AutomationProperties.Name="Voir les modifications de ce tour" />
+                    <Expander Header="Résultat" IsVisible="{Binding HasDetail}" Padding="6" Margin="0,4,0,0">
+                      <SelectableTextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12"
+                                           FontFamily="Cascadia Code, Consolas, DejaVu Sans Mono, monospace" />
+                    </Expander>
+                  </StackPanel>
+                </Border>
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <!-- Retour aux messages récents : visible seulement quand l'utilisateur est remonté dans le fil -->
+      <Button x:Name="JumpButton" Classes="jump" IsVisible="False" Click="OnJumpToLatestClick"
+              VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,12"
+              ToolTip.Tip="Aller en bas du fil et suivre à nouveau les nouveaux messages">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="↓" FontSize="13" VerticalAlignment="Center" />
+          <TextBlock x:Name="JumpText" Text="Messages récents" FontSize="12.5" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+
+      <!-- Accueil d'une session vide. Dans un ScrollViewer : quand la place manque (fenêtre basse), il défile
+           au lieu de déborder sous le choix du projet et la saisie. -->
+      <ScrollViewer IsVisible="{Binding HasNoMessages}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="24,20,24,24" Spacing="10">
+        <Border Width="40" Height="40" CornerRadius="{DynamicResource CubaneControlCornerRadius}" BorderThickness="1" BorderBrush="{DynamicResource CubaneBorderBrush}"
+                Background="{DynamicResource CubanePanelBrush}" Margin="0,0,0,6">
+          <Path Classes="icon" Data="{StaticResource IconCode}" Stroke="{DynamicResource CubaneTextBrush}"
+                HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Text="Que voulez-vous créer ?" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" FontSize="13" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="560"
+                   Text="Une idée, un problème, une amélioration. Choisissez un projet, ou « Hors projet », et commencez avec votre agent." />
+      </StackPanel>
+      </ScrollViewer>
+
+      <!-- Saisie -->
+      <StackPanel Grid.Row="1" MaxWidth="820" Margin="16,4,16,6" Spacing="6">
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" MinHeight="2" />
+        <!-- Suivi des sous-agents, de la liste de tâches et des commandes en arrière-plan de la session affichée ; replié par défaut -->
+        <Border DataContext="{Binding Work}" x:DataType="vm:AgentWorkViewModel" IsVisible="{Binding HasWork}"
+                BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4,2">
+          <StackPanel>
+            <Button Classes="activity" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    Command="{Binding ToggleExpandedCommand}" ToolTip.Tip="{Binding ExpandToolTip}"
+                    AutomationProperties.Name="{Binding Summary, StringFormat='Suivi des tâches de l’agent : {0}'}">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <Ellipse Classes="pulse" Width="7" Height="7" Margin="0,0,8,0" VerticalAlignment="Center"
+                         Fill="{DynamicResource CubaneAccentBrush}" IsVisible="{Binding HasActivity}" />
+                <TextBlock Grid.Column="1" Text="{Binding Summary}" FontSize="12" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="muted" FontSize="12" Margin="10,0,8,0" VerticalAlignment="Center"
+                           Text="{Binding CurrentTodo, StringFormat='En cours : {0}'}" IsVisible="{Binding HasCurrentTodo}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="3" Classes="muted" FontSize="13" Text="{Binding ExpandGlyph}" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <ScrollViewer IsVisible="{Binding IsExpanded}" MaxHeight="240" HorizontalScrollBarVisibility="Disabled" Padding="10,0,10,6">
+              <views:AgentWorkView />
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+        <!-- Projet et fournisseur (choisis avant d'écrire, comme « Start from scratch / This PC ») -->
+        <WrapPanel>
+          <ComboBox x:Name="ProjectChip" Classes="chip" MaxWidth="280"
+                    ItemsSource="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Projects}"
+                    SelectedItem="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).QuickPromptProject}"
+                    PlaceholderText="Choisir un projet" AutomationProperties.Name="Projet de la session"
+                    ToolTip.Tip="Projet dans lequel l'agent travaille, ou « Hors projet » pour une conversation sans projet. Changer de choix démarre une nouvelle session (le fil en cours reste dans l'historique). D'autres dossiers peuvent être associés avec « + Dossier ».">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProjectItemViewModel">
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Classes="chip" Content="Ouvrir un dossier…" IsVisible="{Binding HasNoFolder}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenFolderCommand}" />
+          <ComboBox Classes="chip" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" AutomationProperties.Name="Fournisseur d'agent">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProviderItemViewModel">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </WrapPanel>
+        <!-- Messages écrits pendant le tour en cours : envoyés à sa fin -->
+        <StackPanel Spacing="4" Margin="0,0,0,6" IsVisible="{Binding HasQueuedMessages}">
+          <TextBlock Classes="small muted" Text="En file — envoyé à la fin du tour en cours (■ les rend à la saisie) :" />
+          <ItemsControl ItemsSource="{Binding QueuedMessages}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="agents:QueuedTurn">
+                <Border Classes="composer" Padding="10,4" Margin="0,0,0,4">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Preview}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="13"
+                               ToolTip.Tip="{Binding Text}" />
+                    <Button Grid.Column="1" Classes="chip" Content="✕" Padding="6,1" Margin="8,0,0,0"
+                            Command="{Binding $parent[ItemsControl].((vm:AgentPanelViewModel)DataContext).RemoveQueuedCommand}"
+                            CommandParameter="{Binding}"
+                            ToolTip.Tip="Retirer de la file et remettre dans la saisie" AutomationProperties.Name="Retirer de la file" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <Border x:Name="ComposerBorder" Classes="composer" DragDrop.AllowDrop="True">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <ItemsControl ItemsSource="{Binding PendingFiles}" IsVisible="{Binding HasPendingFiles}" Margin="0,0,0,8">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="agents:AgentFileAttachment">
+                  <StackPanel Orientation="Horizontal" Margin="0,0,6,4">
+                    <Button Classes="chip" MaxWidth="280" ToolTip.Tip="{Binding Label}" AutomationProperties.Name="{Binding Label}"
+                            Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).PreviewFileCommand}" CommandParameter="{Binding}">
+                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    </Button>
+                    <Button Classes="chip" Content="✕" Padding="5,0" ToolTip.Tip="Retirer le fichier du message" AutomationProperties.Name="Retirer le fichier"
+                            Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).RemovePendingFileCommand}" CommandParameter="{Binding}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- Images jointes au message (ADR 0017) : ✕ les retire avant l'envoi -->
+            <ItemsControl ItemsSource="{Binding PendingImages}" IsVisible="{Binding HasPendingImages}" Margin="0,0,0,8">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AttachedImageViewModel">
+                  <Panel Margin="0,0,8,4">
+                    <Button Classes="quiet" Padding="0" CornerRadius="8"
+                            Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).OpenImageCommand}"
+                            CommandParameter="{Binding}"
+                            ToolTip.Tip="{Binding ToolTip}" AutomationProperties.Name="{Binding AccessibleName}">
+                      <Border CornerRadius="8" ClipToBounds="True">
+                        <Image Source="{Binding Thumbnail}" Height="64" MaxWidth="120" Stretch="Uniform" />
+                      </Border>
+                    </Button>
+                    <Button Classes="chip" Content="✕" Padding="5,0" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Margin="0,-4,-4,0"
+                            Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).RemovePendingImageCommand}"
+                            CommandParameter="{Binding}"
+                            ToolTip.Tip="Retirer l'image du message" AutomationProperties.Name="Retirer l'image" />
+                  </Panel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Ajout des fichiers…" IsVisible="{Binding IsImportingFiles}" Classes="small muted" Margin="0,0,0,6" />
+            <TextBox x:Name="PromptBox" Grid.Row="1" Classes="composer" Text="{Binding Prompt}" AcceptsReturn="True" TextWrapping="Wrap"
+                     MinHeight="64" MaxHeight="260" FontSize="14" Padding="2,2"
+                     PlaceholderText="Décrivez ce que vous voulez faire…"
+                     AutomationProperties.Name="Message à l'agent" />
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+              <WrapPanel VerticalAlignment="Center" Margin="0,0,8,0">
+              <ToggleButton Classes="chip" Content="＋ Fichier actif" IsChecked="{Binding IncludeActiveFile}" Padding="8,3" FontSize="12"
+                            CornerRadius="12" ToolTip.Tip="Joindre au message le chemin et la ligne du fichier ouvert ; le texte transmis apparaît dans le fil."
+                            AutomationProperties.Name="Joindre le fichier actif" />
+              <Button Classes="chip" Content="＋ Fichier" Padding="8,3" FontSize="12" CornerRadius="12" Margin="4,0,0,0"
+                      Command="{Binding AttachFilesCommand}"
+                      ToolTip.Tip="Joindre des fichiers (10 au plus, 20 Mio chacun). Cliquez sur une pièce pour consulter son texte avant l'envoi. Collage de fichiers et glisser-déposer disponibles."
+                      AutomationProperties.Name="Joindre des fichiers" />
+              <Button Classes="chip" Content="＋ Image" Padding="8,3" FontSize="12" CornerRadius="12" Margin="4,0,0,0"
+                      Command="{Binding AttachImagesCommand}" IsEnabled="{Binding SupportsImages}"
+                      ToolTip.Tip="{Binding ImageButtonToolTip}" ToolTip.ShowOnDisabled="True"
+                      AutomationProperties.Name="Joindre une image" />
+              <Button Classes="chip" Margin="4,0,0,0" ToolTip.Tip="Mode d'autorisation et outils autorisés"
+                      AutomationProperties.Name="Autorisations et options">
+                <TextBlock Text="{Binding SelectedPermissionMode.Label, StringFormat='{}{0} ▾', FallbackValue='Options ▾'}" />
+                <Button.Flyout>
+                  <Flyout Placement="TopEdgeAlignedLeft">
+                    <StackPanel Spacing="6" Width="320">
+                      <TextBlock Classes="small" Text="Mode d'autorisation des actions" />
+                      <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding PermissionModes}" SelectedItem="{Binding SelectedPermissionMode}"
+                                AutomationProperties.Name="Mode d'autorisation">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="agents:PermissionModeInfo">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Classes="small muted" Text="{Binding PermissionDescription}" />
+                      <TextBlock Classes="small" Text="Outils autorisés (séparés par des virgules)" IsVisible="{Binding SupportsAllowedTools}" />
+                      <TextBox Text="{Binding AllowedTools}" PlaceholderText="ex. Read, Bash(npm test:*)" FontSize="12" IsVisible="{Binding SupportsAllowedTools}" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <!-- Choix du modèle : appliqué dès le prochain message, y compris dans la session affichée -->
+              <Button Classes="chip" Margin="4,0,0,0" DataContext="{Binding ModelSelector}" x:DataType="vm:ModelSelectorViewModel"
+                      IsVisible="{Binding IsAvailable}"
+                      ToolTip.Tip="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).ModelToolTip}"
+                      AutomationProperties.Name="Choisir le modèle">
+                <TextBlock Text="{Binding Summary, StringFormat='{}{0} ▾'}" FontSize="12" />
+                <Button.Flyout>
+                  <Flyout Placement="TopEdgeAlignedRight">
+                    <StackPanel Spacing="6" Width="300">
+                      <TextBlock Classes="small" Text="Modèle utilisé par l'agent" />
+                      <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}"
+                                AutomationProperties.Name="Modèle">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="agents:ModelChoice">
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBox Text="{Binding CustomModel}" IsVisible="{Binding IsCustom}" FontSize="12"
+                               PlaceholderText="Identifiant du modèle (ex. claude-sonnet-5-5, gpt-6.1-sol)" AutomationProperties.Name="Modèle personnalisé" />
+                      <TextBlock Classes="small" Foreground="{DynamicResource CubaneErrorBrush}" TextWrapping="Wrap" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+                      <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding Description}" />
+                      <TextBlock Classes="small muted" TextWrapping="Wrap"
+                                 Text="Appliqué à partir du prochain message, y compris dans la session en cours. « Par défaut » et « dernière version » suivent la CLI ; les autres entrées fixent une version précise." />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              </WrapPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom">
+                <Button Classes="send" Content="■" Command="{Binding StopCommand}" IsVisible="{Binding IsBusy}"
+                        ToolTip.Tip="Arrêter le tour en cours (les messages en file reviennent dans la saisie)" AutomationProperties.Name="Arrêter" />
+                <Button Classes="send accent" Content="↑" Command="{Binding SendCommand}" IsEnabled="{Binding CanSend}"
+                        ToolTip.Tip="{Binding SendToolTip}" AutomationProperties.Name="Envoyer" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+        <TextBlock Classes="muted" Text="Ctrl+Entrée pour envoyer · Entrée pour une nouvelle ligne" FontSize="11"
+                   TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,2" />
+        <TextBlock Classes="small muted" HorizontalAlignment="Center" TextAlignment="Center" FontSize="11" Text="{Binding UsageNotice}"
+                   IsVisible="{Binding !HasNoMessages}" />
+      </StackPanel>
+
+      <!-- Suggestions d'une session vide -->
+      <ScrollViewer Grid.Row="2" IsVisible="{Binding HasNoMessages}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel MaxWidth="820" Margin="16,14,16,12" VerticalAlignment="Top">
+        <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="plan" AutomationProperties.Name="Commencer par un plan">
+          <Grid ColumnDefinitions="Auto,*">
+            <Path Classes="icon small" Data="{StaticResource IconPlan}" Margin="0,3,12,0" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="Commencer par un plan" />
+              <TextBlock Classes="description" Text="Définir les étapes avant d'écrire du code" />
+            </StackPanel>
+          </Grid>
+        </Button>
+        <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="debug" AutomationProperties.Name="Déboguer un problème">
+          <Grid ColumnDefinitions="Auto,*">
+            <Path Classes="icon small" Data="{StaticResource IconBug}" Margin="0,3,12,0" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="Déboguer un problème" />
+              <TextBlock Classes="description" Text="Comprendre la cause et préparer une correction" />
+            </StackPanel>
+          </Grid>
+        </Button>
+        <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="explain" AutomationProperties.Name="Expliquer ce projet">
+          <Grid ColumnDefinitions="Auto,*">
+            <Path Classes="icon small" Data="{StaticResource IconFiles}" Margin="0,3,12,0" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="Explorer le projet" />
+              <TextBlock Classes="description" Text="Comprendre l'architecture et les points d'entrée" />
+            </StackPanel>
+          </Grid>
+        </Button>
+        <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="tests" AutomationProperties.Name="Écrire des tests">
+          <Grid ColumnDefinitions="Auto,*">
+            <Path Classes="icon small" Data="{StaticResource IconCheck}" Margin="0,3,12,0" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="Écrire des tests" />
+              <TextBlock Classes="description" Text="Couvrir les comportements et les cas limites" />
+            </StackPanel>
+          </Grid>
+        </Button>
+        <TextBlock Classes="small muted" HorizontalAlignment="Center" TextAlignment="Center" FontSize="11" Margin="0,14,0,0" Text="{Binding UsageNotice}" />
+      </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</UserControl>

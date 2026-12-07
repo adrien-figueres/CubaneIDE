@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cubane.App.ViewModels"
+             x:Class="Cubane.App.Views.PreviewView"
+             x:DataType="vm:PreviewViewModel">
+  <DockPanel Background="{DynamicResource CubanePanelBrush}">
+    <!-- DockPanel : les éléments ancrés en premier sont servis en premier. « ✕ » puis « ↗ » restent visibles
+         même dans un aperçu très étroit ; l'adresse prend ce qui reste. -->
+    <DockPanel DockPanel.Dock="Top" Margin="6,6,6,4" ClipToBounds="True">
+      <Button DockPanel.Dock="Right" Classes="tabclose" Content="✕" Click="OnCloseClick" ToolTip.Tip="Fermer l'aperçu (Ctrl+Maj+V)"
+              AutomationProperties.Name="Fermer l'aperçu" />
+      <Button DockPanel.Dock="Right" Classes="tabclose" Content="↗" Command="{Binding OpenExternalCommand}" ToolTip.Tip="Ouvrir dans le navigateur"
+              AutomationProperties.Name="Ouvrir dans le navigateur" />
+      <Button DockPanel.Dock="Left" Classes="tabclose" Content="←" Command="{Binding BackCommand}" IsEnabled="{Binding CanGoBack}" ToolTip.Tip="Précédent"
+              AutomationProperties.Name="Page précédente" />
+      <Button DockPanel.Dock="Left" Classes="tabclose" Content="→" Command="{Binding ForwardCommand}" IsEnabled="{Binding CanGoForward}" ToolTip.Tip="Suivant"
+              AutomationProperties.Name="Page suivante" />
+      <Button DockPanel.Dock="Left" Classes="tabclose" Content="⟳" Command="{Binding ReloadCommand}" ToolTip.Tip="Recharger (F5)"
+              AutomationProperties.Name="Recharger l'aperçu" />
+      <TextBox x:Name="AddressBox" Margin="4,0" Text="{Binding Address}" FontSize="12.5" MinHeight="26" Padding="6,3" MinWidth="0"
+               PlaceholderText="http://localhost:5173 ou chemin d'un fichier .html" KeyDown="OnAddressKeyDown"
+               AutomationProperties.Name="Adresse de l'aperçu" />
+    </DockPanel>
+    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="2" MinHeight="2" IsVisible="{Binding IsLoading}" />
+    <Border DockPanel.Dock="Top" IsVisible="{Binding HasError}" Background="{DynamicResource CubaneWarningBrush}" Padding="10,6">
+      <SelectableTextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+    </Border>
+    <Panel x:Name="Host">
+      <StackPanel x:Name="Placeholder" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="360" Spacing="8" Margin="16">
+        <TextBlock Text="Aperçu web" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center"
+                   Text="Saisissez l'adresse d'un serveur local (lancé depuis la vue Commandes) ou ouvrez un fichier .html depuis l'explorateur (clic droit → Aperçu)." />
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

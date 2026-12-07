@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026.12.04",
+  "sourcesCheckedOn": "2026-11-26",
+  "entries": [
+    {
+      "id": "claude-code", "name": "Claude Code", "publisher": "Anthropic", "priority": "A",
+      "integration": "conversation",
+      "docsUrl": "https://code.claude.com/docs/en/setup",
+      "executables": ["claude"], "versionArguments": ["--version"], "identifyPattern": "claude code",
+      "platforms": [
+        { "os": "windows", "status": "verified", "note": "Version 2.1.332 vérifiée sous Windows 11 (ADR 0002)." },
+        { "os": "linux", "status": "unverified" }
+      ],
+      "locations": { "windows": ["%USERPROFILE%\\.local\\bin"], "linux": ["~/.local/bin", "~/.claude/local"] },
+      "nativeLocations": ["~/.local/bin/claude", "~/.claude/local/", "%USERPROFILE%\\.local\\bin\\claude"],
+      "prerequisites": ["Installation npm : Node.js 22 ou ultérieur ; Git pour Windows recommandé", "Compte Anthropic (abonnement Claude ou facturation à l'usage de la Console)"],
+      "authentication": "Parcours officiel « claude auth login » ; Cubane ne lit ni ne stocke aucun identifiant.",
+      "installMethods": [
+        { "kind": "native", "docsUrl": "https://code.claude.com/docs/en/setup", "note": "Installateur natif ; la CLI se met à jour elle-même." },
+        { "kind": "npm", "validatedOn": ["linux"], "documentedOn": ["windows"], "package": "@anthropic-ai/claude-code", "docsUrl": "https://code.claude.com/docs/en/setup" }
+      ]
+    },
+    {
+      "id": "codex", "name": "Codex", "publisher": "OpenAI", "priority": "A",
+      "integration": "detection",
+      "docsUrl": "https://github.com/openai/codex",
+      "executables": ["codex"], "versionArguments": ["--version"], "identifyPattern": "codex",
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "prerequisites": ["Installation npm : Node.js et npm", "Compte ChatGPT ou clé d'API OpenAI, selon le parcours officiel"],
+      "authentication": "Parcours de connexion de la CLI.",
+      "installMethods": [
+        { "kind": "npm", "validatedOn": ["linux"], "documentedOn": ["windows"], "package": "@openai/codex", "docsUrl": "https://github.com/openai/codex" },
+        { "kind": "homebrew", "package": "codex", "docsUrl": "https://github.com/openai/codex" }
+      ]
+    },
+    {
+      "id": "gemini", "name": "Gemini CLI", "publisher": "Google", "priority": "A",
+      "integration": "detection",
+      "docsUrl": "https://geminicli.com/docs/get-started/installation/",
+      "executables": ["gemini"], "versionArguments": ["--version"],
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "prerequisites": ["Node.js 20 ou ultérieur ; Windows 11 24H2+ recommandé par Google", "Compte Google ; droits d'accès à vérifier selon le compte"],
+      "authentication": "Parcours de connexion de la CLI.",
+      "installMethods": [
+        { "kind": "npm", "validatedOn": ["linux"], "documentedOn": ["windows"], "package": "@google/gemini-cli", "docsUrl": "https://geminicli.com/docs/get-started/installation/" }
+      ]
+    },
+    {
+      "id": "github-copilot", "name": "GitHub Copilot CLI", "publisher": "GitHub", "priority": "A",
+      "integration": "detection",
+      "docsUrl": "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli",
+      "executables": ["copilot"], "versionArguments": ["--version"],
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "prerequisites": ["Abonnement GitHub Copilot"],
+      "authentication": "Compte GitHub, selon le parcours officiel.",
+      "installMethods": [
+        { "kind": "npm", "validatedOn": ["linux"], "package": "@github/copilot", "docsUrl": "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli" }
+      ]
+    },
+    {
+      "id": "opencode", "name": "OpenCode", "publisher": "Anomaly", "priority": "A",
+      "integration": "detection",
+      "docsUrl": "https://opencode.ai/docs/",
+      "executables": ["opencode"], "versionArguments": ["--version"],
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "authentication": "Selon le fournisseur de modèles configuré dans OpenCode.",
+      "installMethods": [ { "kind": "npm", "validatedOn": ["linux"], "package": "opencode-ai", "docsUrl": "https://opencode.ai/docs/" } ]
+    },
+    {
+      "id": "qwen-code", "name": "Qwen Code", "publisher": "Qwen (Alibaba)", "priority": "A",
+      "integration": "detection",
+      "docsUrl": "https://github.com/QwenLM/qwen-code/blob/main/docs/users/quickstart.md",
+      "executables": ["qwen"], "versionArguments": ["--version"],
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "prerequisites": ["Node.js"],
+      "authentication": "Parcours de connexion de la CLI.",
+      "installMethods": [ { "kind": "npm", "validatedOn": ["linux"], "package": "@qwen-code/qwen-code", "docsUrl": "https://github.com/QwenLM/qwen-code/blob/main/docs/users/quickstart.md" } ]
+    },
+    {
+      "id": "aider", "name": "Aider", "publisher": "Aider", "priority": "A",
+      "integration": "detection",
+      "docsUrl": "https://aider.chat/docs/install.html",
+      "executables": ["aider"], "versionArguments": ["--version"], "identifyPattern": "aider",
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "prerequisites": ["Python", "Clé d'API du fournisseur de modèles choisi"],
+      "authentication": "Clés d'API des fournisseurs de modèles, configurées dans Aider.",
+      "installMethods": [
+        { "kind": "uv", "validatedOn": ["linux"], "package": "aider-chat", "pythonVersion": "3.12", "docsUrl": "https://aider.chat/docs/install.html", "note": "Python 3.12 imposé par la documentation officielle." },
+        { "kind": "pipx", "validatedOn": ["linux"], "package": "aider-chat", "pythonVersion": "3.12", "docsUrl": "https://aider.chat/docs/install.html", "note": "Python 3.12 imposé par la documentation officielle." }
+      ]
+    },
+    {
+      "id": "cline", "name": "Cline CLI", "publisher": "Cline", "priority": "B",
+      "integration": "detection",
+      "docsUrl": "https://github.com/cline/cline/blob/main/docs/getting-started/installing-cline.mdx",
+      "executables": ["cline"], "versionArguments": ["--version"],
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "installMethods": [ { "kind": "npm", "package": "cline", "docsUrl": "https://github.com/cline/cline/blob/main/docs/getting-started/installing-cline.mdx", "note": "À distinguer de l'extension d'éditeur." } ]
+    },
+    {
+      "id": "continue", "name": "Continue CLI", "publisher": "Continue", "priority": "B",
+      "integration": "detection",
+      "docsUrl": "https://docs.continue.dev/cli/quickstart",
+      "executables": ["cn"], "versionArguments": ["--version"], "ambiguousName": true,
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "installMethods": [ { "kind": "npm", "validatedOn": ["linux"], "package": "@continuedev/cli", "docsUrl": "https://docs.continue.dev/cli/quickstart" } ]
+    },
+    {
+      "id": "kilo", "name": "Kilo CLI", "publisher": "Kilo Code", "priority": "B",
+      "integration": "detection",
+      "docsUrl": "https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-docs/markdoc/partials/install-cli.md",
+      "executables": ["kilo", "kilocode"], "versionArguments": ["--version"], "ambiguousName": true,
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "installMethods": [ { "kind": "npm", "validatedOn": ["linux"], "package": "@kilocode/cli", "docsUrl": "https://github.com/Kilo-Org/kilocode/blob/main/packages/kilo-docs/markdoc/partials/install-cli.md", "note": "Nom de commande variable selon la génération de la CLI." } ]
+    },
+    {
+      "id": "mistral-vibe", "name": "Mistral Vibe", "publisher": "Mistral AI", "priority": "B",
+      "integration": "detection",
+      "docsUrl": "https://docs.mistral.ai/vibe/code/cli",
+      "executables": ["vibe"], "versionArguments": ["--version"], "ambiguousName": true,
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "prerequisites": ["Python (version minimale à vérifier)"],
+      "installMethods": [ { "kind": "uv", "package": "mistral-vibe", "docsUrl": "https://docs.mistral.ai/vibe/code/cli" } ]
+    },
+    {
+      "id": "crush", "name": "Crush", "publisher": "Charm", "priority": "B",
+      "integration": "detection",
+      "docsUrl": "https://github.com/charmbracelet/crush",
+      "executables": ["crush"], "versionArguments": ["--version"],
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "installMethods": [
+        { "kind": "npm", "validatedOn": ["linux"], "package": "@charmland/crush", "docsUrl": "https://github.com/charmbracelet/crush" },
+        { "kind": "manual", "docsUrl": "https://github.com/charmbracelet/crush", "note": "Autres distributions du dépôt officiel." }
+      ]
+    },
+    {
+      "id": "goose", "name": "Goose", "publisher": "AAIF (issu de Block)", "priority": "B",
+      "integration": "detection",
+      "docsUrl": "https://github.com/aaif-goose/goose",
+      "executables": ["goose"], "versionArguments": ["--version"], "ambiguousName": true,
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "installMethods": [ { "kind": "manual", "docsUrl": "https://github.com/aaif-goose/goose", "note": "Versions publiées dans le dépôt ; à distinguer du client de bureau." } ]
+    },
+    {
+      "id": "amp", "name": "Amp", "publisher": "Amp", "priority": "B",
+      "integration": "detection",
+      "docsUrl": "https://ampcode.com/docs/cli",
+      "executables": ["amp"], "versionArguments": ["--version"], "ambiguousName": true,
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "installMethods": [ { "kind": "native", "docsUrl": "https://ampcode.com/docs/cli", "note": "Installateur officiel ; disponibilité selon l'environnement à valider." } ]
+    },
+    {
+      "id": "cursor-agent", "name": "Cursor Agent CLI", "publisher": "Anysphere (Cursor)", "priority": "B",
+      "integration": "detection",
+      "docsUrl": "https://cursor.com/docs/cli/installation",
+      "executables": ["cursor-agent", "agent"], "versionArguments": ["--version"], "ambiguousName": true,
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "installMethods": [ { "kind": "native", "docsUrl": "https://cursor.com/docs/cli/installation", "note": "Commande « agent », à distinguer du lanceur de l'éditeur." } ]
+    },
+    {
+      "id": "factory-droid", "name": "Factory Droid", "publisher": "Factory", "priority": "B",
+      "integration": "detection",
+      "docsUrl": "https://github.com/Factory-AI/factory/blob/main/docs/reference/cli-reference.mdx",
+      "executables": ["droid"], "versionArguments": ["--version"],
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "installMethods": [ { "kind": "native", "docsUrl": "https://github.com/Factory-AI/factory/blob/main/docs/reference/cli-reference.mdx" } ]
+    },
+    {
+      "id": "kiro-cli", "name": "Kiro CLI", "publisher": "Kiro (AWS)", "priority": "B",
+      "integration": "detection",
+      "docsUrl": "https://kiro.dev/docs/cli/installation/",
+      "executables": ["kiro-cli"], "versionArguments": ["--version"],
+      "platforms": [ { "os": "windows", "status": "unverified" }, { "os": "linux", "status": "unverified" } ],
+      "installMethods": [ { "kind": "native", "docsUrl": "https://kiro.dev/docs/cli/installation/", "note": "Méthodes et mises à jour propres à chaque plateforme." } ]
+    }
+  ]
+}

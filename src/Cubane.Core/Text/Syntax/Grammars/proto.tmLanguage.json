@@ -1,0 +1,67 @@
+{
+  "name": "Protocol Buffers",
+  "scopeName": "source.proto",
+  "fileTypes": ["proto"],
+  "comment": "Grammaire écrite pour Cubane (TextMateSharp n'en fournit pas pour Protocol Buffers).",
+  "patterns": [{ "include": "#code" }],
+  "repository": {
+    "code": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#strings" },
+        {
+          "match": "\\b(message|enum|service|extend)\\s+([A-Za-z_][\\w.]*)",
+          "captures": {
+            "1": { "name": "storage.type.proto" },
+            "2": { "name": "entity.name.type.proto" }
+          }
+        },
+        {
+          "match": "\\b(rpc)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": { "name": "storage.type.proto" },
+            "2": { "name": "entity.name.function.proto" }
+          }
+        },
+        { "name": "keyword.other.proto", "match": "\\b(syntax|edition|package|import|option|weak|public|returns|reserved|extensions|to|max)\\b" },
+        { "name": "storage.type.proto", "match": "\\b(message|enum|service|rpc|oneof|extend|group|map|stream)\\b" },
+        { "name": "storage.modifier.proto", "match": "\\b(optional|required|repeated)\\b" },
+        { "name": "storage.type.primitive.proto", "match": "\\b(double|float|int32|int64|uint32|uint64|sint32|sint64|fixed32|fixed64|sfixed32|sfixed64|bool|string|bytes)\\b" },
+        { "name": "constant.language.proto", "match": "\\b(true|false|inf|nan)\\b" },
+        {
+          "match": "\\b([A-Za-z_]\\w*)\\s*(=)\\s*(-?\\d+)",
+          "captures": {
+            "1": { "name": "variable.other.property.proto" },
+            "2": { "name": "keyword.operator.assignment.proto" },
+            "3": { "name": "constant.numeric.proto" }
+          }
+        },
+        { "name": "constant.numeric.proto", "match": "(?<![\\w.])-?(?:0[xX]\\h+|\\d+(?:\\.\\d*)?(?:[eE][+-]?\\d+)?)\\b" },
+        { "name": "entity.name.type.proto", "match": "\\.?\\b[A-Z]\\w*(?:\\.[A-Za-z_]\\w*)*" },
+        { "name": "keyword.operator.proto", "match": "=" }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        { "name": "comment.block.proto", "begin": "/\\*", "end": "\\*/" },
+        { "name": "comment.line.double-slash.proto", "match": "//.*$" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.proto",
+          "begin": "\"",
+          "end": "\"|$",
+          "patterns": [{ "name": "constant.character.escape.proto", "match": "\\\\." }]
+        },
+        {
+          "name": "string.quoted.single.proto",
+          "begin": "'",
+          "end": "'|$",
+          "patterns": [{ "name": "constant.character.escape.proto", "match": "\\\\." }]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "fallback": "generic.svg",
+  "icons": [
+    {
+      "icon": "csharp.svg",
+      "extensions": [
+        ".cs"
+      ]
+    },
+    {
+      "icon": "xaml.svg",
+      "extensions": [
+        ".xaml",
+        ".axaml"
+      ]
+    },
+    {
+      "icon": "javascript.svg",
+      "extensions": [
+        ".js",
+        ".mjs",
+        ".cjs"
+      ]
+    },
+    {
+      "icon": "typescript.svg",
+      "extensions": [
+        ".ts",
+        ".mts",
+        ".cts"
+      ]
+    },
+    {
+      "icon": "react.svg",
+      "extensions": [
+        ".jsx",
+        ".tsx"
+      ]
+    },
+    {
+      "icon": "html.svg",
+      "extensions": [
+        ".html",
+        ".htm"
+      ]
+    },
+    {
+      "icon": "css.svg",
+      "extensions": [
+        ".css",
+        ".scss",
+        ".sass"
+      ]
+    },
+    {
+      "icon": "json.svg",
+      "extensions": [
+        ".json",
+        ".jsonc"
+      ]
+    },
+    {
+      "icon": "xml.svg",
+      "extensions": [
+        ".xml",
+        ".svg",
+        ".csproj"
+      ]
+    },
+    {
+      "icon": "markdown.svg",
+      "extensions": [
+        ".md",
+        ".markdown"
+      ]
+    },
+    {
+      "icon": "python.svg",
+      "extensions": [
+        ".py"
+      ]
+    },
+    {
+      "icon": "java.svg",
+      "extensions": [
+        ".java"
+      ]
+    },
+    {
+      "icon": "kotlin.svg",
+      "extensions": [
+        ".kt",
+        ".kts"
+      ]
+    },
+    {
+      "icon": "rust.svg",
+      "extensions": [
+        ".rs"
+      ]
+    },
+    {
+      "icon": "go.svg",
+      "extensions": [
+        ".go"
+      ]
+    },
+    {
+      "icon": "shell.svg",
+      "extensions": [
+        ".sh",
+        ".bash",
+        ".ps1"
+      ]
+    },
+    {
+      "icon": "yaml.svg",
+      "extensions": [
+        ".yaml",
+        ".yml"
+      ]
+    },
+    {
+      "icon": "toml.svg",
+      "extensions": [
+        ".toml"
+      ]
+    },
+    {
+      "icon": "image.svg",
+      "extensions": [
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".webp",
+        ".ico"
+      ]
+    },
+    {
+      "icon": "database.svg",
+      "extensions": [
+        ".db",
+        ".sqlite",
+        ".sql"
+      ]
+    },
+    {
+      "icon": "config.svg",
+      "extensions": [
+        ".ini",
+        ".conf",
+        ".config",
+        ".env"
+      ]
+    },
+    {
+      "icon": "text.svg",
+      "extensions": [
+        ".txt",
+        ".log"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cubane">
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="#19243B"/>
+  <path d="M32 10 50 20v24L32 54 14 44V20z" fill="#80A5FF"/>
+  <path d="m32 10 18 10-18 11-18-11z" fill="#A9C1FF"/>
+  <path d="M14 20 32 31v23L14 44z" fill="#6D85E6"/>
+  <path d="M50 20 32 31v23l18-10z" fill="#58C9C4"/>
+  <path d="m25 27-5 5 5 5 M39 27l5 5-5 5" fill="none" stroke="#19243B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

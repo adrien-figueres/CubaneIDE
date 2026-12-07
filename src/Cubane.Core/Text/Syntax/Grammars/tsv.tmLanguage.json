@@ -1,0 +1,76 @@
+{
+  "name": "TSV",
+  "scopeName": "text.tsv",
+  "fileTypes": [
+    "tsv"
+  ],
+  "comment": "Grammaire écrite pour Cubane : une couleur par colonne (10 colonnes, puis la dixième couleur pour le reste de la ligne).",
+  "patterns": [
+    {
+      "name": "meta.row.tsv",
+      "match": "^(\"(?:[^\"]|\"\")*\"(?=\\s*(?:\t|$))|[^\t\"]*(?:\"[^\t]*)?)(?:(\t)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:\t|$))|[^\t\"]*(?:\"[^\t]*)?))?(?:(\t)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:\t|$))|[^\t\"]*(?:\"[^\t]*)?))?(?:(\t)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:\t|$))|[^\t\"]*(?:\"[^\t]*)?))?(?:(\t)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:\t|$))|[^\t\"]*(?:\"[^\t]*)?))?(?:(\t)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:\t|$))|[^\t\"]*(?:\"[^\t]*)?))?(?:(\t)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:\t|$))|[^\t\"]*(?:\"[^\t]*)?))?(?:(\t)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:\t|$))|[^\t\"]*(?:\"[^\t]*)?))?(?:(\t)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:\t|$))|[^\t\"]*(?:\"[^\t]*)?))?(?:(\t)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:\t|$))|[^\t\"]*(?:\"[^\t]*)?))?(.*)$",
+      "captures": {
+        "1": {
+          "name": "keyword.other.column.tsv"
+        },
+        "2": {
+          "name": "punctuation.separator.tab.tsv"
+        },
+        "3": {
+          "name": "string.unquoted.column.tsv"
+        },
+        "4": {
+          "name": "punctuation.separator.tab.tsv"
+        },
+        "5": {
+          "name": "entity.name.function.column.tsv"
+        },
+        "6": {
+          "name": "punctuation.separator.tab.tsv"
+        },
+        "7": {
+          "name": "entity.name.type.column.tsv"
+        },
+        "8": {
+          "name": "punctuation.separator.tab.tsv"
+        },
+        "9": {
+          "name": "variable.other.column.tsv"
+        },
+        "10": {
+          "name": "punctuation.separator.tab.tsv"
+        },
+        "11": {
+          "name": "constant.numeric.column.tsv"
+        },
+        "12": {
+          "name": "punctuation.separator.tab.tsv"
+        },
+        "13": {
+          "name": "storage.type.column.tsv"
+        },
+        "14": {
+          "name": "punctuation.separator.tab.tsv"
+        },
+        "15": {
+          "name": "support.type.property-name.column.tsv"
+        },
+        "16": {
+          "name": "punctuation.separator.tab.tsv"
+        },
+        "17": {
+          "name": "string.regexp.column.tsv"
+        },
+        "18": {
+          "name": "punctuation.separator.tab.tsv"
+        },
+        "19": {
+          "name": "entity.name.tag.column.tsv"
+        },
+        "20": {
+          "name": "entity.name.tag.column.tsv"
+        }
+      }
+    }
+  ]
+}

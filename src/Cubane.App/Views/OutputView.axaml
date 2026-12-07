@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cubane.App.ViewModels"
+             xmlns:ae="using:AvaloniaEdit"
+             x:Class="Cubane.App.Views.OutputView"
+             x:DataType="vm:ProjectCommandsViewModel">
+  <ae:TextEditor x:Name="OutputEditor" Document="{Binding Output}" IsReadOnly="True"
+                 FontFamily="Cascadia Code, Consolas, DejaVu Sans Mono, monospace" FontSize="13"
+                 WordWrap="True" ShowLineNumbers="False" Padding="8,4,0,0"
+                 HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                 Background="Transparent" AutomationProperties.Name="Sortie des commandes" />
+</UserControl>

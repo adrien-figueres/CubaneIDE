@@ -1,0 +1,60 @@
+{
+  "name": "Zig",
+  "scopeName": "source.zig",
+  "fileTypes": ["zig", "zon"],
+  "comment": "Grammaire écrite pour Cubane (TextMateSharp n'en fournit pas pour Zig).",
+  "patterns": [{ "include": "#code" }],
+  "repository": {
+    "code": {
+      "patterns": [
+        { "name": "comment.line.documentation.zig", "match": "//[/!].*$" },
+        { "name": "comment.line.double-slash.zig", "match": "//.*$" },
+        { "name": "string.quoted.other.multiline.zig", "match": "\\\\\\\\.*$" },
+        {
+          "name": "string.quoted.double.zig",
+          "begin": "\"",
+          "end": "\"|$",
+          "patterns": [{ "include": "#escapes" }]
+        },
+        {
+          "name": "string.quoted.single.zig",
+          "match": "'(?:\\\\(?:x\\h{2}|u\\{\\h+\\}|[nrt'\"\\\\])|[^'\\\\])'"
+        },
+        {
+          "match": "\\b(fn)\\s+([a-zA-Z_]\\w*)",
+          "captures": {
+            "1": { "name": "storage.type.function.zig" },
+            "2": { "name": "entity.name.function.zig" }
+          }
+        },
+        {
+          "match": "\\b(const|var)\\s+([a-zA-Z_]\\w*)",
+          "captures": {
+            "1": { "name": "storage.type.zig" },
+            "2": { "name": "variable.other.definition.zig" }
+          }
+        },
+        { "name": "support.function.builtin.zig", "match": "@[a-zA-Z_]\\w*" },
+        { "name": "keyword.control.zig", "match": "\\b(if|else|switch|while|for|break|continue|return|try|catch|orelse|unreachable|defer|errdefer|suspend|resume|nosuspend|await|async)\\b" },
+        { "name": "storage.type.zig", "match": "\\b(const|var|fn|struct|enum|union|opaque|error|test|comptime)\\b" },
+        { "name": "storage.modifier.zig", "match": "\\b(pub|extern|export|packed|align|linksection|threadlocal|noalias|volatile|allowzero|callconv|usingnamespace|inline|noinline|and|or)\\b" },
+        { "name": "constant.language.zig", "match": "\\b(true|false|null|undefined)\\b" },
+        { "name": "storage.type.primitive.zig", "match": "\\b(?:[iu]\\d+|isize|usize|c_(?:char|short|ushort|int|uint|long|ulong|longlong|ulonglong|longdouble)|f16|f32|f64|f80|f128|bool|void|noreturn|type|anyerror|anytype|anyopaque|anyframe|comptime_int|comptime_float)\\b" },
+        { "name": "constant.numeric.hex.zig", "match": "\\b0x[\\h_]+(?:\\.[\\h_]+)?(?:[pP][+-]?\\d+)?\\b" },
+        { "name": "constant.numeric.octal.zig", "match": "\\b0o[0-7_]+\\b" },
+        { "name": "constant.numeric.binary.zig", "match": "\\b0b[01_]+\\b" },
+        { "name": "constant.numeric.decimal.zig", "match": "\\b\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d[\\d_]*)?\\b" },
+        {
+          "match": "\\b([a-z_]\\w*)(?=\\s*\\()",
+          "captures": { "1": { "name": "entity.name.function.zig" } }
+        },
+        { "name": "entity.name.type.zig", "match": "\\b[A-Z]\\w*\\b" },
+        { "name": "keyword.operator.zig", "match": "\\.\\*|\\.\\?|\\+\\+|\\*\\*|\\|\\||=>|==|!=|<=|>=|<<|>>|[-+*/%]%?=?|[=<>!&|^~?]" }
+      ]
+    },
+    "escapes": {
+      "name": "constant.character.escape.zig",
+      "match": "\\\\(?:x\\h{2}|u\\{\\h+\\}|[nrt'\"\\\\])"
+    }
+  }
+}

@@ -1,0 +1,1263 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:Cubane.App.ViewModels"
+        xmlns:views="using:Cubane.App.Views"
+        xmlns:services="using:Cubane.App.Services"
+        xmlns:projects="clr-namespace:Cubane.Core.Projects;assembly=Cubane.Core"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+        x:Class="Cubane.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Icon="avares://Cubane/Assets/cubane-app-icon.png"
+        Width="1280" Height="800" MinWidth="640" MinHeight="500">
+
+  <Window.Resources>
+    <StreamGeometry x:Key="IconPlay">M7 4.5v15l12-7.5z</StreamGeometry>
+    <StreamGeometry x:Key="IconPhone">M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5z M10.5 18.5h3</StreamGeometry>
+    <StreamGeometry x:Key="IconGlobe">M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M3 12h18 M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9 M12 3c-2.5 2.5-3.5 5.5-3.5 9s1 6.5 3.5 9</StreamGeometry>
+  </Window.Resources>
+
+  <Window.Styles>
+    <!-- Infobulles des éléments de menu à droite du menu : en dessous (par défaut), elles masquaient l'élément suivant. -->
+    <Style Selector="MenuItem">
+      <Setter Property="ToolTip.Placement" Value="Right" />
+    </Style>
+    <!-- Onglets du panneau du bas (Terminal | Sortie | Problèmes) -->
+    <Style Selector="Button.bottomtab">
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+      <Setter Property="Margin" Value="2,2,2,4" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneIconBrush}" />
+    </Style>
+    <Style Selector="Button.bottomtab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+    </Style>
+    <Style Selector="Button.bottomtab.active">
+      <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneIconActiveBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Shift+B" Command="{Binding ShowSideViewCommand}" CommandParameter="commands" />
+    <KeyBinding Gesture="Ctrl+Shift+R" Command="{Binding ShowRecapCommand}" CommandParameter="{x:Null}" />
+    <KeyBinding Gesture="Ctrl+Shift+D" Command="{Binding ShowSideViewCommand}" CommandParameter="devices" />
+    <KeyBinding Gesture="Ctrl+Shift+V" Command="{Binding TogglePreviewCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+U" Command="{Binding ShowBottomTabCommand}" CommandParameter="output" />
+    <KeyBinding Gesture="Ctrl+Shift+M" Command="{Binding ShowBottomTabCommand}" CommandParameter="problems" />
+    <KeyBinding Gesture="Ctrl+Shift+O" Command="{Binding OpenFolderCommand}" />
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenFilesCommand}" />
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewUntitledCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
+    <KeyBinding Gesture="Ctrl+Alt+S" Command="{Binding SaveAllCommand}" />
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseActiveDocumentShortcutCommand}" />
+    <KeyBinding Gesture="Ctrl+OemTilde" Command="{Binding ToggleTerminalCommand}" />
+    <KeyBinding Gesture="Ctrl+J" Command="{Binding ToggleTerminalCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+A" Command="{Binding FocusAgentPromptCommand}" />
+    <KeyBinding Gesture="Ctrl+E" Command="{Binding ToggleCodePanelCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding ShowSideViewCommand}" CommandParameter="explorer" />
+    <KeyBinding Gesture="Ctrl+Shift+G" Command="{Binding ShowSideViewCommand}" CommandParameter="agents" />
+    <KeyBinding Gesture="Ctrl+Shift+Y" Command="{Binding ShowAgentActivityCommand}" />
+    <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleSidePanelCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding ShowQuickPromptCommand}" />
+    <KeyBinding Gesture="Alt+Z" Command="{Binding ToggleWordWrapCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+I" Command="{Binding ToggleIncognitoCommand}" />
+    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+Add" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding ZoomResetCommand}" />
+  </Window.KeyBindings>
+
+  <Panel>
+  <views:GlassBackdrop IsVisible="{DynamicResource CubaneGlassVisible}" />
+  <Border Margin="{DynamicResource CubaneShellInset}" CornerRadius="{DynamicResource CubaneOverlayCornerRadius}"
+          BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="{DynamicResource CubaneBubbleOutline}">
+  <DockPanel>
+    <!-- Barre de titre Cubane (remplace la barre native) avec le menu principal -->
+    <views:CubaneTitleBar DockPanel.Dock="Top">
+      <views:CubaneTitleBar.LeadingContent>
+        <Menu Classes="titlebar">
+          <MenuItem Header="_Fichier">
+            <MenuItem Header="Ouvrir un _dossier…" InputGesture="Ctrl+Shift+O" Command="{Binding OpenFolderCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderOpen}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Ouvrir des fichiers…" InputGesture="Ctrl+O" Command="{Binding OpenFilesCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFiles}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="RecentMenu" Header="Dossiers _récents">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconClock}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="_Nouveau fichier" InputGesture="Ctrl+N" Command="{Binding NewUntitledCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFilePlus}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Nouveau fichier dans le dossier…" Command="{Binding NewFileCommand}" CommandParameter="{x:Null}" IsEnabled="{Binding HasFolder}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFilePlus}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Nouveau dossier…" Command="{Binding NewFolderCommand}" CommandParameter="{x:Null}" IsEnabled="{Binding HasFolder}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderLink}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="_Enregistrer" InputGesture="Ctrl+S" Command="{Binding SaveCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSave}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Enregistrer _sous…" InputGesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSaveAs}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Enregistrer _tout" InputGesture="Ctrl+Alt+S" Command="{Binding SaveAllCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSaveAll}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="_Fermer l'onglet" InputGesture="Ctrl+W" Command="{Binding CloseActiveDocumentShortcutCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconClose}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Fermer le dossier" Command="{Binding CloseFolderCommand}" IsEnabled="{Binding HasFolder}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderRemove}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Applications par défaut…" Command="{Binding ConfigureFileAssociationsCommand}" IsVisible="{Binding CanConfigureFileAssociations}" />
+            <Separator IsVisible="{Binding CanConfigureFileAssociations}" />
+            <MenuItem Header="_Quitter" Click="OnQuitClick">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExit}" /></MenuItem.Icon>
+            </MenuItem>
+          </MenuItem>
+          <MenuItem Header="_Édition">
+            <MenuItem Header="_Rechercher…" InputGesture="Ctrl+F" Click="OnFindClick">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSearch}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="R_emplacer…" InputGesture="Ctrl+H" Click="OnReplaceClick">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconReplace}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Atteindre un _fichier…" InputGesture="Ctrl+P" Click="OnQuickOpenClick">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFiles}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="_Compléter" InputGesture="Ctrl+Space" Click="OnCompletionClick"
+                      ToolTip.Tip="Propositions du serveur de langage (aussi après « . » selon le langage)">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSparkle}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Aller à la _définition" InputGesture="F12" Click="OnGoToDefinitionClick">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconGoto}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Mettre en forme le document" InputGesture="Shift+Alt+F" Click="OnFormatDocumentClick">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFormat}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Références du symbole…" InputGesture="Shift+F12" Click="OnReferencesClick" />
+            <MenuItem Header="Symboles du document…" InputGesture="Ctrl+Alt+O" Click="OnSymbolsClick" />
+            <MenuItem Header="Renommer le symbole…" InputGesture="F2" Click="OnRenameSymbolClick" />
+            <MenuItem Header="Corrections et refactorisations…" InputGesture="Ctrl+." Click="OnCodeActionsClick" />
+            <MenuItem Header="Rechercher dans le projet…" InputGesture="Ctrl+Shift+F" Click="OnProjectSearchClick" />
+            <Separator />
+            <MenuItem Header="Fins de _ligne">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconReturn}" /></MenuItem.Icon>
+              <MenuItem Header="LF (Linux, macOS)" Command="{Binding SetLineEndingCommand}" CommandParameter="Lf"
+                        ToolTip.Tip="Saut de ligne seul : passe à la ligne suivante">
+                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconLineFeed}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="CRLF (Windows)" Command="{Binding SetLineEndingCommand}" CommandParameter="CrLf"
+                        ToolTip.Tip="Retour chariot puis saut de ligne">
+                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconReturn}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="CR (ancien Mac)" Command="{Binding SetLineEndingCommand}" CommandParameter="Cr"
+                        ToolTip.Tip="Retour chariot seul : revient en début de ligne">
+                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCarriageReturn}" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuItem>
+            <MenuItem Header="En_codage">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconText}" /></MenuItem.Icon>
+              <MenuItem Header="UTF-8" Command="{Binding SetEncodingCommand}" CommandParameter="Utf8">
+                <MenuItem.Icon><Border Classes="menubadge"><TextBlock Text="8" /></Border></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="UTF-8 avec BOM" Command="{Binding SetEncodingCommand}" CommandParameter="Utf8Bom">
+                <MenuItem.Icon><Border Classes="menubadge"><TextBlock Text="8B" /></Border></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="UTF-16 LE" Command="{Binding SetEncodingCommand}" CommandParameter="Utf16LittleEndian">
+                <MenuItem.Icon><Border Classes="menubadge"><TextBlock Text="LE" /></Border></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="UTF-16 BE" Command="{Binding SetEncodingCommand}" CommandParameter="Utf16BigEndian">
+                <MenuItem.Icon><Border Classes="menubadge"><TextBlock Text="BE" /></Border></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="ISO-8859-1" Command="{Binding SetEncodingCommand}" CommandParameter="Latin1">
+                <MenuItem.Icon><Border Classes="menubadge"><TextBlock Text="L1" /></Border></MenuItem.Icon>
+              </MenuItem>
+            </MenuItem>
+          </MenuItem>
+          <MenuItem Header="_Affichage">
+            <MenuItem Header="Git…" Click="OnGitClick" />
+            <MenuItem Header="Outils de débogage…" Click="OnDebugClick" />
+            <MenuItem Header="Déboguer / continuer" InputGesture="F5" Click="OnStartDebugClick" />
+            <MenuItem Header="Boîte à outils du projet" Command="{Binding ToggleToolboxCommand}" />
+            <MenuItem Header="_Barre latérale" InputGesture="Ctrl+B" Command="{Binding ToggleSidePanelCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSidebar}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Explorateur" InputGesture="Ctrl+Shift+E" Command="{Binding ShowSideViewCommand}" CommandParameter="explorer">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFiles}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Projets et sessions" InputGesture="Ctrl+Shift+G" Command="{Binding ShowSideViewCommand}" CommandParameter="agents">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconAgents}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Ac_tivité des agents" InputGesture="Ctrl+Shift+Y" Command="{Binding ShowAgentActivityCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconActivity}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Commandes du projet" InputGesture="Ctrl+Shift+B" Command="{Binding ShowSideViewCommand}" CommandParameter="commands">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPlay}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Appareils An_droid" InputGesture="Ctrl+Shift+D" Command="{Binding ShowSideViewCommand}" CommandParameter="devices"
+                      IsVisible="{Binding IsAndroidProject}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPhone}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="_Terminal" InputGesture="Ctrl+J" Command="{Binding ToggleTerminalCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTerminal}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Sortie des commandes" InputGesture="Ctrl+Shift+U" Command="{Binding ShowBottomTabCommand}" CommandParameter="output">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconOutput}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Problèmes" InputGesture="Ctrl+Shift+M" Command="{Binding ShowBottomTabCommand}" CommandParameter="problems">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconBug}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="A_perçu web" InputGesture="Ctrl+Shift+V" Command="{Binding TogglePreviewCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconGlobe}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Aperçu du fichier actif" Command="{Binding PreviewFileCommand}" CommandParameter="{x:Null}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconEye}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Redémarrer les serveurs de langage" Command="{Binding RestartLanguageServersCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconRefresh}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Code au centre" InputGesture="Ctrl+E" Command="{Binding ToggleCodePanelCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCode}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Saisie de l'_agent" InputGesture="Ctrl+Shift+A" Command="{Binding FocusAgentPromptCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconChat}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Paramètres des a_gents…" Click="OnAgentSettingsClick">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSettings}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Récapitulatif des _développements…" InputGesture="Ctrl+Shift+R" Command="{Binding ShowRecapCommand}" CommandParameter="{x:Null}"
+                      ToolTip.Tip="Ce qui a été fait avec les agents dans la journée ou la semaine, projet par projet">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPlan}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Retour à la ligne automatique" InputGesture="Alt+Z" Command="{Binding ToggleWordWrapCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconWrap}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Mode _incognito" InputGesture="Ctrl+Shift+I" Command="{Binding ToggleIncognitoCommand}"
+                      ToggleType="CheckBox" IsChecked="{Binding IsIncognito, Mode=OneWay}"
+                      ToolTip.Tip="Remplacer à l'écran les noms des projets, sections, conversations et dossiers par des lettres aléatoires">
+            </MenuItem>
+            <MenuItem Header="_Numéros de ligne" Command="{Binding ToggleLineNumbersCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconLineNumbers}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Agrandir le texte" InputGesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconZoomIn}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Réduire le texte" InputGesture="Ctrl+OemMinus" Command="{Binding ZoomOutCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconZoomOut}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Taille par défaut" InputGesture="Ctrl+D0" Command="{Binding ZoomResetCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconZoomReset}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="_Thème">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPalette}" /></MenuItem.Icon>
+              <MenuItem Header="Cubane sombre" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Dark}" Command="{Binding SetThemeCommand}" CommandParameter="Dark">
+                <MenuItem.Icon><views:ThemeSwatch ThemeId="Dark" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Cubane clair" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Light}" Command="{Binding SetThemeCommand}" CommandParameter="Light">
+                <MenuItem.Icon><views:ThemeSwatch ThemeId="Light" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Aurore — Verre" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Aurora}" Command="{Binding SetThemeCommand}" CommandParameter="Aurora" ToolTip.Tip="Verre de nuit, halos cyan et violets, reflets irisés">
+                <MenuItem.Icon><views:ThemeSwatch ThemeId="Aurora" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Graphite" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Graphite}" Command="{Binding SetThemeCommand}" CommandParameter="Graphite" ToolTip.Tip="Sombre neutre, formes très arrondies (esprit assistants conversationnels)">
+                <MenuItem.Icon><views:ThemeSwatch ThemeId="Graphite" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Porcelaine" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Porcelaine}" Command="{Binding SetThemeCommand}" CommandParameter="Porcelaine" ToolTip.Tip="Clair neutre, formes très arrondies (esprit assistants conversationnels)">
+                <MenuItem.Icon><views:ThemeSwatch ThemeId="Porcelaine" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Argile" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Argile}" Command="{Binding SetThemeCommand}" CommandParameter="Argile" ToolTip.Tip="Sombre chaud, accent terre cuite (esprit outils d'agents en terminal)">
+                <MenuItem.Icon><views:ThemeSwatch ThemeId="Argile" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Parchemin" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Parchemin}" Command="{Binding SetThemeCommand}" CommandParameter="Parchemin" ToolTip.Tip="Clair chaud, accent terre cuite (variante claire d'Argile)">
+                <MenuItem.Icon><views:ThemeSwatch ThemeId="Parchemin" /></MenuItem.Icon>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="Suivre le système" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=System}" Command="{Binding SetThemeCommand}" CommandParameter="System" ToolTip.Tip="Cubane sombre ou clair selon le système">
+                <MenuItem.Icon><views:ThemeSwatch ThemeId="System" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuItem>
+          </MenuItem>
+          <MenuItem Header="Ai_de">
+            <MenuItem Header="À _propos de Cubane" Command="{Binding AboutCommand}">
+              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconInfo}" /></MenuItem.Icon>
+            </MenuItem>
+          </MenuItem>
+        </Menu>
+      </views:CubaneTitleBar.LeadingContent>
+      <views:CubaneTitleBar.TrailingContent>
+        <Border BorderThickness="0,0,1,0" BorderBrush="{DynamicResource CubaneBorderBrush}" Padding="0,0,10,0">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Classes="titletool" Click="OnQuickOpenClick" ToolTip.Tip="Rechercher un fichier (Ctrl+P)" AutomationProperties.Name="Rechercher un fichier">
+              <Path Classes="icon small" Data="{StaticResource IconSearch}" />
+            </Button>
+            <Button Classes="titletool" Command="{Binding ShowQuickPromptCommand}" ToolTip.Tip="Nouvelle session (Ctrl+Maj+N)" AutomationProperties.Name="Nouvelle session">
+              <Path Classes="icon small" Data="{StaticResource IconCompose}" />
+            </Button>
+            <Button Classes="titletool" Classes.selected="{Binding IsIncognito}" Command="{Binding ToggleIncognitoCommand}"
+                    ToolTip.Tip="Mode incognito : masquer les noms des projets, sections et conversations (Ctrl+Maj+I)"
+                    AutomationProperties.Name="Activer ou désactiver le mode incognito">
+              <Path Classes="icon small" Data="{StaticResource IconEye}" />
+            </Button>
+            <Button Classes="titletool" Classes.selected="{Binding IsCodeSplitVisible}" Command="{Binding ToggleCodePanelCommand}"
+                    ToolTip.Tip="Afficher ou masquer le code (Ctrl+E)" AutomationProperties.Name="Afficher ou masquer le panneau de code">
+              <Path Classes="icon small" Data="{StaticResource IconCode}" />
+            </Button>
+          </StackPanel>
+        </Border>
+      </views:CubaneTitleBar.TrailingContent>
+    </views:CubaneTitleBar>
+
+    <!-- Barre d'état -->
+    <Border DockPanel.Dock="Bottom" Classes="statusbar" Background="{DynamicResource CubanePanelBrush}"
+            BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="0,1,0,0" Padding="12,5">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
+        <TextBlock Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0"
+                    VerticalAlignment="Center" IsVisible="{Binding Loading.IsBusy}" ToolTip.Tip="{Binding Loading.Message}">
+          <TextBlock Text="{Binding Loading.Message}" MaxWidth="210" TextTrimming="CharacterEllipsis" FontSize="11" />
+          <ProgressBar Width="100" Height="5" MinHeight="5" IsIndeterminate="{Binding Loading.IsBusy}"
+                       AutomationProperties.Name="Chargement en cours" />
+        </StackPanel>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" Margin="18,0,0,0" IsVisible="{Binding Commands.HasDetectedUrl}">
+          <Button Classes="tabclose" Height="18" FontSize="12" Content="{Binding Commands.DetectedUrl, StringFormat='Aperçu : {0}'}"
+                  Command="{Binding Commands.OpenDetectedUrlCommand}" ToolTip.Tip="Ouvrir le serveur local détecté dans l'aperçu web"
+                  AutomationProperties.Name="Ouvrir le serveur détecté dans l'aperçu" />
+          <Button Classes="tabclose" Height="18" FontSize="11" Content="✕" Command="{Binding Commands.DismissDetectedUrlCommand}"
+                  ToolTip.Tip="Masquer" AutomationProperties.Name="Masquer le serveur détecté" />
+        </StackPanel>
+        <Button Grid.Column="4" Classes="tabclose" Margin="18,0,0,0" Height="18" FontSize="12"
+                Content="{Binding Commands.RunningText}" IsVisible="{Binding Commands.HasRunning}"
+                Command="{Binding ShowBottomTabCommand}" CommandParameter="output"
+                ToolTip.Tip="Voir la sortie des commandes" AutomationProperties.Name="Commandes en cours" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="18" IsVisible="{Binding ActiveDocument, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock>
+            <Run Text="Ln" /> <Run Text="{Binding ActiveDocument.CaretLine, FallbackValue=1}" /><Run Text=", Col" />
+            <Run Text="{Binding ActiveDocument.CaretColumn, FallbackValue=1}" />
+          </TextBlock>
+          <TextBlock Text="{Binding ActiveDocument.Format.EncodingDisplayName, FallbackValue=''}" ToolTip.Tip="Encodage (menu Édition pour changer)" />
+          <TextBlock Text="{Binding ActiveDocument.Format.LineEndingDisplayName, FallbackValue=''}" ToolTip.Tip="Fins de ligne (menu Édition pour changer)" />
+          <TextBlock Text="{Binding ActiveDocument.LanguageName, FallbackValue=''}" />
+          <Button Classes="tabclose" Height="18" FontSize="12" Padding="4,0" Content="{Binding LanguageStatus}"
+                  IsVisible="{Binding LanguageStatus, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  ToolTip.Tip="{Binding LanguageStatusToolTip}" Command="{Binding ShowBottomTabCommand}" CommandParameter="problems"
+                  AutomationProperties.Name="État du serveur de langage" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid x:Name="MainGrid" ColumnDefinitions="48,260,4,*,4,420">
+      <!-- Barre d'activité -->
+      <Border Background="{DynamicResource CubaneRailBrush}" BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="0,0,1,0">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,6">
+            <Button Classes="rail" ToolTip.Tip="Paramètres" AutomationProperties.Name="Paramètres">
+              <Path Classes="icon" Data="{StaticResource IconSettings}" />
+              <Button.Flyout>
+                <MenuFlyout Placement="RightEdgeAlignedBottom">
+                  <MenuItem Header="Thème">
+                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPalette}" /></MenuItem.Icon>
+                    <MenuItem Header="Cubane sombre" ToggleType="Radio" GroupName="themeRail" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Dark}" Command="{Binding SetThemeCommand}" CommandParameter="Dark">
+                      <MenuItem.Icon><views:ThemeSwatch ThemeId="Dark" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Cubane clair" ToggleType="Radio" GroupName="themeRail" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Light}" Command="{Binding SetThemeCommand}" CommandParameter="Light">
+                      <MenuItem.Icon><views:ThemeSwatch ThemeId="Light" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Graphite" ToggleType="Radio" GroupName="themeRail" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Graphite}" Command="{Binding SetThemeCommand}" CommandParameter="Graphite" ToolTip.Tip="Sombre neutre, formes très arrondies (esprit assistants conversationnels)">
+                      <MenuItem.Icon><views:ThemeSwatch ThemeId="Graphite" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Porcelaine" ToggleType="Radio" GroupName="themeRail" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Porcelaine}" Command="{Binding SetThemeCommand}" CommandParameter="Porcelaine" ToolTip.Tip="Clair neutre, formes très arrondies (esprit assistants conversationnels)">
+                      <MenuItem.Icon><views:ThemeSwatch ThemeId="Porcelaine" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Argile" ToggleType="Radio" GroupName="themeRail" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Argile}" Command="{Binding SetThemeCommand}" CommandParameter="Argile" ToolTip.Tip="Sombre chaud, accent terre cuite (esprit outils d'agents en terminal)">
+                      <MenuItem.Icon><views:ThemeSwatch ThemeId="Argile" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Parchemin" ToggleType="Radio" GroupName="themeRail" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Parchemin}" Command="{Binding SetThemeCommand}" CommandParameter="Parchemin" ToolTip.Tip="Clair chaud, accent terre cuite (variante claire d'Argile)">
+                      <MenuItem.Icon><views:ThemeSwatch ThemeId="Parchemin" /></MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="Suivre le système" ToggleType="Radio" GroupName="themeRail" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=System}" Command="{Binding SetThemeCommand}" CommandParameter="System" ToolTip.Tip="Cubane sombre ou clair selon le système">
+                      <MenuItem.Icon><views:ThemeSwatch ThemeId="System" /></MenuItem.Icon>
+                    </MenuItem>
+                  </MenuItem>
+                  <MenuItem Header="Retour à la ligne automatique" InputGesture="Alt+Z" Command="{Binding ToggleWordWrapCommand}">
+                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconWrap}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Numéros de ligne" Command="{Binding ToggleLineNumbersCommand}">
+                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconLineNumbers}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Agrandir le texte" InputGesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}">
+                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconZoomIn}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Réduire le texte" InputGesture="Ctrl+OemMinus" Command="{Binding ZoomOutCommand}">
+                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconZoomOut}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <Separator />
+                  <MenuItem Header="Paramètres des agents…" Click="OnAgentSettingsClick">
+                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSettings}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="À propos de Cubane" Command="{Binding AboutCommand}">
+                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconInfo}" /></MenuItem.Icon>
+                  </MenuItem>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+          <Button x:Name="ActivityNotification" DockPanel.Dock="Top" Classes="rail" Margin="4,8,4,8"
+                  ToolTip.Tip="{Binding Agents.RunningText, StringFormat='Activité des agents (Ctrl+Maj+Y) : {0}'}"
+                  AutomationProperties.Name="Notifications d’activité des agents">
+            <Panel Width="32" Height="32">
+              <Path Classes="icon" Data="M6 8a6 6 0 0 1 12 0v6l2 3H4l2-3z M10 20h4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <Border Background="{DynamicResource CubaneAccentBrush}" CornerRadius="8" MinWidth="16" Height="16" Padding="3,0"
+                      HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding Agents.HasRunning}">
+                <TextBlock Text="{Binding Agents.RunningCount}" FontSize="10" FontWeight="SemiBold"
+                           Foreground="{DynamicResource CubaneAccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+            </Panel>
+          </Button>
+          <Button x:Name="UsageGauge" DockPanel.Dock="Top" Classes="rail" Margin="4,0,4,8"
+                  ToolTip.Tip="{Binding Usage.GaugeToolTip}"
+                  AutomationProperties.Name="{Binding Usage.GaugeCaption, StringFormat='Consommation des agents : {0}'}"
+                  AutomationProperties.HelpText="{Binding Usage.GaugeDetail}">
+            <Panel Width="32" Height="32">
+              <Ellipse Width="28" Height="28" Stroke="{DynamicResource CubaneBorderBrush}" StrokeThickness="3"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <Arc Width="28" Height="28" StartAngle="-90" SweepAngle="{Binding Usage.GaugeSweep}" StrokeThickness="3"
+                   StrokeLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Stroke="{DynamicResource CubaneAccentBrush}" IsVisible="{Binding !Usage.GaugeIsWarning}" />
+              <Arc Width="28" Height="28" StartAngle="-90" SweepAngle="{Binding Usage.GaugeSweep}" StrokeThickness="3"
+                   StrokeLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Stroke="{DynamicResource CubaneWarningBrush}" IsVisible="{Binding Usage.GaugeIsWarning}" />
+              <TextBlock Text="{Binding Usage.GaugeText}" FontSize="9.5" FontWeight="SemiBold"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Panel>
+          </Button>
+          <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="0,6,0,0">
+            <Button Classes="rail" Classes.selected="{Binding IsExplorerSelected}" ToolTip.Tip="Explorateur (Ctrl+Maj+E)"
+                    Command="{Binding ShowSideViewCommand}" CommandParameter="explorer" AutomationProperties.Name="Explorateur">
+              <Path Classes="icon" Data="{StaticResource IconFiles}" />
+            </Button>
+            <Button Classes="rail" Classes.selected="{Binding IsAgentsSelected}" ToolTip.Tip="Agents IA : projets et sessions (Ctrl+Maj+G)"
+                    Command="{Binding ShowSideViewCommand}" CommandParameter="agents" AutomationProperties.Name="Agents">
+              <Path Classes="icon" Data="{StaticResource IconAgents}" />
+            </Button>
+            <Button Classes="rail" Classes.selected="{Binding IsCommandsSelected}" ToolTip.Tip="Commandes du projet (Ctrl+Maj+B)"
+                    Command="{Binding ShowSideViewCommand}" CommandParameter="commands" AutomationProperties.Name="Commandes du projet">
+              <Path Classes="icon" Data="{StaticResource IconPlay}" />
+            </Button>
+            <Button Classes="rail" Classes.selected="{Binding IsCodeExpanded}" ToolTip.Tip="Code : occuper tout l’espace central ; cliquer à nouveau pour revenir à la conversation"
+                    Command="{Binding ToggleExpandedCodeCommand}" AutomationProperties.Name="Code sur tout l’espace central">
+              <Path Classes="icon" Data="{StaticResource IconCode}" />
+            </Button>
+            <Button Classes="rail" Classes.selected="{Binding IsTerminalVisible}" ToolTip.Tip="Terminal, sortie et problèmes (Ctrl+J)"
+                    Command="{Binding ToggleTerminalCommand}" AutomationProperties.Name="Terminal">
+              <Path Classes="icon" Data="{StaticResource IconTerminal}" />
+            </Button>
+            <Button Classes="rail" Classes.selected="{Binding IsPreviewVisible}" ToolTip.Tip="Aperçu web (Ctrl+Maj+V)"
+                    Command="{Binding TogglePreviewCommand}" AutomationProperties.Name="Aperçu web">
+              <Path Classes="icon" Data="{StaticResource IconGlobe}" />
+            </Button>
+            <Button Classes="rail" Classes.selected="{Binding IsDevicesSelected}" ToolTip.Tip="Appareils Android (Ctrl+Maj+D)"
+                    Command="{Binding ShowSideViewCommand}" CommandParameter="devices" AutomationProperties.Name="Appareils Android"
+                    IsVisible="{Binding IsAndroidProject}">
+              <Path Classes="icon" Data="{StaticResource IconPhone}" />
+            </Button>
+          </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- Panneau latéral -->
+      <!-- Masqué (et non seulement réduit à zéro) : ses boutons ne restent ni cliquables ni atteignables au clavier. -->
+      <Panel Grid.Column="1" Background="{DynamicResource CubanePanelBrush}" IsVisible="{Binding IsSidePanelVisible}" ClipToBounds="True">
+      <!-- Conversations : projets séparés, puis arbre de sessions et conversations enfants. -->
+      <DockPanel IsVisible="{Binding IsAgentsView}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="12,12,10,4">
+          <TextBlock Text="Conversations" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="treeaction" Command="{Binding NewAgentSessionCommand}"
+                  ToolTip.Tip="Nouvelle conversation (Ctrl+Maj+N)" AutomationProperties.Name="Nouvelle conversation">
+            <Path Classes="icon small" Data="{StaticResource IconCompose}" />
+          </Button>
+        </Grid>
+        <TextBox DockPanel.Dock="Top" Margin="10,4,10,12" Text="{Binding ConversationSearchQuery}"
+                 PlaceholderText="Rechercher une conversation…" FontSize="12"
+                 ToolTip.Tip="Rechercher un projet ou une conversation ; les conversations parentes restent visibles."
+                 AutomationProperties.Name="Rechercher un projet ou une conversation" />
+        <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CubaneBorderBrush}" Padding="0,6">
+          <Button Classes="navrow" Command="{Binding OpenFolderCommand}" AutomationProperties.Name="Ouvrir un projet">
+            <StackPanel Orientation="Horizontal" Spacing="9">
+              <Path Classes="icon small" Data="{StaticResource IconFolderOpen}" />
+              <TextBlock Classes="muted" Text="Ouvrir un projet…" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Border>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel>
+            <TextBlock Classes="muted" IsVisible="{Binding HasNoProjects}" Margin="14,8" TextWrapping="Wrap" FontSize="12"
+                       Text="Ouvrez un projet pour retrouver ici ses conversations, ou lancez une conversation hors projet." />
+            <TextBlock Classes="muted" IsVisible="{Binding HasNoMatchingConversations}" Margin="14,8" TextWrapping="Wrap" FontSize="12"
+                       Text="Aucun projet ni conversation ne correspond à cette recherche." />
+            <ItemsControl ItemsSource="{Binding Projects}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProjectItemViewModel">
+                  <StackPanel IsVisible="{Binding MatchesSearch}" Margin="0,0,0,12">
+                    <Border Classes="projectheading" Classes.current="{Binding IsCurrent}">
+                      <Border.ContextMenu>
+                        <ContextMenu AutomationProperties.Name="{Binding Name, StringFormat='Actions pour le projet {0}'}">
+                          <MenuItem Header="{Binding NewConversationToolTip}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSessionInProjectCommand}" CommandParameter="{Binding}">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPlus}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="{Binding ToggleExpandedHeader}" Command="{Binding ToggleExpandedCommand}">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCollapse}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Nouvelle section…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSectionCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="Créer une section pour ranger des conversations de ce projet">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSection}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Exporter les conversations…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportProjectCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="Exporter les échanges de toutes les conversations de ce groupe dans un fichier">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExport}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Récapitulatif des développements…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowRecapCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="Ce qui a été fait avec les agents dans ce groupe, jour par jour ou semaine par semaine">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPlan}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Dossier .claude du projet…" IsVisible="{Binding IsProject}" Click="OnClaudeProjectDirectoryClick"
+                                    ToolTip.Tip="Créer le dossier .claude, parcourir ses sous-dossiers et modifier ses fichiers">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderOpen}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Préfixe des conversations…" IsVisible="{Binding IsProject}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SetProjectConversationPrefixCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="Préfixe ajouté automatiquement au titre des nouvelles conversations de ce projet">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconHash}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <Separator IsVisible="{Binding IsProject}" />
+                          <MenuItem Header="Ouvrir dans l'éditeur" IsVisible="{Binding CanOpenInEditor}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenProjectCommand}" CommandParameter="{Binding}">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCode}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Ouvrir le dossier du projet" IsVisible="{Binding IsProject}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RevealProjectFolderCommand}" CommandParameter="{Binding}">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderOpen}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Copier le chemin" IsVisible="{Binding IsProject}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyProjectPathCommand}" CommandParameter="{Binding}">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCopy}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="{Binding FolderMenuHeader}" IsVisible="{Binding IsProject}" ItemsSource="{Binding FolderMenu}"
+                                    ToolTip.Tip="Dossiers accessibles à toutes les conversations de ce projet, en plus de leurs propres dossiers">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderLink}" /></MenuItem.Icon>
+                            <MenuItem.ItemContainerTheme>
+                              <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:FolderMenuEntry">
+                                <Setter Property="Header" Value="{Binding Header}" />
+                                <Setter Property="Command" Value="{Binding Command}" />
+                                <Setter Property="ToolTip.Tip" Value="{Binding ToolTip}" />
+                                <Setter Property="Icon">
+                                  <Template>
+                                    <Path Classes="icon small" Data="{Binding Icon}" IsVisible="{Binding HasIcon}" />
+                                  </Template>
+                                </Setter>
+                              </ControlTheme>
+                            </MenuItem.ItemContainerTheme>
+                          </MenuItem>
+                          <Separator IsVisible="{Binding IsProject}" />
+                          <MenuItem Header="Renommer le projet…" IsVisible="{Binding IsProject}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RenameProjectCommand}" CommandParameter="{Binding}">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCompose}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Changer l'icône…" IsVisible="{Binding IsProject}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ChangeProjectIconCommand}" CommandParameter="{Binding}"
+                                    ToolTip.Tip="Choisir une icône au trait ou un émoji pour ce projet">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPalette}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Supprimer le projet et ses conversations…" IsVisible="{Binding IsProject}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteProjectCommand}" CommandParameter="{Binding}">
+                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                          </MenuItem>
+                        </ContextMenu>
+                      </Border.ContextMenu>
+                      <Grid ColumnDefinitions="22,*,Auto,26">
+                        <Button Classes="treeaction" Content="{Binding Chevron}" Command="{Binding ToggleExpandedCommand}"
+                                AutomationProperties.Name="{Binding Name, StringFormat='Déplier ou replier le projet {0}'}"
+                                ToolTip.Tip="Déplier ou replier les conversations du projet" />
+                        <Button Grid.Column="1" Classes="projectlink"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenProjectCommand}" CommandParameter="{Binding}"
+                                AutomationProperties.Name="{Binding Name}">
+                          <ToolTip.Tip>
+                            <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                              <Binding Path="HeaderToolTip" />
+                              <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                              <Binding Path="IncognitoNames" />
+                            </MultiBinding>
+                          </ToolTip.Tip>
+                          <Grid ColumnDefinitions="Auto,*">
+                            <Path Classes="icon small" Data="{Binding IconGlyph}" Margin="0,0,7,0" VerticalAlignment="Center" IsVisible="{Binding HasIconGlyph}" />
+                            <TextBlock Text="{Binding IconEmoji}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" IsVisible="{Binding HasIconEmoji}" />
+                            <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                              <TextBlock.Text>
+                                <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                                  <Binding Path="Name" />
+                                  <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                                </MultiBinding>
+                              </TextBlock.Text>
+                            </TextBlock>
+                          </Grid>
+                        </Button>
+                        <Border Grid.Column="2" Background="{DynamicResource CubanePanelBrush}" CornerRadius="4" Padding="5,2" Margin="4,0"
+                                VerticalAlignment="Center">
+                          <ToolTip.Tip>
+                            <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                              <Binding Path="SessionCountLabel" />
+                              <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                              <Binding Path="IncognitoNames" />
+                            </MultiBinding>
+                          </ToolTip.Tip>
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource CubaneAccentBrush}" VerticalAlignment="Center"
+                                     IsVisible="{Binding HasRunning}" ToolTip.Tip="Un agent travaille dans ce projet" />
+                            <TextBlock Text="{Binding SessionCountText}" FontSize="10.5" Classes="muted" />
+                          </StackPanel>
+                        </Border>
+                        <Button Grid.Column="3" Classes="treeaction" Content="+" FontSize="17"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSessionInProjectCommand}" CommandParameter="{Binding}"
+                                ToolTip.Tip="{Binding NewConversationToolTip}"
+                                AutomationProperties.Name="{Binding NewConversationToolTip}" />
+                      </Grid>
+                    </Border>
+                    <Border BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="1,0,0,0" Margin="16,5,4,0" IsVisible="{Binding ShowSessions}">
+                      <ItemsControl ItemsSource="{Binding VisibleRows}">
+                        <ItemsControl.DataTemplates>
+                          <DataTemplate DataType="vm:SectionItemViewModel">
+                            <Border Margin="{Binding HeaderMargin}" Padding="2,3" CornerRadius="5" Background="Transparent">
+                              <ToolTip.Tip>
+                                <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                                  <Binding Path="ToolTip" />
+                                  <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                                  <Binding Path="IncognitoNames" />
+                                </MultiBinding>
+                              </ToolTip.Tip>
+                              <Border.ContextMenu>
+                                <ContextMenu AutomationProperties.Name="{Binding Name, StringFormat='Actions pour la section {0}'}">
+                                  <MenuItem Header="Nouvelle conversation dans la section" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSessionInSectionCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPlus}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="{Binding ToggleHeader}" Command="{Binding ToggleCommand}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCollapse}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="Nouvelle sous-section…" IsEnabled="{Binding CanAddSubsection}" ToolTip.Tip="{Binding NewSubsectionToolTip}"
+                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSubsectionCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSection}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <Separator />
+                                  <MenuItem Header="Renommer…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RenameSectionCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCompose}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="Changer l'icône…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ChangeSectionIconCommand}" CommandParameter="{Binding}"
+                                            ToolTip.Tip="Choisir une icône au trait ou un émoji">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPalette}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="Déplacer vers…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveSectionToCommand}" CommandParameter="{Binding}"
+                                            ToolTip.Tip="Placer dans une autre section, ou au premier niveau ; sous-sections et conversations suivent">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconMove}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="Monter" IsEnabled="{Binding CanMoveUp}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveSectionUpCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconArrowUp}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="Descendre" IsEnabled="{Binding CanMoveDown}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveSectionDownCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconArrowDown}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="Exporter la section…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportSectionCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExport}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <Separator />
+                                  <MenuItem Header="Supprimer…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteSectionCommand}" CommandParameter="{Binding}"
+                                            ToolTip.Tip="Les conversations de la section sont conservées, sans section">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                </ContextMenu>
+                              </Border.ContextMenu>
+                              <Grid ColumnDefinitions="18,*,Auto,24">
+                                <Button Classes="treeaction" Content="{Binding Chevron}" Width="18" Command="{Binding ToggleCommand}"
+                                        ToolTip.Tip="{Binding ToggleHeader}" AutomationProperties.Name="{Binding AccessibleName}" />
+                                <Button Grid.Column="1" Classes="conversationlink" Command="{Binding ToggleCommand}" Padding="4,2"
+                                        AutomationProperties.Name="{Binding AccessibleName}">
+                                  <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Path Classes="icon small" Data="{Binding IconGlyph}" Width="12" Height="12" VerticalAlignment="Center" IsVisible="{Binding HasIconGlyph}" />
+                                    <TextBlock Text="{Binding IconEmoji}" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding HasIconEmoji}" />
+                                    <TextBlock FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                                      <TextBlock.Text>
+                                        <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                                          <Binding Path="Name" />
+                                          <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                                        </MultiBinding>
+                                      </TextBlock.Text>
+                                    </TextBlock>
+                                  </StackPanel>
+                                </Button>
+                                <TextBlock Grid.Column="2" Classes="muted" Text="{Binding CountText}" FontSize="10.5" Margin="4,0" VerticalAlignment="Center" />
+                                <Button Grid.Column="3" Classes="treeaction" Content="+" FontSize="15"
+                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSessionInSectionCommand}" CommandParameter="{Binding}"
+                                        ToolTip.Tip="Nouvelle conversation dans cette section"
+                                        AutomationProperties.Name="{Binding Name, StringFormat='Nouvelle conversation dans la section {0}'}" />
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                          <DataTemplate DataType="vm:ProjectSessionItemViewModel">
+                            <Border Classes="conversationrow" Classes.active="{Binding IsActive}" KeyDown="OnConversationKeyDown">
+                              <Border.ContextMenu>
+                                <ContextMenu AutomationProperties.Name="{Binding Title, StringFormat='Actions pour {0}'}">
+                                  <MenuItem Header="Ouvrir" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenProjectSessionCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconChat}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="Nouvelle conversation enfant" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewChildSessionCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconBranch}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <Separator />
+                                  <MenuItem Header="Renommer…" InputGesture="F2" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RenameProjectSessionCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCompose}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="Copier l'identifiant de la conversation" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopySessionIdCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconHash}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="{Binding CopyProviderSessionIdHeader}" IsVisible="{Binding HasProviderSessionId}"
+                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyProviderSessionIdCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCopy}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="Ouvrir le dossier du projet" IsVisible="{Binding Project.IsProject}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RevealProjectFolderCommand}" CommandParameter="{Binding Project}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderOpen}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <Separator />
+                                  <MenuItem Header="{Binding FolderMenuHeader}" ItemsSource="{Binding FolderMenu}"
+                                            ToolTip.Tip="Dossiers accessibles à l'agent en plus de son dossier de travail">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderLink}" /></MenuItem.Icon>
+                                    <MenuItem.ItemContainerTheme>
+                                      <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:FolderMenuEntry">
+                                        <Setter Property="Header" Value="{Binding Header}" />
+                                        <Setter Property="Command" Value="{Binding Command}" />
+                                        <Setter Property="ToolTip.Tip" Value="{Binding ToolTip}" />
+                                        <Setter Property="Icon">
+                                          <Template>
+                                            <Path Classes="icon small" Data="{Binding Icon}" IsVisible="{Binding HasIcon}" />
+                                          </Template>
+                                        </Setter>
+                                      </ControlTheme>
+                                    </MenuItem.ItemContainerTheme>
+                                  </MenuItem>
+                                  <MenuItem Header="Ranger dans une section" IsVisible="{Binding IsRoot}" ItemsSource="{Binding SectionMenu}"
+                                            ToolTip.Tip="Ses conversations enfants la suivent">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSection}" /></MenuItem.Icon>
+                                    <MenuItem.ItemContainerTheme>
+                                      <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:SectionMenuEntry">
+                                        <Setter Property="Header" Value="{Binding Header}" />
+                                        <Setter Property="Command" Value="{Binding Command}" />
+                                        <Setter Property="ToggleType" Value="{Binding ToggleType}" />
+                                        <Setter Property="IsChecked" Value="{Binding IsChecked}" />
+                                        <Setter Property="Icon">
+                                          <Template>
+                                            <Path Classes="icon small" Data="{Binding Icon}" IsVisible="{Binding HasIcon}" />
+                                          </Template>
+                                        </Setter>
+                                      </ControlTheme>
+                                    </MenuItem.ItemContainerTheme>
+                                  </MenuItem>
+                                  <MenuItem Header="Exporter la conversation…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportConversationCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExport}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <MenuItem Header="Exporter avec ses conversations enfants…" IsVisible="{Binding HasChildren}"
+                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportConversationWithChildrenCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExport}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                  <Separator />
+                                  <MenuItem Header="Supprimer…" InputGesture="Delete" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteProjectSessionCommand}" CommandParameter="{Binding}">
+                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                                  </MenuItem>
+                                </ContextMenu>
+                              </Border.ContextMenu>
+                              <Grid ColumnDefinitions="Auto,18,*,24">
+                                <Border Width="{Binding Indent}" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource CubaneBorderBrush}" Margin="0,3" />
+                                <Panel Grid.Column="1" Width="18">
+                                  <Button Classes="treeaction" Content="{Binding Chevron}" IsVisible="{Binding HasChildren}" Width="18"
+                                          Command="{Binding ToggleExpandedCommand}" ToolTip.Tip="Déplier ou replier les conversations enfants"
+                                          AutomationProperties.Name="{Binding Title, StringFormat='Déplier ou replier les enfants de {0}'}" />
+                                </Panel>
+                                <Button Grid.Column="2" Classes="conversationlink"
+                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenProjectSessionCommand}" CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding AccessibleName}">
+                                  <ToolTip.Tip>
+                                    <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                                      <Binding Path="ToolTip" />
+                                      <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                                      <Binding Path="IncognitoNames" />
+                                    </MultiBinding>
+                                  </ToolTip.Tip>
+                                  <Grid ColumnDefinitions="Auto,*">
+                                    <Panel Width="13" Height="15" Margin="0,1,7,0" VerticalAlignment="Top">
+                                      <Path Classes="icon small" Data="{StaticResource IconChat}" Width="13" Height="13" IsVisible="{Binding !IsRunning}" />
+                                      <Ellipse Width="6" Height="6" Fill="{DynamicResource CubaneAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsRunning}" />
+                                    </Panel>
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                      <TextBlock TextTrimming="CharacterEllipsis" FontSize="12.5">
+                                        <TextBlock.Text>
+                                          <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                                            <Binding Path="Title" />
+                                            <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                                          </MultiBinding>
+                                        </TextBlock.Text>
+                                      </TextBlock>
+                                      <TextBlock Classes="muted" Classes.running="{Binding IsRunning}" Text="{Binding Metadata}" TextTrimming="CharacterEllipsis" FontSize="10.5" />
+                                    </StackPanel>
+                                  </Grid>
+                                </Button>
+                                <Button Grid.Column="3" Classes="treeaction" Content="+" FontSize="16" VerticalAlignment="Top" Margin="0,5,0,0"
+                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewChildSessionCommand}" CommandParameter="{Binding}"
+                                        ToolTip.Tip="Créer une conversation enfant indépendante (sans copier les échanges du parent)"
+                                        AutomationProperties.Name="{Binding Title, StringFormat='Créer une conversation enfant de {0}'}" />
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.DataTemplates>
+                      </ItemsControl>
+                    </Border>
+                    <TextBlock Classes="muted" IsVisible="{Binding ShowEmpty}" Text="{Binding EmptyText}" FontSize="11.5" Margin="28,10,12,6" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+
+      <!-- Vue Commandes du projet -->
+      <DockPanel IsVisible="{Binding IsCommandsView}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto">
+          <TextBlock Classes="section" Text="COMMANDES" />
+          <Button Grid.Column="1" Classes="tabclose" Content="■" Command="{Binding Commands.StopAllCommand}" IsVisible="{Binding Commands.HasRunning}"
+                  ToolTip.Tip="Arrêter toutes les commandes" AutomationProperties.Name="Arrêter toutes les commandes" />
+          <Button Grid.Column="2" Classes="tabclose" Content="⟳" Command="{Binding Commands.RefreshCommand}" Margin="0,0,6,0"
+                  ToolTip.Tip="Actualiser (relit .cubane/commands.json et les fichiers du projet)" AutomationProperties.Name="Actualiser les commandes" />
+        </Grid>
+        <StackPanel DockPanel.Dock="Bottom" Margin="8,4,8,8" Spacing="4" IsVisible="{Binding Commands.HasFolder}">
+          <Button Classes="navrow" Command="{Binding Commands.CreateConfigCommand}" IsVisible="{Binding Commands.CanCreateConfig}"
+                  ToolTip.Tip="Crée .cubane/commands.json avec les commandes détectées, pour les modifier ou en ajouter (un fichier existant n'est jamais remplacé)"
+                  AutomationProperties.Name="Personnaliser les commandes">
+            <TextBlock Classes="muted" Text="Personnaliser les commandes…" />
+          </Button>
+          <Button Classes="navrow" Command="{Binding Commands.OpenConfigCommand}" IsVisible="{Binding Commands.HasConfigFile}"
+                  AutomationProperties.Name="Modifier commands.json">
+            <TextBlock Classes="muted" Text="Modifier .cubane/commands.json" />
+          </Button>
+        </StackPanel>
+        <Border DockPanel.Dock="Top" IsVisible="{Binding Commands.HasConfigError}" Background="{DynamicResource CubaneWarningBrush}"
+                Padding="8,6" Margin="8,0,8,6" CornerRadius="6">
+          <TextBlock Text="{Binding Commands.ConfigError, StringFormat='Problème dans .cubane/commands.json : {0}'}" TextWrapping="Wrap" FontSize="12" />
+        </Border>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel>
+            <StackPanel IsVisible="{Binding Commands.HasNoFolder}" Margin="12" Spacing="10">
+              <TextBlock Classes="muted" Text="Ouvrez un dossier pour voir ses commandes (compiler, tester, lancer)." TextWrapping="Wrap" />
+              <Button Classes="accent" Content="Ouvrir un dossier" Command="{Binding OpenFolderCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            </StackPanel>
+            <TextBlock Classes="muted" IsVisible="{Binding Commands.ShowEmpty}" Margin="14,4" TextWrapping="Wrap" FontSize="12"
+                       Text="Aucune commande ni script détecté (.ps1, .bat, .sh). Ajoutez vos commandes avec « Personnaliser »." />
+            <StackPanel IsVisible="{Binding Commands.HasScripts}" Margin="6,0" Spacing="4">
+              <TextBlock Classes="section" Text="SCRIPTS DU PROJET" FontSize="11" Margin="6,10,4,2" />
+              <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="8,0,8,4"
+                         Text="Scripts .ps1, .bat et .sh, y compris ceux créés par les agents. Ouvrir permet de consulter leur code sans les exécuter." />
+              <ItemsControl ItemsSource="{Binding Commands.Scripts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="projects:ProjectScript">
+                    <Button Classes="navrow" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Commands.OpenScriptCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="{Binding RelativePath}"
+                            AutomationProperties.Name="{Binding RelativePath, StringFormat='Ouvrir le script {0}'}">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding RelativePath}" TextTrimming="CharacterEllipsis" FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="muted" Text="Ouvrir" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <TextBlock IsVisible="{Binding Commands.HasScriptsWarning}" Text="{Binding Commands.ScriptsWarning}"
+                       TextWrapping="Wrap" Margin="14,6" FontSize="12" />
+            <ItemsControl ItemsSource="{Binding Commands.Groups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CommandGroupViewModel">
+                  <StackPanel>
+                    <TextBlock Classes="section" Text="{Binding Title}" Margin="12,10,10,2" FontSize="11" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CommandItemViewModel">
+                          <Grid ColumnDefinitions="*,Auto" Margin="6,1" ToolTip.Tip="{Binding ToolTip}" Background="Transparent">
+                            <StackPanel Margin="8,3" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="13" Classes.running="{Binding IsRunning}" />
+                              <TextBlock Classes="muted" Text="{Binding Description}" TextWrapping="Wrap" FontSize="11.5" Margin="0,3,0,4" />
+                              <TextBlock Classes="muted" Text="{Binding CommandLine}" TextTrimming="CharacterEllipsis" FontSize="11"
+                                         FontFamily="Cascadia Code, Consolas, DejaVu Sans Mono, monospace" />
+                            </StackPanel>
+                            <Panel Grid.Column="1" Margin="0,0,4,0">
+                              <Button Classes="tabclose" Content="▶" IsVisible="{Binding IsIdle}"
+                                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Commands.RunCommandCommand}" CommandParameter="{Binding}"
+                                      ToolTip.Tip="Exécuter" AutomationProperties.Name="{Binding Name, StringFormat='Exécuter {0}'}" />
+                              <Button Classes="tabclose" Content="■" IsVisible="{Binding IsRunning}"
+                                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Commands.StopCommandCommand}" CommandParameter="{Binding}"
+                                      ToolTip.Tip="Arrêter" AutomationProperties.Name="{Binding Name, StringFormat='Arrêter {0}'}" />
+                            </Panel>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+
+      <!-- Vue Appareils Android -->
+      <DockPanel IsVisible="{Binding IsDevicesView}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+          <TextBlock Classes="section" Text="APPAREILS ANDROID" />
+          <Button Grid.Column="1" Classes="tabclose" Content="⟳" Command="{Binding Devices.RefreshCommand}" Margin="0,0,6,0"
+                  ToolTip.Tip="Actualiser" AutomationProperties.Name="Actualiser les appareils" />
+        </Grid>
+        <StackPanel DockPanel.Dock="Bottom" Margin="10,6,10,10" Spacing="6">
+          <CheckBox IsChecked="{Binding Devices.NoSnapshotSave}" FontSize="12"
+                    ToolTip.Tip="Lance l'émulateur avec -no-snapshot-save : son état n'est pas enregistré à l'arrêt"
+                    AutomationProperties.Name="Ne pas enregistrer l'état à l'arrêt">
+            <TextBlock Text="Ne pas enregistrer l'état à l'arrêt" TextWrapping="Wrap" />
+          </CheckBox>
+          <TextBlock Classes="muted" Text="{Binding Devices.SdkText}" FontSize="11" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap"
+                     Text="Les émulateurs s'affichent dans leur propre fenêtre." />
+        </StackPanel>
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="2" MinHeight="2" IsVisible="{Binding Devices.IsBusy}" Margin="8,0" />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel>
+            <ItemsControl ItemsSource="{Binding Devices.Problems}" IsVisible="{Binding Devices.HasProblems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Border Background="{DynamicResource CubaneWarningBrush}" Padding="8,6" Margin="8,2" CornerRadius="6">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="section" Text="ÉMULATEURS" Margin="12,8,10,2" FontSize="11" IsVisible="{Binding Devices.HasAvds}" />
+            <ItemsControl ItemsSource="{Binding Devices.Avds}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AvdItemViewModel">
+                  <Grid ColumnDefinitions="*,Auto" Margin="6,1" ToolTip.Tip="{Binding Name}">
+                    <StackPanel Margin="8,3" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" FontSize="13" />
+                      <TextBlock Classes="muted" Text="{Binding StateText}" FontSize="11" Classes.running="{Binding IsRunning}" />
+                    </StackPanel>
+                    <Panel Grid.Column="1" Margin="0,0,4,0">
+                      <Button Classes="tabclose" Content="▶" IsVisible="{Binding CanLaunch}"
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Devices.LaunchCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="Lancer l'émulateur" AutomationProperties.Name="{Binding Name, StringFormat='Lancer {0}'}" />
+                      <Button Classes="tabclose" Content="■" IsVisible="{Binding CanStop}"
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Devices.StopCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="Arrêter l'émulateur" AutomationProperties.Name="{Binding Name, StringFormat='Arrêter {0}'}" />
+                    </Panel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="section" Text="APPAREILS CONNECTÉS" Margin="12,10,10,2" FontSize="11" IsVisible="{Binding Devices.HasPhysicalDevices}" />
+            <ItemsControl ItemsSource="{Binding Devices.PhysicalDevices}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" Margin="14,3" FontSize="12.5" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+
+      <!-- Vue Explorateur -->
+      <DockPanel IsVisible="{Binding IsExplorerView}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto">
+          <TextBlock Classes="section" Text="EXPLORATEUR" />
+          <Button Grid.Column="1" Classes="tabclose" Content="+ 🗋" ToolTip.Tip="Nouveau fichier" Command="{Binding NewFileCommand}" CommandParameter="{x:Null}" IsVisible="{Binding HasFolder}"
+                  AutomationProperties.Name="Nouveau fichier" />
+          <Button Grid.Column="2" Classes="tabclose" Content="+ 🗀" ToolTip.Tip="Nouveau dossier" Command="{Binding NewFolderCommand}" CommandParameter="{x:Null}" IsVisible="{Binding HasFolder}"
+                  AutomationProperties.Name="Nouveau dossier" />
+          <Button Grid.Column="3" Classes="tabclose" Content="⟳" ToolTip.Tip="Actualiser" Command="{Binding RefreshExplorerCommand}" IsVisible="{Binding HasFolder}" Margin="0,0,6,0"
+                  AutomationProperties.Name="Actualiser l'explorateur" />
+        </Grid>
+        <ComboBox DockPanel.Dock="Top" Margin="8,0,8,8" HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding ExplorerModes}" SelectedIndex="{Binding ExplorerModeIndex}"
+                  IsVisible="{Binding HasAndroidExplorer}" AutomationProperties.Name="Vue de l’explorateur Android ou Projet" />
+        <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="8,0,8,6" PlaceholderText="Rechercher un fichier (Ctrl+P)"
+                 Text="{Binding SearchQuery}" IsVisible="{Binding HasFolder}" KeyDown="OnSearchKeyDown"
+                 AutomationProperties.Name="Rechercher un fichier dans le projet" />
+
+        <Panel>
+          <!-- Résultats de recherche -->
+          <ListBox x:Name="SearchList" IsVisible="{Binding IsSearchActive}" ItemsSource="{Binding SearchResults}"
+                   SelectedItem="{Binding SelectedSearchResult}" Background="Transparent"
+                   DoubleTapped="OnSearchResultActivated" KeyDown="OnSearchListKeyDown"
+                   AutomationProperties.Name="Résultats de recherche">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <DockPanel>
+                  <ToolTip.Tip>
+                    <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}" ConverterParameter="path">
+                      <Binding />
+                      <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                    </MultiBinding>
+                  </ToolTip.Tip>
+                  <Image DockPanel.Dock="Left" Source="{Binding Converter={x:Static services:FileIconImages.FileConverter}}"
+                         Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                  <TextBlock TextTrimming="CharacterEllipsis" FontSize="13" VerticalAlignment="Center">
+                    <TextBlock.Text>
+                      <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}" ConverterParameter="path">
+                        <Binding />
+                        <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                      </MultiBinding>
+                    </TextBlock.Text>
+                  </TextBlock>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <!-- Arborescence -->
+          <TreeView x:Name="ExplorerTree" ItemsSource="{Binding RootNodes}" SelectedItem="{Binding SelectedNode}"
+                    IsVisible="{Binding !IsSearchActive}" Background="Transparent"
+                    DoubleTapped="OnTreeDoubleTapped" KeyDown="OnTreeKeyDown"
+                    AutomationProperties.Name="Explorateur de fichiers">
+            <TreeView.Styles>
+              <Style Selector="TreeViewItem" x:DataType="vm:FileNodeViewModel">
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+              </Style>
+            </TreeView.Styles>
+            <TreeView.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Ouvrir" Command="{Binding OpenNodeCommand}" CommandParameter="{Binding SelectedNode}">
+                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFiles}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Aperçu web" Command="{Binding PreviewFileCommand}" CommandParameter="{Binding SelectedNode}"
+                          IsVisible="{Binding SelectedNode.IsHtml, FallbackValue=False}">
+                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconGlobe}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Nouveau fichier…" Command="{Binding NewFileCommand}" CommandParameter="{Binding SelectedNode}">
+                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFilePlus}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Nouveau dossier…" Command="{Binding NewFolderCommand}" CommandParameter="{Binding SelectedNode}">
+                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderLink}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Renommer…" InputGesture="F2" Command="{Binding RenameCommand}" CommandParameter="{Binding SelectedNode}" IsEnabled="{Binding SelectedNode.CanMutate, FallbackValue=False}">
+                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCompose}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Déplacer vers…" Command="{Binding MoveCommand}" CommandParameter="{Binding SelectedNode}" IsEnabled="{Binding SelectedNode.CanMutate, FallbackValue=False}">
+                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconMove}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Supprimer…" InputGesture="Delete" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedNode}" IsEnabled="{Binding SelectedNode.CanMutate, FallbackValue=False}">
+                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Actualiser" Command="{Binding RefreshExplorerCommand}">
+                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconRefresh}" /></MenuItem.Icon>
+                </MenuItem>
+              </ContextMenu>
+            </TreeView.ContextMenu>
+            <TreeView.ItemTemplate>
+              <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:FileNodeViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent">
+                  <ToolTip.Tip>
+                    <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}" ConverterParameter="path">
+                      <Binding Path="Path" />
+                      <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                    </MultiBinding>
+                  </ToolTip.Tip>
+                  <Image Source="{Binding FileIcon}" Width="16" Height="16" VerticalAlignment="Center"
+                         IsVisible="{Binding !IsPlaceholder}" />
+                  <TextBlock FontSize="13" VerticalAlignment="Center">
+                    <TextBlock.Text>
+                      <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                        <Binding Path="Name" />
+                        <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                      </MultiBinding>
+                    </TextBlock.Text>
+                  </TextBlock>
+                </StackPanel>
+              </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+          </TreeView>
+
+          <!-- Aucun dossier ouvert : en dernier, donc au-dessus de l'arborescence (vide mais à fond transparent,
+               elle capterait sinon les clics destinés au bouton). -->
+          <StackPanel IsVisible="{Binding HasNoFolder}" Margin="12" Spacing="10">
+            <TextBlock Classes="muted" Text="Aucun dossier ouvert." TextWrapping="Wrap" />
+            <Button Classes="accent" Content="Ouvrir un dossier" Command="{Binding OpenFolderCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+          </StackPanel>
+        </Panel>
+      </DockPanel>
+      </Panel>
+
+      <GridSplitter Grid.Column="2" ResizeDirection="Columns" Background="{DynamicResource CubaneBorderBrush}"
+                    IsVisible="{Binding IsSidePanelVisible}" />
+
+      <!-- À droite du code : conversation avec l'agent et saisie. -->
+      <Grid x:Name="RightPanel" Grid.Column="5" RowDefinitions="Auto,*" ClipToBounds="True">
+        <WrapPanel Margin="4,2">
+          <Button x:Name="ConversationTab" Classes="bottomtab active" Content="Conversation" Click="OnConversationTab" />
+          <Button x:Name="GeneratedDocumentsTab" Classes="bottomtab" Content="Documents" Click="OnDocumentsTab"
+                  ToolTip.Tip="Consulter les rapports Markdown et HTML des dossiers de la conversation" />
+        </WrapPanel>
+        <views:AgentPanelView x:Name="AgentPanel" Grid.Row="1" DataContext="{Binding Agents}" ClipToBounds="True" />
+        <views:GeneratedDocumentsView x:Name="GeneratedDocumentsPanel" Grid.Row="1" IsVisible="False" />
+      </Grid>
+
+      <GridSplitter Grid.Column="4" ResizeDirection="Columns" Background="{DynamicResource CubaneBorderBrush}"
+                    IsVisible="{Binding IsCodeSplitVisible}" />
+
+      <!-- Centre : code (onglets, aperçu web) et panneau du bas. -->
+      <Grid x:Name="EditorGrid" Grid.Column="3" RowDefinitions="*,4,220" IsVisible="{Binding IsCodePanelVisible}" ClipToBounds="True">
+        <DockPanel>
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="0,0,0,1">
+          <WrapPanel>
+            <Button Classes="bottomtab" Content="Boîte à outils" Classes.active="{Binding IsToolboxVisible}"
+                    Command="{Binding ToggleToolboxCommand}" AutomationProperties.Name="Boîte à outils du projet ouvert" />
+          </WrapPanel>
+        </Border>
+        <Grid x:Name="CenterGrid" ColumnDefinitions="*,4,0">
+        <!-- Rogné : la barre d'onglets ne déborde pas sous l'aperçu web. -->
+        <Panel Background="{DynamicResource CubaneEditorBrush}" ClipToBounds="True">
+          <StackPanel IsVisible="{Binding HasNoDocuments}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Margin="24" MaxWidth="360">
+            <Path Classes="icon" Width="28" Height="28" Data="{StaticResource IconFiles}" Stroke="{DynamicResource CubaneMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,4" />
+            <TextBlock Text="Votre espace de code" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" HorizontalAlignment="Center" Text="Ouvrez un fichier pour le consulter et le modifier ici." TextAlignment="Center" TextWrapping="Wrap" />
+            <WrapPanel HorizontalAlignment="Center">
+              <Button Content="Ouvrir un fichier" Command="{Binding OpenFilesCommand}" Margin="4" ToolTip.Tip="Ouvrir des fichiers (Ctrl+O)" />
+              <Button Content="Nouveau fichier" Command="{Binding NewUntitledCommand}" Margin="4" ToolTip.Tip="Nouveau fichier (Ctrl+N)" />
+            </WrapPanel>
+            <TextBlock Classes="muted" HorizontalAlignment="Center" Text="Ctrl+P · Rechercher un fichier     Ctrl+E · Masquer" FontSize="11" TextAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <TabControl x:Name="DocumentTabs" Classes="documents" ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument}"
+                      IsVisible="{Binding HasDocuments}" Padding="0" AutomationProperties.Name="Fichiers ouverts">
+            <TabControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DocumentViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="4" PointerReleased="OnTabPointerReleased">
+                  <ToolTip.Tip>
+                    <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}" ConverterParameter="path">
+                      <Binding Path="ToolTip" />
+                      <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                    </MultiBinding>
+                  </ToolTip.Tip>
+                  <Image Source="{Binding FileIcon}" Width="16" Height="16" Margin="0,0,2,0" VerticalAlignment="Center" />
+                  <TextBlock VerticalAlignment="Center">
+                    <TextBlock.Text>
+                      <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                        <Binding Path="Title" />
+                        <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                        <Binding Path="Name" />
+                      </MultiBinding>
+                    </TextBlock.Text>
+                  </TextBlock>
+                  <Button Classes="tabclose" Content="✕" VerticalAlignment="Center"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseDocumentCommand}"
+                          CommandParameter="{Binding}" ToolTip.Tip="Fermer (Ctrl+W)"
+                          AutomationProperties.Name="Fermer l'onglet" />
+                </StackPanel>
+              </DataTemplate>
+            </TabControl.ItemTemplate>
+            <TabControl.ContentTemplate>
+              <DataTemplate x:DataType="vm:DocumentViewModel">
+                <views:EditorView />
+              </DataTemplate>
+            </TabControl.ContentTemplate>
+          </TabControl>
+        </Panel>
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="{DynamicResource CubaneBorderBrush}"
+                      IsVisible="{Binding IsVisualPaneVisible}" />
+        <views:PreviewView x:Name="PreviewPanel" Grid.Column="2" DataContext="{Binding Preview}"
+                           IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsPreviewVisible}" />
+        <views:ToolboxView x:Name="ToolboxPanel" Grid.Column="2" DataContext="{Binding Toolbox}"
+                           IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsToolboxVisible}" />
+        </Grid>
+        </DockPanel>
+
+        <GridSplitter x:Name="TerminalSplitter" Grid.Row="1" ResizeDirection="Rows" Background="{DynamicResource CubaneBorderBrush}"
+                      IsVisible="{Binding IsTerminalVisible}" />
+        <DockPanel Grid.Row="2" IsVisible="{Binding IsTerminalVisible}" Background="{DynamicResource CubanePanelBrush}">
+          <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <StackPanel Orientation="Horizontal" Margin="4,2,0,0">
+                <Button Classes="bottomtab" Classes.active="{Binding IsTerminalTab}" Content="Terminal"
+                        Command="{Binding ShowBottomTabCommand}" CommandParameter="terminal" AutomationProperties.Name="Onglet Terminal" />
+                <Button Classes="bottomtab" Classes.active="{Binding IsOutputTab}" Content="Sortie"
+                        Command="{Binding ShowBottomTabCommand}" CommandParameter="output" AutomationProperties.Name="Onglet Sortie" />
+                <Button Classes="bottomtab" Classes.active="{Binding IsProblemsTab}" Content="{Binding ProblemsTabTitle}"
+                        Command="{Binding ShowBottomTabCommand}" CommandParameter="problems" AutomationProperties.Name="Onglet Problèmes" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="0,0,6,0" IsVisible="{Binding IsOutputTab}">
+                <Button Classes="tabclose" Content="Arrêter tout" Command="{Binding Commands.StopAllCommand}" IsVisible="{Binding Commands.HasRunning}"
+                        ToolTip.Tip="Arrêter toutes les commandes en cours" />
+                <Button Classes="tabclose" Content="Effacer" Command="{Binding Commands.ClearOutputCommand}" ToolTip.Tip="Effacer la sortie" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="0,0,6,0" IsVisible="{Binding IsProblemsTab}">
+                <Button Classes="tabclose" Content="Redémarrer les serveurs" Command="{Binding RestartLanguageServersCommand}"
+                        ToolTip.Tip="Arrête puis relance les serveurs de langage" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Panel>
+            <views:TerminalView x:Name="TerminalPanel" DataContext="{Binding Terminal}"
+                                IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsTerminalTab}" />
+            <views:OutputView DataContext="{Binding Commands}"
+                              IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsOutputTab}" />
+            <Panel IsVisible="{Binding IsProblemsTab}">
+              <TextBlock Classes="muted" IsVisible="{Binding HasNoProblems}" Margin="12,8" TextWrapping="Wrap"
+                         Text="Aucun problème signalé. Les diagnostics viennent des serveurs de langage (état dans la barre d'état)." />
+              <ListBox x:Name="ProblemsList" ItemsSource="{Binding Languages.Problems}" Background="Transparent"
+                       DoubleTapped="OnProblemActivated" KeyDown="OnProblemsKeyDown" AutomationProperties.Name="Problèmes">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="services:ProblemItemViewModel">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding Message}">
+                      <TextBlock Text="{Binding Icon}" Margin="0,0,8,0" FontSize="12" />
+                      <TextBlock Grid.Column="1" Text="{Binding Message}" TextTrimming="CharacterEllipsis" FontSize="12.5" />
+                      <TextBlock Grid.Column="2" Classes="muted" FontSize="11.5" Margin="12,0,0,0">
+                        <Run Text="{Binding Source}" /> <Run Text="{Binding Location}" />
+                      </TextBlock>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Panel>
+          </Panel>
+        </DockPanel>
+      </Grid>
+    </Grid>
+  </DockPanel>
+  </Border>
+  </Panel>
+</Window>

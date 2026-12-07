@@ -1,0 +1,76 @@
+{
+  "name": "CSV",
+  "scopeName": "text.csv",
+  "fileTypes": [
+    "csv"
+  ],
+  "comment": "Grammaire écrite pour Cubane : une couleur par colonne (10 colonnes, puis la dixième couleur pour le reste de la ligne).",
+  "patterns": [
+    {
+      "name": "meta.row.csv",
+      "match": "^(\"(?:[^\"]|\"\")*\"(?=\\s*(?:,|$))|[^,\"]*(?:\"[^,]*)?)(?:(,)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:,|$))|[^,\"]*(?:\"[^,]*)?))?(?:(,)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:,|$))|[^,\"]*(?:\"[^,]*)?))?(?:(,)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:,|$))|[^,\"]*(?:\"[^,]*)?))?(?:(,)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:,|$))|[^,\"]*(?:\"[^,]*)?))?(?:(,)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:,|$))|[^,\"]*(?:\"[^,]*)?))?(?:(,)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:,|$))|[^,\"]*(?:\"[^,]*)?))?(?:(,)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:,|$))|[^,\"]*(?:\"[^,]*)?))?(?:(,)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:,|$))|[^,\"]*(?:\"[^,]*)?))?(?:(,)(\"(?:[^\"]|\"\")*\"(?=\\s*(?:,|$))|[^,\"]*(?:\"[^,]*)?))?(.*)$",
+      "captures": {
+        "1": {
+          "name": "keyword.other.column.csv"
+        },
+        "2": {
+          "name": "punctuation.separator.comma.csv"
+        },
+        "3": {
+          "name": "string.unquoted.column.csv"
+        },
+        "4": {
+          "name": "punctuation.separator.comma.csv"
+        },
+        "5": {
+          "name": "entity.name.function.column.csv"
+        },
+        "6": {
+          "name": "punctuation.separator.comma.csv"
+        },
+        "7": {
+          "name": "entity.name.type.column.csv"
+        },
+        "8": {
+          "name": "punctuation.separator.comma.csv"
+        },
+        "9": {
+          "name": "variable.other.column.csv"
+        },
+        "10": {
+          "name": "punctuation.separator.comma.csv"
+        },
+        "11": {
+          "name": "constant.numeric.column.csv"
+        },
+        "12": {
+          "name": "punctuation.separator.comma.csv"
+        },
+        "13": {
+          "name": "storage.type.column.csv"
+        },
+        "14": {
+          "name": "punctuation.separator.comma.csv"
+        },
+        "15": {
+          "name": "support.type.property-name.column.csv"
+        },
+        "16": {
+          "name": "punctuation.separator.comma.csv"
+        },
+        "17": {
+          "name": "string.regexp.column.csv"
+        },
+        "18": {
+          "name": "punctuation.separator.comma.csv"
+        },
+        "19": {
+          "name": "entity.name.tag.column.csv"
+        },
+        "20": {
+          "name": "entity.name.tag.column.csv"
+        }
+      }
+    }
+  ]
+}

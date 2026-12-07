@@ -1,0 +1,95 @@
+{
+  "name": "TOML",
+  "scopeName": "source.toml",
+  "fileTypes": ["toml"],
+  "comment": "Grammaire écrite pour Cubane (TextMateSharp n'en fournit pas pour TOML).",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#tables" },
+    { "include": "#keys" },
+    { "include": "#values" }
+  ],
+  "repository": {
+    "comments": {
+      "name": "comment.line.number-sign.toml",
+      "match": "(#).*$",
+      "captures": { "1": { "name": "punctuation.definition.comment.toml" } }
+    },
+    "tables": {
+      "match": "^\\s*(\\[\\[?)\\s*((?:[A-Za-z0-9_-]+|\"(?:[^\"\\\\]|\\\\.)*\"|'[^']*')(?:\\s*\\.\\s*(?:[A-Za-z0-9_-]+|\"(?:[^\"\\\\]|\\\\.)*\"|'[^']*'))*)\\s*(\\]\\]?)",
+      "captures": {
+        "1": { "name": "punctuation.definition.table.begin.toml" },
+        "2": { "name": "entity.name.tag.table.toml" },
+        "3": { "name": "punctuation.definition.table.end.toml" }
+      }
+    },
+    "keys": {
+      "match": "(?:^|(?<=[{,]))\\s*((?:[A-Za-z0-9_-]+|\"(?:[^\"\\\\]|\\\\.)*\"|'[^']*')(?:\\s*\\.\\s*(?:[A-Za-z0-9_-]+|\"(?:[^\"\\\\]|\\\\.)*\"|'[^']*'))*)\\s*(=)",
+      "captures": {
+        "1": { "name": "support.type.property-name.toml" },
+        "2": { "name": "keyword.operator.assignment.toml" }
+      }
+    },
+    "values": {
+      "patterns": [
+        { "include": "#strings" },
+        {
+          "name": "constant.numeric.datetime.toml",
+          "match": "\\b\\d{4}-\\d{2}-\\d{2}(?:[Tt ]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-]\\d{2}:\\d{2})?)?\\b"
+        },
+        { "name": "constant.numeric.time.toml", "match": "\\b\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?\\b" },
+        { "name": "constant.language.boolean.toml", "match": "\\b(true|false)\\b" },
+        { "name": "constant.numeric.toml", "match": "(?<![\\w.-])[+-]?(?:inf|nan)\\b" },
+        { "name": "constant.numeric.hex.toml", "match": "(?<![\\w.-])0x\\h[\\h_]*\\b" },
+        { "name": "constant.numeric.octal.toml", "match": "(?<![\\w.-])0o[0-7][0-7_]*\\b" },
+        { "name": "constant.numeric.binary.toml", "match": "(?<![\\w.-])0b[01][01_]*\\b" },
+        { "name": "constant.numeric.toml", "match": "(?<![\\w.-])[+-]?\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d[\\d_]*)?\\b" },
+        { "include": "#comments" },
+        {
+          "begin": "\\{",
+          "beginCaptures": { "0": { "name": "punctuation.definition.inline-table.begin.toml" } },
+          "end": "\\}",
+          "endCaptures": { "0": { "name": "punctuation.definition.inline-table.end.toml" } },
+          "patterns": [{ "include": "#keys" }, { "include": "#values" }]
+        },
+        {
+          "begin": "\\[",
+          "beginCaptures": { "0": { "name": "punctuation.definition.array.begin.toml" } },
+          "end": "\\]",
+          "endCaptures": { "0": { "name": "punctuation.definition.array.end.toml" } },
+          "patterns": [{ "include": "#values" }]
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.triple.basic.toml",
+          "begin": "\"\"\"",
+          "end": "\"\"\"(?!\")",
+          "patterns": [{ "include": "#escapes" }]
+        },
+        {
+          "name": "string.quoted.triple.literal.toml",
+          "begin": "'''",
+          "end": "'''(?!')"
+        },
+        {
+          "name": "string.quoted.double.basic.toml",
+          "begin": "\"",
+          "end": "\"|$",
+          "patterns": [{ "include": "#escapes" }]
+        },
+        {
+          "name": "string.quoted.single.literal.toml",
+          "begin": "'",
+          "end": "'|$"
+        }
+      ]
+    },
+    "escapes": {
+      "name": "constant.character.escape.toml",
+      "match": "\\\\(?:[btnfre\"\\\\]|u\\h{4}|U\\h{8}|x\\h{2}|\\s*$)"
+    }
+  }
+}

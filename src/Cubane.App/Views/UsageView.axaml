@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cubane.App.ViewModels"
+             xmlns:views="using:Cubane.App.Views"
+             xmlns:services="using:Cubane.App.Services"
+             x:Class="Cubane.App.Views.UsageView"
+             x:DataType="vm:UsageViewModel">
+  <UserControl.Resources>
+    <!-- Ligne chiffrée avec barre proportionnelle. -->
+    <DataTemplate x:Key="UsageRowTemplate" x:DataType="vm:UsageRowViewModel">
+      <StackPanel Spacing="3" Margin="0,0,0,8">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock FontSize="12" TextTrimming="CharacterEllipsis">
+            <TextBlock.Text>
+              <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                <Binding Path="Label" />
+                <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                <Binding Path="IncognitoNames" />
+              </MultiBinding>
+            </TextBlock.Text>
+            <ToolTip.Tip>
+              <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                <Binding Path="Label" />
+                <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                <Binding Path="IncognitoNames" />
+              </MultiBinding>
+            </ToolTip.Tip>
+          </TextBlock>
+          <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+        </Grid>
+        <ProgressBar Minimum="0" Maximum="1" Value="{Binding Fraction}" Height="4" MinHeight="4" MinWidth="0"
+                     Classes.warning="{Binding IsWarning}" IsHitTestVisible="False" />
+        <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding HasSecondary}">
+          <TextBlock.Text>
+            <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+              <Binding Path="Secondary" />
+              <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+              <Binding Path="IncognitoNames" />
+            </MultiBinding>
+          </TextBlock.Text>
+        </TextBlock>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="ProgressBar">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneAccentBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="ProgressBar.warning">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneWarningBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel Width="360">
+    <!-- En-tête : grande jauge et lecture en clair. -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="8,4,8,12">
+      <Panel Width="64" Height="64">
+        <Ellipse Width="58" Height="58" Stroke="{DynamicResource CubaneBorderBrush}" StrokeThickness="6" />
+        <Arc Width="58" Height="58" StartAngle="-90" SweepAngle="{Binding GaugeSweep}" StrokeThickness="6" StrokeLineCap="Round"
+             Stroke="{DynamicResource CubaneAccentBrush}" IsVisible="{Binding !GaugeIsWarning}" />
+        <Arc Width="58" Height="58" StartAngle="-90" SweepAngle="{Binding GaugeSweep}" StrokeThickness="6" StrokeLineCap="Round"
+             Stroke="{DynamicResource CubaneWarningBrush}" IsVisible="{Binding GaugeIsWarning}" />
+        <TextBlock Text="{Binding GaugeCaption}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Panel>
+      <StackPanel Grid.Column="1" Spacing="3" Margin="12,0,0,0" VerticalAlignment="Center">
+        <TextBlock Text="Consommation des agents" FontWeight="SemiBold" FontSize="15" />
+        <TextBlock Classes="muted" Text="{Binding GaugeKindLabel, StringFormat='Jauge : {0}'}" FontSize="11" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding GaugeDetail}" FontSize="12" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="8,8,8,2">
+      <TextBlock Classes="muted" FontSize="10.5" TextWrapping="Wrap" VerticalAlignment="Center"
+                 Text="Calculé sur l'historique local de Cubane : l'usage fait hors de Cubane n'est pas compté. Coûts en équivalent API." />
+      <Button Grid.Column="1" Classes="chip" Content="Actualiser" Margin="8,0,0,0" Command="{Binding RefreshCommand}"
+              IsEnabled="{Binding !IsLoading}" ToolTip.Tip="{Binding UpdatedText}" AutomationProperties.Name="Actualiser la consommation" />
+    </Grid>
+
+    <ScrollViewer MaxHeight="520" HorizontalScrollBarVisibility="Disabled" Padding="8,0,14,0">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="section" Text="LIMITES D'USAGE" Margin="0,0,0,2" />
+        <ItemsControl ItemsSource="{Binding Limits}" ItemTemplate="{StaticResource UsageRowTemplate}" />
+        <TextBlock Classes="muted" Text="{Binding LimitsNote}" FontSize="11" TextWrapping="Wrap" />
+
+        <StackPanel Spacing="4" IsVisible="{Binding HasCurrent}" Margin="0,8,0,0">
+          <TextBlock Classes="section" Text="CONVERSATION AFFICHÉE" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock FontSize="12" TextTrimming="CharacterEllipsis">
+              <TextBlock.Text>
+                <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
+                  <Binding Path="CurrentTitle" />
+                  <Binding Path="IsEnabled" Source="{x:Static services:IncognitoMode.Current}" />
+                </MultiBinding>
+              </TextBlock.Text>
+            </TextBlock>
+            <TextBlock Grid.Column="1" Text="{Binding CurrentTokens}" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+          </Grid>
+          <TextBlock Classes="muted" Text="{Binding CurrentDetail}" FontSize="11" TextWrapping="Wrap" />
+          <StackPanel Spacing="3" IsVisible="{Binding HasCurrentContext}">
+            <TextBlock Text="{Binding CurrentContextText}" FontSize="11.5" />
+            <ProgressBar Minimum="0" Maximum="100" Value="{Binding CurrentContextBar}" Height="4" MinHeight="4" MinWidth="0"
+                         Classes.warning="{Binding CurrentContextWarning}" IsHitTestVisible="False" />
+          </StackPanel>
+        </StackPanel>
+
+        <TextBlock Classes="section" Text="PÉRIODES" Margin="0,8,0,2" />
+        <ItemsControl ItemsSource="{Binding Periods}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:UsageRowViewModel">
+              <StackPanel Margin="0,0,0,6" Spacing="1">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Label}" FontSize="12" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" FontWeight="SemiBold" />
+                </Grid>
+                <TextBlock Classes="muted" Text="{Binding Secondary}" FontSize="11" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding EstimateText}" FontSize="11.5" TextWrapping="Wrap" />
+
+        <TextBlock Classes="section" Text="CONVERSATIONS QUI CONSOMMENT LE PLUS (7 J)" Margin="0,8,0,2" />
+        <TextBlock Classes="muted" FontSize="11" IsVisible="{Binding !HasTopSessions}" Text="Aucune consommation enregistrée sur 7 jours." />
+        <ItemsControl ItemsSource="{Binding TopSessions}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:UsageRowViewModel">
+              <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,4" Margin="-6,0,-6,2" Background="Transparent"
+                      Command="{Binding $parent[UserControl].((vm:UsageViewModel)DataContext).OpenSessionCommand}" CommandParameter="{Binding}"
+                      Click="OnSessionClick" ToolTip.Tip="Ouvrir cette conversation" AutomationProperties.Name="{Binding AccessibleName}">
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource UsageRowTemplate}" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Classes="section" Text="PAR PROJET (7 J)" Margin="0,8,0,2" />
+        <ItemsControl ItemsSource="{Binding ByProject}" ItemTemplate="{StaticResource UsageRowTemplate}" />
+
+        <TextBlock Classes="section" Text="PAR AGENT (7 J)" Margin="0,8,0,2" />
+        <ItemsControl ItemsSource="{Binding ByProvider}" ItemTemplate="{StaticResource UsageRowTemplate}" />
+
+        <TextBlock Classes="section" Text="7 DERNIERS JOURS" Margin="0,8,0,2" />
+        <ItemsControl ItemsSource="{Binding Daily}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:UsageRowViewModel">
+              <Grid ColumnDefinitions="74,*,Auto" Margin="0,0,0,4" AutomationProperties.Name="{Binding AccessibleName}">
+                <TextBlock Classes="muted" Text="{Binding Label}" FontSize="11" VerticalAlignment="Center" />
+                <ProgressBar Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Fraction}" Height="8" MinHeight="8" MinWidth="0"
+                             Margin="0,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="11" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Classes="section" Text="BUDGET PERSONNEL (ESTIMATION)" Margin="0,8,0,2" />
+        <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap"
+                   Text="Facultatif : un nombre de jetons sur 5 heures (cache compris), par exemple « 5 M ». Sans limite annoncée par la CLI, la jauge affiche alors une estimation par rapport à ce budget." />
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,4,0,0">
+          <TextBox Text="{Binding BudgetText}" PlaceholderText="ex. 5 M" FontSize="12" AutomationProperties.Name="Budget de jetons sur 5 heures" />
+          <Button Grid.Column="1" Classes="chip" Content="Appliquer" Margin="6,0,0,0" Command="{Binding ApplyBudgetCommand}" />
+          <Button Grid.Column="2" Classes="chip" Content="Retirer" Margin="6,0,0,0" Command="{Binding ClearBudgetCommand}" IsVisible="{Binding HasBudget}" />
+        </Grid>
+        <TextBlock Foreground="{DynamicResource CubaneErrorBrush}" FontSize="11" Text="{Binding BudgetError}" TextWrapping="Wrap"
+                   IsVisible="{Binding BudgetError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
