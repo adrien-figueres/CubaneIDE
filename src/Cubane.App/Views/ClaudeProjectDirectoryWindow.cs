@@ -48,7 +48,7 @@ public sealed class ClaudeProjectDirectoryWindow : Window
         foreach (var button in new[] { _createRoot, _up, _newFolder, _newFile, _open, _refresh })
         { button.Margin = new(0,0,8,6); actions.Children.Add(button); }
         header.Children.Add(actions);
-        var docs = new Button { Content = "Documentation officielle de .claude ↗" };
+        var docs = new Button { Content = VectorIcon.Label("↗", "Documentation officielle de .claude") };
         docs.Click += async (_, _) =>
         {
             try { await Launcher.LaunchUriAsync(new Uri(ClaudeProjectDirectory.DocumentationUrl)); }

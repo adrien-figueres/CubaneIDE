@@ -49,9 +49,15 @@ public sealed class CodexProvider(Func<string?>? configuredExecutable = null) : 
         "Codex utilise le compte avec lequel vous vous êtes connecté : compte ChatGPT (usage décompté des limites de votre abonnement) " +
         "ou clé API OpenAI (facturée à l'usage). Codex indique les jetons consommés mais pas de coût. Cubane ne stocke aucun identifiant.";
 
-    public async Task<ProviderDetection> DetectAsync(CancellationToken ct = default)
+    public Task<ProviderDetection> DetectAsync(CancellationToken ct = default)
     {
-        var executable = FindExecutable(configuredExecutable?.Invoke());
+        var configured = configuredExecutable?.Invoke();
+        return Task.Run(() => DetectCoreAsync(configured, ct), ct);
+    }
+
+    private async Task<ProviderDetection> DetectCoreAsync(string? configured, CancellationToken ct)
+    {
+        var executable = FindExecutable(configured);
         if (executable is null)
             return ProviderDetection.NotInstalled;
 

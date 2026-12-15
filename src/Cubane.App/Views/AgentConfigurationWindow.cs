@@ -32,7 +32,10 @@ public sealed class AgentConfigurationWindow : Window
     private readonly TextBlock _guide = new() { TextWrapping = TextWrapping.Wrap, FontSize = 12 };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, FontSize = 12 };
     private readonly TextBox _editor = new() { AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap,
-        FontFamily = new FontFamily(OperatingSystem.IsWindows() ? "Consolas" : "DejaVu Sans Mono"), FontSize = 14, IsReadOnly = true };
+        FontFamily = new FontFamily("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"), FontSize = 14, IsReadOnly = true };
+    private readonly MarkdownView _markdown = new() { Margin = new Thickness(24), MaxWidth = 900 };
+    private readonly ScrollViewer _markdownScroll = new() { IsVisible = false };
+    private readonly Button _readMarkdown = new() { Content = "Lire le Markdown", IsVisible = false };
     private readonly Button _save = new() { Content = "Enregistrer ce fichier…", IsEnabled = false };
     private readonly Button _choose = new() { Content = "Choisir un dossier…" };
     private readonly Button _reload = new() { Content = "Recharger" };
@@ -65,7 +68,7 @@ public sealed class AgentConfigurationWindow : Window
         folders.Children.Add(new TextBlock { Text = "Dossier du projet", VerticalAlignment = VerticalAlignment.Center });
         Grid.SetColumn(_folder, 1); folders.Children.Add(_folder); Grid.SetColumn(_choose, 2); folders.Children.Add(_choose); top.Children.Add(folders);
         top.Children.Add(_path); top.Children.Add(_guide);
-        var docs = new Button { Content = "Documentation officielle ↗" };
+        var docs = new Button { Content = VectorIcon.Label("↗", "Documentation officielle") };
         docs.Click += async (_, _) =>
         {
             if (_file.SelectedItem is not AgentConfigurationFile definition) return;
@@ -73,7 +76,7 @@ public sealed class AgentConfigurationWindow : Window
             catch (Exception ex) when (ex is not OutOfMemoryException) { await _dialogs.ShowMessageAsync("Documentation indisponible", ex.Message); }
         };
         var actions = new WrapPanel { Orientation = Orientation.Horizontal };
-        foreach (var button in new[] { docs, _reload, _template, _claudeDirectory }) { button.Margin = new(0,0,8,4); actions.Children.Add(button); }
+        foreach (var button in new[] { _readMarkdown, docs, _reload, _template, _claudeDirectory }) { button.Margin = new(0,0,8,4); actions.Children.Add(button); }
         top.Children.Add(actions);
         top.Children.Add(BuildWizard());
         top.Children.Add(new TextBlock { Text = "Documentation vérifiée le 04/12/2026. Chemins du profil natif de Cubane (profils WSL distincts). Pour vérifier la prise en compte, ouvrez une nouvelle conversation après l’enregistrement. Les options de modèle et d’autorisation envoyées par Cubane peuvent être prioritaires sur ces fichiers.", TextWrapping = TextWrapping.Wrap, FontSize = 12 });
@@ -81,7 +84,16 @@ public sealed class AgentConfigurationWindow : Window
         SizeChanged += (_, _) => topScroll.MaxHeight = Math.Clamp(Bounds.Height * 0.43, 190, 350);
         var body = new Grid { Margin = new(16), RowDefinitions = new("Auto,*,Auto,Auto"), RowSpacing = 10 };
         body.Children.Add(topScroll);
-        Grid.SetRow(_editor, 1); body.Children.Add(_editor);
+        _markdownScroll.Content = _markdown;
+        var editing = new Panel(); editing.Children.Add(_editor); editing.Children.Add(_markdownScroll);
+        Grid.SetRow(editing, 1); body.Children.Add(editing);
+        _readMarkdown.Click += (_, _) =>
+        {
+            _markdownScroll.IsVisible = !_markdownScroll.IsVisible;
+            _markdown.Markdown = _editor.Text ?? "";
+            _readMarkdown.Content = _markdownScroll.IsVisible ? "Modifier le Markdown" : "Lire le Markdown";
+            _editor.IsVisible = !_markdownScroll.IsVisible;
+        };
         Grid.SetRow(_status, 2); body.Children.Add(_status);
         var close = new Button { Content = "Fermer" };
         close.Click += (_, _) => Close();
@@ -96,7 +108,7 @@ public sealed class AgentConfigurationWindow : Window
         AutomationPropertiesHelper.SetName(_editor, "Contenu du fichier de l’agent");
         ScrollViewer.SetVerticalScrollBarVisibility(_editor, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
         ScrollViewer.SetHorizontalScrollBarVisibility(_editor, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
-        _editor.TextChanged += (_, _) => { if (!_loading && _active is not null) { _active.Text = _editor.Text ?? ""; UpdateStatus(); } };
+        _editor.TextChanged += (_, _) => { if (_markdownScroll.IsVisible) _markdown.Markdown = _editor.Text ?? ""; if (!_loading && _active is not null) { _active.Text = _editor.Text ?? ""; UpdateStatus(); } };
         _provider.SelectionChanged += (_, _) => SelectProvider();
         _file.SelectionChanged += async (_, _) => { if (!_loading) await LoadSelectedAsync(); };
         _choose.Click += async (_, _) =>
@@ -198,6 +210,10 @@ public sealed class AgentConfigurationWindow : Window
         SetBusy(true);
         _folder.Text = _projectDirectory ?? "Choisissez un dossier pour les fichiers du projet";
         _active = null; _loading = true; _editor.Text = ""; _editor.IsReadOnly = true;
+        _markdownScroll.IsVisible = false;
+        _editor.IsVisible = true;
+        _readMarkdown.Content = "Lire le Markdown";
+        _readMarkdown.IsVisible = Path.GetExtension(definition.RelativePath).Equals(".md", StringComparison.OrdinalIgnoreCase);
         _wizard.IsVisible = definition.Kind == AgentFileKind.Instructions;
         _template.IsVisible = definition.Kind != AgentFileKind.Text;
         _claudeDirectory.IsVisible = _projectFile is null && definition.ProviderId == "claude-code";

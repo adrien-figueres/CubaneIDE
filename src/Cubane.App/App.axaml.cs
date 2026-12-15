@@ -33,12 +33,13 @@ public partial class App : Application
                 MainWindowViewModel? vm = null;
                 try
                 {
+                    var store = new SettingsStore();
+                    var loadingSettings = Task.Run(store.Load);
                     // Laisser le premier rendu et l'animation parvenir au compositeur
                     // avant de construire les contrôles de la fenêtre principale.
                     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
                     await splash.StartAnimationAsync();
-                    var store = new SettingsStore();
-                    var settings = await Task.Run(store.Load);
+                    var settings = await loadingSettings;
                     if (cancelled)
                         return;
                     settings.Theme = ApplyTheme(settings.Theme);

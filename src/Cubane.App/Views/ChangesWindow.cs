@@ -177,7 +177,7 @@ public sealed class ChangesWindow : Window
     private static AvaloniaEdit.TextEditor Editor(string name)
     {
         var editor = new AvaloniaEdit.TextEditor { IsReadOnly = true, ShowLineNumbers = true,
-            FontFamily = new FontFamily(OperatingSystem.IsWindows() ? "Consolas" : "DejaVu Sans Mono"), FontSize = 14 };
+            FontFamily = new FontFamily("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"), FontSize = 14 };
         editor.Bind(BackgroundProperty, editor.GetResourceObservable("CubaneEditorBrush"));
         editor.Bind(ForegroundProperty, editor.GetResourceObservable("CubaneTextBrush"));
         AutomationProperties.SetName(editor, name);

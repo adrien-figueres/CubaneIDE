@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\cubane-app-icon.png" />
+    <AvaloniaResource Include="Assets\Icons\cubane.svg" />
     <!-- Icônes de fichiers et de dossiers : Material Icon Theme (MIT), voir Assets/FileIcons/LICENSE. -->
     <AvaloniaResource Include="Assets\FileIcons\*.svg" />
     <ProjectReference Include="..\Cubane.Core\Cubane.Core.csproj" />

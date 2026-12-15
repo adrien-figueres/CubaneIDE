@@ -21,7 +21,16 @@ public enum AgentMessageKind
 /// <summary>Élément affiché dans le fil d'une session d'agent.</summary>
 public partial class AgentMessageViewModel : ObservableObject
 {
-    [ObservableProperty] private string _body = string.Empty;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(AssistantMarkdown))]
+    private string _body = string.Empty;
+    public string? AssistantMarkdown => IsAssistant ? Body : null;
+    /// <summary>
+    /// Texte de l'agent écrit pendant le travail (suivi d'outils ou de réflexion dans le même tour) :
+    /// affiché comme une note discrète, la réponse finale restant seule mise en avant.
+    /// </summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsFinalAnswer)), NotifyPropertyChangedFor(nameof(AccessibleName))]
+    private bool _isInterim;
+    public bool IsFinalAnswer => IsAssistant && !IsInterim;
     [ObservableProperty] private string? _detail;
     [ObservableProperty] private bool _detailIsError;
 
@@ -84,14 +93,21 @@ public partial class AgentMessageViewModel : ObservableObject
     public bool ShowHeader => !IsConversation && !IsQuietSummary && !IsActivity;
     public string Footer => $"{Header} · {Time}";
     public string? Hint { get; init; }
-    public string AccessibleName => IsConversation ? $"{Header}, {Time}" : Header;
+    public string AccessibleName => IsInterim ? $"Note de travail de {Header}, {Time}" : IsConversation ? $"{Header}, {Time}" : Header;
 
     // ───────────── Volet d'activité d'un tour ─────────────
 
     private DateTimeOffset _activityStart;
     private TimeSpan _activityElapsed;
 
-    [ObservableProperty] private bool _isExpanded;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowBody))]
+    [NotifyPropertyChangedFor(nameof(ShowChangesDetails))]
+    [NotifyPropertyChangedFor(nameof(ExpandedActivity))]
+    private bool _isExpanded;
+    public AgentMessageViewModel? ExpandedActivity => IsActivity && IsExpanded ? this : null;
+    public bool ShowBody => !IsChanges || IsExpanded;
+    public bool ShowChangesDetails => IsChanges && IsExpanded;
     [ObservableProperty] private TurnActivityState _activityState;
 
     /// <summary>Actions d'outils et informations de session du tour, repliées par défaut.</summary>
@@ -155,15 +171,23 @@ public partial class AgentMessageViewModel : ObservableObject
     public bool HasNoCodeRows => CodeRows.Count == 0;
     public string EmptyCodeText => IsRunning ? "En attente des premières actions détaillées de la CLI ou de constats disque…" : "Aucune action de code détaillée disponible pour ce tour.";
 
-    public void ApplyCodeActivity(AgentEvent e)
+    public void ApplyCodeActivity(AgentEvent e, bool deferRows = false)
     {
         if (!_code.Apply(e)) return;
         if (!IsRunning) _code.Finish();
-        RefreshCodeRows();
+        _rowsPending = true;
+        if (!deferRows) RefreshCodeRows();
+    }
+
+    private bool _rowsPending;
+    internal void FlushCodeRows()
+    {
+        if (_rowsPending) RefreshCodeRows();
     }
 
     private void RefreshCodeRows()
     {
+        _rowsPending = false;
         CodeRows.Clear(); RecentCodeRows.Clear();
         foreach (var row in _code.Rows.Reverse()) CodeRows.Add(new(row, _codeRoot, _codeFolders));
         foreach (var row in CodeRows.Take(6)) RecentCodeRows.Add(row);

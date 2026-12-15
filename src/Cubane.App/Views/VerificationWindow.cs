@@ -32,7 +32,7 @@ public sealed class VerificationWindow : Window
     private readonly Button _capture = new() { Content = "Capturer les diagnostics LSP", Name = "CaptureVerificationDiagnostics" };
     private readonly Button _refresh = new() { Content = "Actualiser", Name = "RefreshVerifications" };
     private readonly AvaloniaEdit.TextEditor _output = new() { IsReadOnly = true, FontSize = 12, ShowLineNumbers = true,
-        FontFamily = new FontFamily("Cascadia Code, Consolas, DejaVu Sans Mono, monospace") };
+        FontFamily = new FontFamily("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace") };
     private CancellationTokenSource? _cts;
     private bool _closeWhenFinished;
     private string? Root => _roots.SelectedItem as string;

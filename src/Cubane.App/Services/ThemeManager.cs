@@ -86,11 +86,16 @@ public static class ThemeManager
         // Brosses de Cubane
         Brush(d, "CubaneEditorBrush", editor);
         Brush(d, "CubanePanelBrush", panel);
+        Brush(d, "CubaneProjectGroupBrush", Mix(panel, input, 0.4));
         Brush(d, "CubaneRailBrush", C(p.Rail));
         Brush(d, "CubaneStatusBrush", status);
         Brush(d, "CubaneInputBrush", input);
+        Brush(d, "CubaneComposerBrush", Mix(input, editor, 0.12));
+        Brush(d, "CubaneComposerBorderBrush", Mix(input, text, dark ? 0.30 : 0.43));
+        Brush(d, "CubaneComposerFocusBrush", Mix(accent, input, 0.25));
         Brush(d, "CubanePopupBrush", popup);
         Brush(d, "CubaneBorderBrush", border);
+        Brush(d, "CubaneSeparatorBrush", Mix(panel, text, dark ? 0.44 : 0.56));
         Brush(d, "CubaneSelectedBrush", selection);
         Brush(d, "CubaneHoverBrush", hover);
         Brush(d, "CubaneAccentBrush", accent);
@@ -99,6 +104,15 @@ public static class ThemeManager
         Brush(d, "CubaneMutedBrush", muted);
         Brush(d, "CubaneIconBrush", C(p.Icon));
         Brush(d, "CubaneIconActiveBrush", C(p.IconActive));
+        // Repères de navigation : dossiers ambre, sections jade, adaptés au fond du thème.
+        Brush(d, "CubaneProjectIconBrush", C(dark ? "#E4B75F" : "#8A570E"));
+        var jade = C(dark ? "#75C4AE" : "#246D58");
+        Brush(d, "CubaneSectionIconBrush", jade);
+        Brush(d, "CubaneCodeCommentBrush", C(dark ? "#9EAFBA" : "#505E67"));
+        Brush(d, "CubaneCodeKeywordBrush", C(dark ? "#C7ADFF" : "#653494"));
+        Brush(d, "CubaneCodeStringBrush", C(dark ? "#88DFBB" : "#155F49"));
+        Brush(d, "CubaneCodeConstantBrush", C(dark ? "#FFBE83" : "#883B10"));
+        Brush(d, "CubaneCodeNameBrush", C(dark ? "#89D5FF" : "#12568B"));
         Brush(d, "CubaneWarningBrush", C(p.Warning));
         Brush(d, "CubaneWarningTextBrush", C(p.WarningText));
         Brush(d, "CubaneErrorBrush", error);
@@ -108,6 +122,8 @@ public static class ThemeManager
         Brush(d, "CubaneWindowBrush", editor);
         Brush(d, "CubaneConversationBrush", editor);
         Brush(d, "CubaneBubbleBrush", status);
+        Brush(d, "CubaneAssistantBubbleBrush", Mix(input, panel, 0.15));
+        Brush(d, "CubaneAssistantBubbleBorderBrush", Mix(input, text, dark ? 0.22 : 0.28));
         Brush(d, "CubaneCardBrush", editor);
         d["CubaneGlassVisible"] = false;
         d["CubaneShellInset"] = new Thickness(0);
@@ -116,21 +132,35 @@ public static class ThemeManager
         if (theme.Id == ThemeCatalog.AuroraId)
         {
             d["CubaneGlassVisible"] = true;
-            d["CubaneShellInset"] = new Thickness(8);
-            d["CubaneSurfaceShadow"] = BoxShadows.Parse("0 12 32 0 #55030918, 0 0 24 0 #147CDDEC");
+            d["CubaneShellInset"] = new Thickness(0);
+            d["CubaneSurfaceShadow"] = BoxShadows.Parse("0 4 16 0 #20000000");
             d["CubaneBubbleOutline"] = new Thickness(1);
-            d["CubaneWindowBrush"] = Gradient("#101D34", "#0B1122", "#1C1937");
+            Brush(d, "CubaneWindowBrush", C("#141E22"));
             Brush(d, "CubaneConversationBrush", Colors.Transparent);
-            d["CubanePanelBrush"] = Gradient("#D91B2B46", "#E6101B30", "#DC211D3C");
-            d["CubaneRailBrush"] = Gradient("#E015243B", "#E60D162A", "#E41C1933");
-            d["CubaneStatusBrush"] = Gradient("#C82C405E", "#C81C2B46", "#C82B284A");
-            d["CubaneInputBrush"] = Gradient("#EF22354F", "#EB18263E", "#EF2A2848");
-            // Menus opaques : pas de texte d'arrière-plan visible sous leurs libellés.
-            d["CubanePopupBrush"] = Gradient("#20314A", "#152139", "#26223E");
-            d["CubaneBorderBrush"] = Gradient("#807ABACD", "#344C6685", "#706F69A8");
-            d["CubaneBubbleBrush"] = Gradient("#E3324E68", "#E3263855", "#E33D335E");
-            d["CubaneCardBrush"] = Gradient("#A52A4059", "#B518273E", "#B52C2848");
+            Brush(d, "CubanePanelBrush", C("#F219252A"));
+            Brush(d, "CubaneStatusBrush", C("#223137"));
+            Brush(d, "CubaneInputBrush", C("#F2233239"));
+            Brush(d, "CubanePopupBrush", C("#203037"));
+            Brush(d, "CubaneBorderBrush", C("#3C5057"));
+            Brush(d, "CubaneBubbleBrush", C("#E22D4247"));
+            Brush(d, "CubaneCardBrush", C("#E31D2B31"));
         }
+
+        // Une teinte franche pour l’utilisateur, une surface neutre pour l’IA.
+        // Les thèmes à accent monochrome utilisent le jade plutôt qu’un second gris.
+        var chroma = Math.Max(accent.R, Math.Max(accent.G, accent.B)) - Math.Min(accent.R, Math.Min(accent.G, accent.B));
+        Brush(d, "CubaneCompletionBrush", chroma < 30 ? jade : accent);
+        var messageAccent = chroma < 30 ? C("#478B90") : accent;
+        Brush(d, "CubaneNavigationBrush", Mix(panel, messageAccent, dark ? .10 : .07));
+        Brush(d, "CubaneCurrentThreadBrush", Mix(panel, messageAccent, dark ? .29 : .17));
+        static string Hex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+        var userBubble = Mix(input, messageAccent, dark ? 0.33 : 0.22);
+        var userText = text;
+        if (ThemeCatalog.ContrastRatio(Hex(userText), Hex(userBubble)) < 4.5)
+            userText = ThemeCatalog.ContrastRatio("#FFFFFF", Hex(userBubble)) >=
+                ThemeCatalog.ContrastRatio("#000000", Hex(userBubble)) ? Colors.White : Colors.Black;
+        Brush(d, "CubaneBubbleBrush", userBubble);
+        Brush(d, "CubaneUserBubbleTextBrush", userText);
 
         // Formes
         d["CubaneControlCornerRadius"] = new CornerRadius(s.ControlRadius);
@@ -288,16 +318,6 @@ public static class ThemeManager
         }
         return d;
     }
-
-    private static LinearGradientBrush Gradient(string start, string middle, string end) => new()
-    {
-        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-        EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-        GradientStops = new GradientStops
-        {
-            new(C(start), 0), new(C(middle), 0.55), new(C(end), 1),
-        },
-    };
 
     private static Color C(string hex)
     {

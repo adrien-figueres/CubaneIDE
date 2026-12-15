@@ -24,6 +24,18 @@ L’ouverture des dossiers et conversations souffrait de lectures disque synchro
 - `tools/LayoutSmoke` adapté aux lectures asynchrones : dispositions 1440/1280/760/640, projection Android et branches conservées. Captures dans `artifacts/loading-smoke-*.png`.
 - WSL refusé par l’environnement (`Wsl/E_ACCESSDENIED`) ; validation effectuée sous Windows sur bureau invisible. Interface Linux native non vérifiée.
 
+## Évolution du 13 décembre 2026
+
+La liste des messages utilise un panneau virtualisé. Le modèle garde tous les messages de la conversation ouverte. Avalonia crée les contrôles proches de la zone visible et les réutilise au défilement. Les miniatures sont décodées à leur première consultation. Les détails repliés ne fournissent leurs lignes à la vue qu’au dépliage. Le suivi du bas du fil tient compte des variations de hauteur estimée pendant la remontée. À la réouverture, les vérifications sont regroupées par tour en un passage pour éviter de rescanner la conversation à chaque résultat d’outil.
+
+Le suivi de lecture et les statistiques partagent un cache de résumés par fichier. Il contient les données de consommation des tours et la dernière réponse ou erreur, sans les corps des messages. Le cache est invalidé à l’enregistrement, ou par une modification externe de taille ou de date. Les sessions en mémoire sont prioritaires. Le rapport détaillé et son minuteur sont actifs uniquement pendant la consultation du panneau de consommation.
+
+La lecture des préférences démarre pendant le premier rendu de l’écran de démarrage. La détection des exécutables et la vérification des dossiers récents lors du rafraîchissement des projets passent en arrière-plan. Les éditeurs du terminal et de la sortie sont créés à la première ouverture de chaque onglet. Le premier shell attend l’affichage du terminal. Après ce premier lancement, les changements de projet conservent le comportement précédent.
+
 ## Limites
 
-La jauge couvre les opérations intégrées ici. Le rendu final du Markdown et la création des contrôles restent sur le fil graphique ; le fil n’est pas virtualisé. Les très longues conversations peuvent donc encore demander du temps à l’affichage. Les lectures disque engagées sont ignorées si obsolètes mais ne sont pas interrompues. Aucun historique, préférence ou fichier de projet n’est migré ou supprimé par cette optimisation.
+La conversation ouverte reste désérialisée en entier. Le rendu Markdown des messages visibles et la création de leurs contrôles restent sur le fil graphique. Un très long message peut donc encore demander du temps à l’affichage. Les lectures disque engagées sont ignorées si obsolètes mais ne sont pas interrompues. Aucun changement de format ni migration des données.
+
+## Évolution du 15 décembre 2026
+
+Le fil virtualisé choisit un modèle adapté à chaque ligne. Les messages utilisateur, réponses, activités, fins de tour et avis ne construisent plus les contrôles des quatre autres catégories. Les événements et la reprise de session restent inchangés.

@@ -67,9 +67,15 @@ public sealed partial class ClaudeCodeProvider(Func<string?>? configuredExecutab
         "ou compte API Anthropic (facturé à l'usage). Le coût affiché par Claude Code est une estimation en équivalent API. " +
         "Cubane ne stocke aucun identifiant.";
 
-    public async Task<ProviderDetection> DetectAsync(CancellationToken ct = default)
+    public Task<ProviderDetection> DetectAsync(CancellationToken ct = default)
     {
-        var executable = FindExecutable(configuredExecutable?.Invoke());
+        var configured = configuredExecutable?.Invoke();
+        return Task.Run(() => DetectCoreAsync(configured, ct), ct);
+    }
+
+    private async Task<ProviderDetection> DetectCoreAsync(string? configured, CancellationToken ct)
+    {
+        var executable = FindExecutable(configured);
         if (executable is null)
             return ProviderDetection.NotInstalled;
 

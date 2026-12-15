@@ -35,6 +35,7 @@ internal static class Program
             activity.ApplyCodeActivity(new ToolCallEvent("test", "Bash", "dotnet test password=supersecret", """{"command":"dotnet test"}"""));
             Check(activity.CodeRows.All(r => !r.Title.Contains("supersecret")), "Masquage dans les actions visibles");
             vm.Agents.Messages.Add(activity);
+            activity.IsExpanded = true;
             window.DataContext = vm; window.Show(); Pump(window, 1280);
             var open = window.GetLogicalDescendants().OfType<Button>().First(b => b.DataContext is CodeActivityRowViewModel { CanOpen: true } && b.Content?.ToString() == "Code");
             open.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

@@ -16,6 +16,7 @@ public sealed class AppSettings
     public string Language { get; set; } = "fr";
     /// <summary>Mode incognito : noms de projets, sections et conversations masqués à l'affichage (Ctrl+Maj+I).</summary>
     public bool IncognitoMode { get; set; }
+    public bool ConversationBackgroundAnimationEnabled { get; set; } = true;
 
     // Éditeur
     public double EditorFontSize { get; set; } = 14;
@@ -72,6 +73,8 @@ public sealed class AppSettings
     /// null ou vide : aucun préfixe.
     /// </summary>
     public string? ConversationTitlePrefix { get; set; }
+    /// <summary>Couleur de la pastille d'ancienneté (« à l'instant », « 8 j ») sous les conversations ; null = couleur par défaut.</summary>
+    public string? ConversationAgeColor { get; set; }
     /// <summary>Préfixe propre à un projet (clé : dossier du projet) ; une valeur vide désactive le préfixe général pour ce projet.</summary>
     public Dictionary<string, string> ProjectConversationPrefixes { get; set; } = [];
     /// <summary>Recherche périodique des mises à jour des CLI d'agents (§3.3.2) : désactivée par défaut.</summary>

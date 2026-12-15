@@ -1,4 +1,4 @@
-namespace Cubane.Core.Agents;
+﻿namespace Cubane.Core.Agents;
 
 /// <summary>Une conversation dans l'ordre d'affichage de son arbre.</summary>
 public sealed record SessionHierarchyEntry(AgentSessionRecord Session, string? ParentId, int Depth);
@@ -6,6 +6,10 @@ public sealed record SessionHierarchyEntry(AgentSessionRecord Session, string? P
 /// <summary>Parenté d'organisation uniquement : aucun échange ni identifiant CLI n'est hérité.</summary>
 public static class AgentSessionHierarchy
 {
+    /// <summary>Ordre stable de navigation : création croissante parmi les frères, indépendamment de l'activité.</summary>
+    public static IReadOnlyList<SessionHierarchyEntry> ForNavigation(IEnumerable<AgentSessionRecord> sessions) =>
+        Flatten(sessions.OrderBy(s => s.Created).ThenBy(s => s.Id, StringComparer.Ordinal));
+
     public static AgentSessionRecord CreateChild(AgentSessionRecord parent)
     {
         ArgumentNullException.ThrowIfNull(parent);

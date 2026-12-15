@@ -74,6 +74,7 @@ public class TextFileServiceTests
     [InlineData(TextEncodingKind.Utf8Bom, LineEnding.CrLf)]
     [InlineData(TextEncodingKind.Utf16LittleEndian, LineEnding.CrLf)]
     [InlineData(TextEncodingKind.Utf16BigEndian, LineEnding.Lf)]
+    [InlineData(TextEncodingKind.Utf32LittleEndian, LineEnding.CrLf)]
     [InlineData(TextEncodingKind.Latin1, LineEnding.Cr)]
     public async Task SaveThenLoad_PreservesFormatAndContent(TextEncodingKind encoding, LineEnding lineEnding)
     {

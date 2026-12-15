@@ -29,7 +29,7 @@ internal static class Program
             {
                 var record = new AgentSessionRecord { ProviderId = "codex", WorkingDirectory = project, Title = $"Conversation {s}" };
                 if (s == 1) record.ParentSessionId = records[0].Id;
-                for (var i = 0; i < 40; i++)
+                for (var i = 0; i < (s == 1 ? 120 : 40); i++)
                 {
                     record.Events.Add(new UserPromptEvent($"Demande {i}"));
                     record.Events.Add(new AssistantTextEvent($"Réponse {i}\n\n" + new string('x', 2048)));
@@ -39,8 +39,11 @@ internal static class Program
                 records.Add(record);
             }
             Measure("Historique complet", () => store.LoadAll());
+            Measure("Consommation et non-lus", store.ListSummaries);
+            Measure("Consommation et non-lus en cache", store.ListSummaries);
             Measure("En-têtes à froid", () => store.List());
             Measure("En-têtes en cache", () => store.List());
+            var startup = Stopwatch.StartNew();
             AppBuilder.Configure<App>().UsePlatformDetect().SetupWithoutStarting();
             var window = new MainWindow { Width = 1280, Height = 900 };
             var settings = new AppSettings { LanguageServersEnabled = false };
@@ -48,14 +51,66 @@ internal static class Program
             var vm = new MainWindowViewModel(new SettingsStore(config), settings, new DialogService(window));
             window.DataContext = vm;
             window.Show();
+            Dispatcher.UIThread.RunJobs();
+            Console.WriteLine($"Création et affichage de la fenêtre : {startup.Elapsed.TotalMilliseconds:F0} ms");
+            vm.RootFolder = project;
+            int updates = 0;
+            vm.SearchResults.CollectionChanged += (_, _) => updates++;
+            vm.SearchQuery = "file-0001";
+            vm.SearchQuery = "file-";
+            Until(() => vm.SearchResults.Count == 200);
+            Check(updates == 1 && vm.SelectedSearchResult == "file-0000.txt", "Résultats groupés et triés");
+            vm.SearchQuery = "file-0002";
+            vm.RootFolder = null;
+            Check(!vm.IsSearchActive && vm.SelectedSearchResult is null && vm.SearchResults.Count == 0,
+                "Recherche annulée à la fermeture du projet");
             vm.RefreshProjects();
             Until(() => vm.Projects.Any(p => p.Path == project && p.Sessions.Count == 20));
+            var navigation = vm.Projects.Single(p => p.Path == project);
+            Until(() => navigation.HasUnread);
+            navigation.IsExpanded = false;
+            Check(navigation.DisplayedRows.Count == 0, "Projet replié sans contrôles de conversation");
+            vm.ConversationFilter = "unread";
+            Check(navigation.DisplayedRows.Count > 0, "Le filtre révèle les non-lus");
+            vm.ConversationFilter = "all";
+            navigation.IsExpanded = true;
+            Dispatcher.UIThread.RunJobs();
+            var memory = GC.GetTotalMemory(true);
+            var opening = Stopwatch.StartNew();
             vm.Agents.OpenSession(records[0].Id);
             vm.Agents.OpenSession(records[1].Id);
             Until(() => vm.Agents.CurrentSessionId == records[1].Id && !vm.Loading.IsBusy);
-            Check(vm.Agents.Messages.Count(m => m.IsUser) == 40 && vm.Agents.Messages.Count(m => m.IsAssistant) == 40,
+            Check(vm.Agents.Messages.Count(m => m.IsUser) == 120 && vm.Agents.Messages.Count(m => m.IsAssistant) == 120,
                 "Historique reconstitué intégralement, dernière sélection respectée");
+            var scroll = window.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "MessagesScroll");
+            Until(() => scroll.Viewport.Height > 0 && scroll.Extent.Height > scroll.Viewport.Height &&
+                ThreadFollow.IsAtBottom(scroll.Offset.Y, scroll.Viewport.Height, scroll.Extent.Height));
+            opening.Stop();
+            var retained = GC.GetTotalMemory(true) - memory;
+            Console.WriteLine($"120 tours : {opening.Elapsed.TotalMilliseconds:F0} ms, delta du tas géré {retained / 1024} Kio, {scroll.GetVisualDescendants().Count()} visuels");
+            var items = (ItemsControl)scroll.Content!;
+            var last = vm.Agents.Messages.Count - 1;
+            bool Visible(int index) => items.ContainerFromIndex(index) is { } row &&
+                row.TranslatePoint(default, scroll) is { } p && p.Y < scroll.Bounds.Height && p.Y + row.Bounds.Height > 0;
+            Until(() => Visible(last));
+            Check(!Visible(0) && items.GetRealizedContainers().Count() < 60, "Fil virtualisé");
+            scroll.ScrollToHome();
+            Until(() => Visible(0));
+            Check(scroll.Offset.Y == 0, "Début du fil visible");
+            scroll.ScrollToEnd();
+            Until(() => Visible(last));
+            using (var capture = new RenderTargetBitmap(new PixelSize(1280, 900)))
+            {
+                Directory.CreateDirectory("artifacts");
+                capture.Render(window);
+                capture.Save("artifacts/loading-thread.png", PngBitmapEncoderOptions.Default);
+            }
             Until(() => vm.Agents.ParentConversationTitle == records[0].Title);
+            Check(vm.Usage.Periods.Count == 0, "Rapport différé");
+            vm.Usage.OpenView();
+            Until(() => !vm.Usage.IsLoading && vm.Usage.HasCurrent);
+            Check(vm.Usage.CurrentTitle == records[1].Title && vm.Usage.Periods.Count > 0, "Rapport à la demande");
+            vm.Usage.CloseView();
             vm.Agents.OpenSession(records[2].Id);
             vm.Agents.BeginNewSession(project);
             var newId = vm.Agents.CurrentSessionId;
@@ -90,13 +145,33 @@ internal static class Program
                 bitmap.Render(window); bitmap.Save(output, PngBitmapEncoderOptions.Default);
             }
             second.Dispose(); Check(!vm.Loading.IsBusy, "Fin de toutes les opérations");
+            Check(!window.GetVisualDescendants().Any(v => v is TerminalView or OutputView), "Éditeurs masqués différés");
+            foreach (var id in new[] { "codex", "claude-code", "gemini" })
+                settings.AgentExecutables[id] = Path.Combine(config, "absent", id);
+            settings.LastFolder = project;
+            settings.OpenFiles = [Path.Combine(project, "file-0001.txt"), Path.Combine(project, "file-0002.txt")];
+            var expectedActive = settings.ActiveFile = settings.OpenFiles[1];
+            var restore = vm.RestoreSessionAsync([]);
+            Until(() => restore.IsCompleted);
+            restore.GetAwaiter().GetResult();
+            Check(vm.Documents.Count == 2 && vm.ActiveDocument?.FilePath == expectedActive, "Onglets restaurés");
+            Check(!vm.Terminal.IsRunning && vm.Terminal.Output.TextLength == 0, "Shell différé");
+            vm.IsCodePanelVisible = true;
+            vm.IsTerminalVisible = true;
+            Until(() => vm.Terminal.IsRunning);
+            vm.BottomTab = MainWindowViewModel.OutputTab;
+            Until(() => window.GetVisualDescendants().OfType<OutputView>().Any(v => v.IsVisible));
+            vm.BottomTab = MainWindowViewModel.TerminalTab;
+            Until(() => window.GetVisualDescendants().OfType<TerminalView>().Single().IsVisible);
+            Check(!window.GetVisualDescendants().OfType<OutputView>().Single().IsVisible, "Bascule des onglets du bas");
             window.Close();
+            Until(() => !window.IsVisible);
             Console.WriteLine("OK : sélection concurrente, historique complet, nouvelle session protégée, explorateur, jauge 1280/640.");
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
     }
-    private static void Measure(string name, Func<IReadOnlyList<AgentSessionRecord>> action)
+    private static void Measure<T>(string name, Func<IReadOnlyList<T>> action)
     {
         var before = GC.GetAllocatedBytesForCurrentThread(); var watch = Stopwatch.StartNew();
         var records = action(); watch.Stop();

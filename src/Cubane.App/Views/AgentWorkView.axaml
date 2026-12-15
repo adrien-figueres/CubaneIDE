@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:views="using:Cubane.App.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Cubane.App.ViewModels"
              x:Class="Cubane.App.Views.AgentWorkView"
@@ -6,17 +7,17 @@
   <!-- Détail des travaux lancés par un agent : sous-agents, liste de tâches, commandes en arrière-plan.
        L'état est toujours écrit en toutes lettres (symbole + libellé), sans dépendre de la couleur. -->
   <UserControl.Styles>
-    <Style Selector="TextBlock.workglyph">
+    <Style Selector="views|VectorIcon.workglyph">
       <Setter Property="Width" Value="16" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
       <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="Margin" Value="0,1,0,0" />
     </Style>
-    <Style Selector="TextBlock.workglyph.running">
+    <Style Selector="views|VectorIcon.workglyph.running">
       <Setter Property="Foreground" Value="{DynamicResource CubaneAccentBrush}" />
     </Style>
-    <Style Selector="TextBlock.workglyph.failed">
+    <Style Selector="views|VectorIcon.workglyph.failed">
       <Setter Property="Foreground" Value="{DynamicResource CubaneErrorBrush}" />
     </Style>
     <Style Selector="TextBlock.worktitle.done">
@@ -35,13 +36,13 @@
     <DataTemplate x:DataType="vm:AgentWorkItemViewModel">
       <Grid ColumnDefinitions="Auto,*" Margin="0,2" ToolTip.Tip="{Binding ToolTip}" Background="Transparent"
             AutomationProperties.Name="{Binding AccessibleName}">
-        <TextBlock Classes="workglyph" Classes.running="{Binding ShowAsRunning}" Classes.failed="{Binding IsFailed}" Text="{Binding Glyph}" />
+        <views:VectorIcon Classes="workglyph" Classes.running="{Binding ShowAsRunning}" Classes.failed="{Binding IsFailed}" Symbol="{Binding Glyph}" />
         <StackPanel Grid.Column="1" Spacing="1">
           <TextBlock Classes="worktitle" Classes.done="{Binding IsDone}" Classes.running="{Binding ShowAsRunning}"
                      Text="{Binding Title}" TextWrapping="Wrap" FontSize="12.5" />
           <TextBlock Classes="muted" Text="{Binding Meta}" IsVisible="{Binding HasMeta}" FontSize="11" TextTrimming="CharacterEllipsis" />
           <TextBlock Classes="muted" Text="{Binding LastAction}" IsVisible="{Binding HasLastAction}" FontSize="11"
-                     TextTrimming="CharacterEllipsis" FontFamily="Cascadia Code, Consolas, DejaVu Sans Mono, monospace" />
+                     TextTrimming="CharacterEllipsis" FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" />
         </StackPanel>
       </Grid>
     </DataTemplate>

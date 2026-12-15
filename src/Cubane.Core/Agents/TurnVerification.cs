@@ -10,14 +10,18 @@ public sealed record TurnVerificationEvent(string TurnId, VerificationResult Res
 public static partial class TurnVerification
 {
     public static string Key(AgentSessionRecord record, UserPromptEvent prompt) => prompt.TurnId ??
-        $"legacy:{record.Events.FindIndex(e => ReferenceEquals(e, prompt))}:{prompt.Time.UtcTicks}";
+        KeyAt(prompt, record.Events.FindIndex(e => ReferenceEquals(e, prompt)));
+
+    public static string KeyAt(UserPromptEvent prompt, int index) =>
+        prompt.TurnId ?? $"legacy:{index}:{prompt.Time.UtcTicks}";
 
     public static IReadOnlyList<AgentEvent> Events(AgentSessionRecord record, string turnId)
     {
         var result = new List<AgentEvent>(); var collecting = false;
-        foreach (var e in record.Events)
+        for (int i = 0; i < record.Events.Count; i++)
         {
-            if (e is UserPromptEvent prompt) collecting = Key(record, prompt) == turnId;
+            var e = record.Events[i];
+            if (e is UserPromptEvent prompt) collecting = KeyAt(prompt, i) == turnId;
             if (collecting && e is not TurnVerificationEvent) result.Add(e);
         }
         return result;
@@ -27,10 +31,36 @@ public static partial class TurnVerification
         Events(record, turnId).OfType<FilesChangedEvent>().LastOrDefault()?.Changes ?? [];
 
     public static IReadOnlyList<VerificationResult> Results(AgentSessionRecord record, string turnId)
+        => Collect(record, Events(record, turnId), record.Events.OfType<TurnVerificationEvent>().Where(e => e.TurnId == turnId));
+
+    /// <summary>À la réouverture, répartit les événements une fois, y compris les vérifications tardives.</summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<VerificationResult>> ResultsByTurn(AgentSessionRecord record)
     {
-        var results = record.Events.OfType<TurnVerificationEvent>().Where(e => e.TurnId == turnId).GroupBy(e => e.Result.Id).Select(g => g.Last().Result).ToList();
+        var groups = new Dictionary<string, List<AgentEvent>>();
+        string? current = null;
+        for (int i = 0; i < record.Events.Count; i++)
+        {
+            var e = record.Events[i];
+            if (e is UserPromptEvent prompt) current = KeyAt(prompt, i);
+            var key = e switch
+            {
+                TurnVerificationEvent verified => verified.TurnId,
+                ToolCallEvent or ToolResultEvent => current,
+                _ => null
+            };
+            if (key is null) continue;
+            if (!groups.TryGetValue(key, out var events)) groups[key] = events = [];
+            events.Add(e);
+        }
+        return groups.ToDictionary(g => g.Key, g => Collect(record, g.Value, g.Value.OfType<TurnVerificationEvent>()));
+    }
+
+    private static IReadOnlyList<VerificationResult> Collect(AgentSessionRecord record, IEnumerable<AgentEvent> events,
+        IEnumerable<TurnVerificationEvent> verifications)
+    {
+        var results = verifications.GroupBy(e => e.Result.Id).Select(g => g.Last().Result).ToList();
         var calls = new Dictionary<string, ToolCallEvent>();
-        foreach (var e in Events(record, turnId))
+        foreach (var e in events)
         {
             if (e is ToolCallEvent call) { calls[call.Id] = call; continue; }
             if (e is not ToolResultEvent tool || !calls.TryGetValue(tool.ToolCallId, out var origin)) continue;

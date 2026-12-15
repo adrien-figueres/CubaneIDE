@@ -12,5 +12,5 @@ public partial class EditorOptions : ObservableObject
     [ObservableProperty] private double _fontSize = 14;
     [ObservableProperty] private bool _wordWrap;
     [ObservableProperty] private bool _showLineNumbers = true;
-    [ObservableProperty] private FontFamily _fontFamily = new("Cascadia Code, Consolas, DejaVu Sans Mono, monospace");
+    [ObservableProperty] private FontFamily _fontFamily = new("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace");
 }

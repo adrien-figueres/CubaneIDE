@@ -43,8 +43,6 @@ public sealed class DialogWindow : Window
             error = new TextBlock { IsVisible = false, TextWrapping = TextWrapping.Wrap };
             error.Bind(TextBlock.ForegroundProperty, error.GetResourceObservable("CubaneErrorBrush"));
             panel.Children.Add(textBox);
-            if (emojis is { Count: > 0 })
-                panel.Children.Add(EmojiPalette(textBox, emojis));
             panel.Children.Add(error);
         }
 
@@ -97,48 +95,8 @@ public sealed class DialogWindow : Window
         return dialog._result;
     }
 
-    /// <summary>Palette d'émojis sous la saisie : un clic insère l'émoji à la position du curseur (ou remplace la sélection).</summary>
-    private static Control EmojiPalette(TextBox textBox, IReadOnlyList<string> emojis)
-    {
-        var wrap = new WrapPanel();
-        foreach (var emoji in emojis)
-        {
-            var button = new Button
-            {
-                Content = emoji,
-                FontSize = 16,
-                Padding = new Thickness(4, 1),
-                Margin = new Thickness(0, 0, 2, 2),
-                MinWidth = 32,
-                HorizontalContentAlignment = HorizontalAlignment.Center,
-                Background = Brushes.Transparent,
-                BorderThickness = new Thickness(0),
-                Focusable = false,
-            };
-            ToolTip.SetTip(button, $"Insérer {emoji}");
-            AutomationPropertiesHelper.SetName(button, $"Insérer l'émoji {emoji}");
-            button.Click += (_, _) =>
-            {
-                var text = textBox.Text ?? string.Empty;
-                var start = Math.Clamp(Math.Min(textBox.SelectionStart, textBox.SelectionEnd), 0, text.Length);
-                var end = Math.Clamp(Math.Max(textBox.SelectionStart, textBox.SelectionEnd), 0, text.Length);
-                // Séparé du texte voisin par une espace (« 🚀 Site » plutôt que « 🚀Site »).
-                var inserted = (start > 0 && !char.IsWhiteSpace(text[start - 1]) ? " " : string.Empty) + emoji
-                    + (end < text.Length && !char.IsWhiteSpace(text[end]) ? " " : string.Empty);
-                textBox.Text = text[..start] + inserted + text[end..];
-                textBox.SelectionStart = textBox.SelectionEnd = textBox.CaretIndex = start + inserted.Length;
-                textBox.Focus();
-            };
-            wrap.Children.Add(button);
-        }
-        var hint = OperatingSystem.IsWindows() ? "touche Windows + point pour en choisir d'autres" : "vous pouvez aussi en coller d'autres";
-        var label = new TextBlock { Text = $"Émojis ({hint}) :", FontSize = 12, Margin = new Thickness(0, 0, 0, 4) };
-        label.Bind(TextBlock.ForegroundProperty, label.GetResourceObservable("CubaneMutedBrush"));
-        return new StackPanel { Children = { label, wrap } };
-    }
-
     /// <summary>
-    /// Sélecteur d'icône : un clic sur une icône au trait ou un émoji la choisit ; un autre émoji peut être saisi.
+    /// Sélecteur d'icône : un clic sur une icône vectorielle la choisit.
     /// Renvoie la valeur (<see cref="ItemIcons"/>), une chaîne vide pour l'icône par défaut, ou null si annulé.
     /// </summary>
     public static async Task<string?> ShowIconPickerAsync(Window owner, string title, string message, string? current, string defaultPathData)
@@ -202,44 +160,6 @@ public sealed class DialogWindow : Window
         var glyphs = new WrapPanel();
         foreach (var glyph in ItemIcons.Glyphs)
             glyphs.Children.Add(IconButton(GlyphContent(glyph.PathData), glyph.Label, ItemIcons.GlyphValue(glyph.Id)));
-        var emojis = new WrapPanel();
-        foreach (var emoji in ItemIcons.SuggestedEmojis)
-            emojis.Children.Add(IconButton(new TextBlock { Text = emoji, FontSize = 16 }, $"Émoji {emoji}", emoji));
-
-        var custom = new TextBox { Text = ItemIcons.EmojiOf(currentValue) ?? string.Empty, Width = 90, PlaceholderText = "Émoji" };
-        AutomationPropertiesHelper.SetName(custom, "Autre émoji");
-        var error = new TextBlock { IsVisible = false, TextWrapping = TextWrapping.Wrap };
-        error.Bind(TextBlock.ForegroundProperty, error.GetResourceObservable("CubaneErrorBrush"));
-        void AcceptCustom()
-        {
-            var text = custom.Text ?? string.Empty;
-            if (ItemIcons.Normalize(text) is null)
-            {
-                error.Text = "Saisissez un émoji, ou choisissez une icône ci-dessus.";
-                error.IsVisible = true;
-                return;
-            }
-            if (ItemIcons.Validate(text) is { } message2)
-            {
-                error.Text = message2;
-                error.IsVisible = true;
-                return;
-            }
-            Choose(ItemIcons.Normalize(text)!);
-        }
-        var useCustom = new Button { Content = "Utiliser" };
-        useCustom.Click += (_, _) => AcceptCustom();
-        custom.KeyDown += (_, e) =>
-        {
-            if (e.Key == Key.Enter)
-            {
-                AcceptCustom();
-                e.Handled = true;
-            }
-        };
-        var hint = OperatingSystem.IsWindows() ? "touche Windows + point pour ouvrir le panneau des émojis" : "collez un émoji";
-        var customRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { custom, useCustom } };
-
         var reset = new Button { Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { GlyphContent(defaultPathData), new TextBlock { Text = "Icône par défaut", VerticalAlignment = VerticalAlignment.Center } } } };
         if (currentValue is null)
             reset.Classes.Add("accent");
@@ -256,11 +176,6 @@ public sealed class DialogWindow : Window
         panel.Children.Add(new SelectableTextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
         panel.Children.Add(Label("Icônes"));
         panel.Children.Add(glyphs);
-        panel.Children.Add(Label("Émojis"));
-        panel.Children.Add(emojis);
-        panel.Children.Add(Label($"Autre émoji ({hint}) :"));
-        panel.Children.Add(customRow);
-        panel.Children.Add(error);
         buttonRow.Margin = new Thickness(0, 10, 0, 0);
         panel.Children.Add(buttonRow);
         dialog.SetBody(panel);

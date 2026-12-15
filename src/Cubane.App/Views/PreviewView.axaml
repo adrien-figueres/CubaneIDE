@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:views="using:Cubane.App.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Cubane.App.ViewModels"
              x:Class="Cubane.App.Views.PreviewView"
@@ -7,16 +8,16 @@
     <!-- DockPanel : les éléments ancrés en premier sont servis en premier. « ✕ » puis « ↗ » restent visibles
          même dans un aperçu très étroit ; l'adresse prend ce qui reste. -->
     <DockPanel DockPanel.Dock="Top" Margin="6,6,6,4" ClipToBounds="True">
-      <Button DockPanel.Dock="Right" Classes="tabclose" Content="✕" Click="OnCloseClick" ToolTip.Tip="Fermer l'aperçu (Ctrl+Maj+V)"
-              AutomationProperties.Name="Fermer l'aperçu" />
-      <Button DockPanel.Dock="Right" Classes="tabclose" Content="↗" Command="{Binding OpenExternalCommand}" ToolTip.Tip="Ouvrir dans le navigateur"
-              AutomationProperties.Name="Ouvrir dans le navigateur" />
-      <Button DockPanel.Dock="Left" Classes="tabclose" Content="←" Command="{Binding BackCommand}" IsEnabled="{Binding CanGoBack}" ToolTip.Tip="Précédent"
-              AutomationProperties.Name="Page précédente" />
-      <Button DockPanel.Dock="Left" Classes="tabclose" Content="→" Command="{Binding ForwardCommand}" IsEnabled="{Binding CanGoForward}" ToolTip.Tip="Suivant"
-              AutomationProperties.Name="Page suivante" />
-      <Button DockPanel.Dock="Left" Classes="tabclose" Content="⟳" Command="{Binding ReloadCommand}" ToolTip.Tip="Recharger (F5)"
-              AutomationProperties.Name="Recharger l'aperçu" />
+      <Button DockPanel.Dock="Right" Classes="tabclose" Click="OnCloseClick" ToolTip.Tip="Fermer l'aperçu (Ctrl+Maj+V)"
+              AutomationProperties.Name="Fermer l'aperçu" ><views:VectorIcon Symbol="✕" /></Button>
+      <Button DockPanel.Dock="Right" Classes="tabclose" Command="{Binding OpenExternalCommand}" ToolTip.Tip="Ouvrir dans le navigateur"
+              AutomationProperties.Name="Ouvrir dans le navigateur" ><views:VectorIcon Symbol="↗" /></Button>
+      <Button DockPanel.Dock="Left" Classes="tabclose" Command="{Binding BackCommand}" IsEnabled="{Binding CanGoBack}" ToolTip.Tip="Précédent"
+              AutomationProperties.Name="Page précédente" ><views:VectorIcon Symbol="←" /></Button>
+      <Button DockPanel.Dock="Left" Classes="tabclose" Command="{Binding ForwardCommand}" IsEnabled="{Binding CanGoForward}" ToolTip.Tip="Suivant"
+              AutomationProperties.Name="Page suivante" ><views:VectorIcon Symbol="→" /></Button>
+      <Button DockPanel.Dock="Left" Classes="tabclose" Command="{Binding ReloadCommand}" ToolTip.Tip="Recharger (F5)"
+              AutomationProperties.Name="Recharger l'aperçu" ><views:VectorIcon Symbol="⟳" /></Button>
       <TextBox x:Name="AddressBox" Margin="4,0" Text="{Binding Address}" FontSize="12.5" MinHeight="26" Padding="6,3" MinWidth="0"
                PlaceholderText="http://localhost:5173 ou chemin d'un fichier .html" KeyDown="OnAddressKeyDown"
                AutomationProperties.Name="Adresse de l'aperçu" />

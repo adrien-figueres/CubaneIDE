@@ -5,6 +5,15 @@ namespace Cubane.Core.Tests;
 public class ThreadFollowTests
 {
     [Fact]
+    public void ScrollingUpDuringVirtualizedExtentGrowthStopsFollowing()
+    {
+        var follow = new ThreadFollow();
+        Assert.False(follow.OnScrollChanged(0, 554, 174980, -48498, 0, 125928));
+        Assert.True(follow.ShowJump);
+        Assert.False(follow.OnAppended(1, false));
+    }
+
+    [Fact]
     public void AtBottom_FollowsNewMessages()
     {
         var follow = new ThreadFollow();

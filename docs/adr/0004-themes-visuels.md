@@ -1,4 +1,4 @@
-# ADR 0004 — Thèmes visuels : catalogue dans Cubane.Core, ressources appliquées à chaud
+﻿# ADR 0004 — Thèmes visuels : catalogue dans Cubane.Core, ressources appliquées à chaud
 
 - **Statut** : proposée (implémentée, vérifiée sous Windows ; Linux non vérifié)
 - **Date** : 26 novembre 2026
@@ -45,3 +45,29 @@ Validation : compilation et tests Core sous WSL ; `tools/GlassSmoke` sur bureau 
 - Seules les ressources Fluent listées dans `ThemeManager` sont surchargées ; un contrôle Fluent non couvert garde la palette Fluent claire ou sombre de base (cohérente mais neutre).
 - La coloration syntaxique ne suit que la variante claire/sombre, pas la teinte propre à chaque thème.
 - Les noms et palettes « dans l'esprit de » ne reprennent ni logo ni nom de marque.
+
+
+## Évolution du 9 décembre 2026 — Lumière et conversations
+
+À la demande de l’utilisateur, Cubane clair, Porcelaine et Parchemin deviennent moins lumineux : gris chaud, gris perle et papier beige, avec surfaces de saisie légèrement plus claires sans blanc pur. Les textes secondaires, avertissements et erreurs sont foncés pour garder les contrastes du catalogue (AA pour les textes). Les identifiants et préférences sont conservés, ainsi que le suivi de la variante système.
+
+Aurore garde son identifiant Aurora et son nom. Sa nouvelle palette est un verre fumé aux reflets jade et ambrés : surfaces mates stables, menus opaques, contours fins, rayons modérés, ombre légère. Les dégradés diagonaux appliqués à chaque panneau sont supprimés. Le décor utilise trois lumières radiales asymétriques à plusieurs paliers et à faible opacité ; il reste statique et sans capture du bureau. Le fond de code reste opaque.
+
+Le fil utilise un texte courant de 15 pixels et un interligne de 24 pixels, une largeur de lecture limitée à 780 pixels, des bulles plus confortables et des séparations plus généreuses. Les titres de navigation peuvent occuper deux lignes ; leurs métadonnées n’affichent plus systématiquement le fournisseur. Les erreurs de connexion et d’installation restent explicites ; aucun bandeau « Non vérifié » n’est affiché avant détection.
+
+Validation : tests de contraste de toutes les palettes et tests Core complets (1 013 réussis, 1 ignoré). Scénario de navigation et captures à 1440/900/640 en sombre, clair, Porcelaine, Parchemin, Argile et Aurore ; contrôles normal/survol/pression/désactivé et changement de thèmes. Captures inspectées sur bureau Windows invisible avec profil temporaire. Linux graphique non vérifié.
+
+
+## Évolution du 10 décembre 2026 — Fond de conversation à mouvement lent
+
+ConversationBackdrop dessine deux lumières radiales à faible opacité et deux contours discrets aux bords du panneau, dans les couleurs du thème. Le dessin ne contient ni média externe, ni flou d’arrière-plan, ni particules. Un déplacement de 18 × 12 pixels sur 90 secondes est confié au compositeur, sans minuteur ni redessin explicite sur le thread UI à chaque image. La composition conserve un coût GPU et de mémoire ; aucune mesure de consommation nulle ou gain chiffré n’est revendiquée.
+
+Le mouvement est arrêté pour la conversation masquée (Documents, outils, code agrandi), la fenêtre inactive/minimisée et à la suppression du contrôle. La préférence persistante ConversationBackgroundAnimationEnabled, activée par défaut, est modifiable dans Affichage ; sa désactivation garde le décor fixe. Sous Windows, SPI_GETCLIENTAREAANIMATION est consulté pour respecter la réduction des animations ; sous Linux, le réglage de Cubane et GTK_ENABLE_ANIMATIONS=0 permettent un mode fixe. L’API Windows est gardée par OperatingSystem.IsWindows(). Le comportement natif Linux n’a pas été inspecté.
+
+Révision du 10 décembre : cycle porté à 28 secondes, déplacement plus ample et variation douce d’opacité par le compositeur. Les lumières périphériques et les arcs sont renforcés en conservant le même nombre de primitives et le centre lisible, sans minuteur de dessin UI. Les règles de suspension et de réduction des animations restent inchangées.
+
+Une brosse de séparation plus contrastée, dérivée des couleurs de texte et de panneau, distingue les titres de projet et les panneaux Documents. Les sections ont un trait inférieur plus marqué ; les sous-sections gardent une indentation et un repère vertical. Le tri et le défilement stables ne changent pas. Validation : build, 1 015 tests Core réussis/1 ignoré, scénarios de navigation et de documents, persistance du mode fixe et suspension hors conversation ; captures inspectées sur bureau invisible.
+
+## Évolution du 15 décembre 2026
+
+Les palettes Cubane sombre et clair passent au bleu nuit avec accent menthe et au blanc bleuté avec accent pétrole. Identifiants et préférences sont conservés. Le décor vectoriel suit le pointeur par translation amortie, suspendue avec le mouvement de fond. La barre de titre regroupe les menus sous une entrée commune pour loger les commandes de navigation, avec libellés sur les grandes fenêtres.

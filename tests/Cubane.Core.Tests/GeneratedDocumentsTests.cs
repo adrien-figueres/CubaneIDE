@@ -28,6 +28,18 @@ public class GeneratedDocumentsTests
     }
 
     [Fact]
+    public void TextReportsOpenAsTextOnly()
+    {
+        foreach (var name in new[] { "notes.TXT", "data.csv", "data.tsv", "guide.rst", "guide.adoc" })
+        {
+            Assert.True(GeneratedDocuments.Supports(name));
+            Assert.True(GeneratedDocuments.IsTextDocument(name));
+        }
+        Assert.False(GeneratedDocuments.IsTextDocument("rapport.html"));
+        Assert.False(GeneratedDocuments.Supports("archive.bin"));
+    }
+
+    [Fact]
     public void Scan_LimitsAndOverlappingRoots_AreExplicit()
     {
         using var dir = new TempDirectory();
@@ -61,5 +73,17 @@ public class GeneratedDocumentsTests
         Assert.Contains("default-src 'none'", html);
         Assert.DoesNotContain("<script>", html);
         Assert.Contains("&lt;script&gt;", html);
+    }
+    [Fact]
+    public void DescribeAge_IsReadable()
+    {
+        var now = new DateTime(2026, 12, 7, 12, 0, 0, DateTimeKind.Utc);
+        Assert.Equal("à l'instant", GeneratedDocuments.DescribeAge(now.AddSeconds(-20), now));
+        Assert.Equal("à l'instant", GeneratedDocuments.DescribeAge(now.AddSeconds(5), now));
+        Assert.Equal("il y a 5 min", GeneratedDocuments.DescribeAge(now.AddMinutes(-5), now));
+        Assert.Equal("il y a 3 h", GeneratedDocuments.DescribeAge(now.AddHours(-3), now));
+        Assert.Equal("hier", GeneratedDocuments.DescribeAge(now.AddHours(-30), now));
+        Assert.Equal("il y a 4 jours", GeneratedDocuments.DescribeAge(now.AddDays(-4), now));
+        Assert.Matches(@"^\d{2}/\d{2}/2026$", GeneratedDocuments.DescribeAge(now.AddDays(-20), now));
     }
 }

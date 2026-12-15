@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
+using Avalonia.Svg.Skia;
 using Path = Avalonia.Controls.Shapes.Path;
 using Avalonia.Platform;
 using Cubane.Core.Appearance;
@@ -37,7 +37,7 @@ public sealed class CubaneTitleBar : Border
     /// <summary>Hauteur par défaut de la barre de titre.</summary>
     public const double DefaultHeight = 46;
 
-    private static readonly Lazy<Bitmap?> AppIcon = new(LoadAppIcon);
+    private static readonly Lazy<IImage?> AppIcon = new(LoadAppIcon);
 
     private readonly Image _icon;
     private readonly TextBlock _appName;
@@ -60,19 +60,18 @@ public sealed class CubaneTitleBar : Border
         _icon = new Image
         {
             Source = AppIcon.Value,
-            Width = 20,
-            Height = 20,
+            Width = 26,
+            Height = 26,
             Margin = new Thickness(14, 0, 8, 0),
             VerticalAlignment = VerticalAlignment.Center,
             IsHitTestVisible = false,
         };
-        RenderOptions.SetBitmapInterpolationMode(_icon, BitmapInterpolationMode.HighQuality);
 
         _appName = new TextBlock
         {
             Text = WindowChrome.AppName,
             FontWeight = FontWeight.SemiBold,
-            FontSize = 14,
+            FontSize = 17,
             Margin = new Thickness(0, 0, 14, 0),
             VerticalAlignment = VerticalAlignment.Center,
             IsHitTestVisible = false,
@@ -90,13 +89,14 @@ public sealed class CubaneTitleBar : Border
 
         _title = new TextBlock
         {
-            FontSize = 12,
+            FontSize = 13,
             Margin = new Thickness(8, 0),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
             IsHitTestVisible = false,
         };
+        SizeChanged += (_, e) => _title.IsVisible = LeadingContent is null || e.NewSize.Width >= 780;
         _title[!TextBlock.ForegroundProperty] = _title.GetResourceObservable("CubaneMutedBrush").ToBinding();
 
         _minimize = CreateCaptionButton(WindowChrome.MinimizeToolTip, Geometry.Parse("M0,5.5 H10"), out _);
@@ -266,12 +266,12 @@ public sealed class CubaneTitleBar : Border
         return button;
     }
 
-    private static Bitmap? LoadAppIcon()
+    private static IImage? LoadAppIcon()
     {
         try
         {
-            using var stream = AssetLoader.Open(new Uri("avares://Cubane/Assets/cubane-app-icon.png"));
-            return new Bitmap(stream);
+            using var stream = AssetLoader.Open(new Uri("avares://Cubane/Assets/Icons/cubane.svg"));
+            return new SvgImage { Source = SvgSource.LoadFromStream(stream) };
         }
         catch (Exception)
         {

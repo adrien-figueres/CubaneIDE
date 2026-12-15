@@ -1,4 +1,4 @@
-# ADR 0021 — Explorateur Android et code au centre
+﻿# ADR 0021 — Explorateur Android et code au centre
 
 - **Statut** : acceptée, implémentée
 - **Date** : 1er décembre 2026
@@ -23,3 +23,8 @@ La projection n’exécute pas Gradle et ne promet pas une synchronisation avec 
 ## Validation
 
 Tests Core : modules imbriqués et module ouvert directement, sources et tests, compactage aux embranchements et fichiers intermédiaires, manifestes, ressources et scripts, exclusion des sorties générées et cibles physiques. Contrôle Avalonia sur bureau Windows invisible avec préférences temporaires : ordre et proportions des colonnes à 1440, 1280, 760 et 640 px, transitions code agrandi / partage / conversation seule, protection et actualisation des groupes virtuels. Commande : `tools\Invoke-HiddenDesktop.ps1 dotnet run --project tools/LayoutSmoke --configuration Release`.
+
+
+## Révision du 9 décembre 2026
+
+Le placement code central / fil à droite est remplacé à la demande de l’utilisateur : liste permanente à gauche, fil au centre, code à droite, avec priorité de largeur conservée au code en partage. Voir la révision finale de [l’ADR 0033](0033-pilotage-multi-agent.md). La projection Android reste inchangée.

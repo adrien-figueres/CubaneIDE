@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 
@@ -10,9 +10,9 @@ namespace Cubane.App.Views;
 /// </summary>
 public sealed class GlassBackdrop : Control
 {
-    private static readonly IBrush Cyan = Halo("#4439D9E5");
-    private static readonly IBrush Violet = Halo("#506D4BC7");
-    private static readonly IBrush Blue = Halo("#282C7AC9");
+    private static readonly IBrush Cyan = Halo("#284D8F82");
+    private static readonly IBrush Violet = Halo("#208C7861");
+    private static readonly IBrush Blue = Halo("#18507783");
 
     public GlassBackdrop() => IsHitTestVisible = false;
 
@@ -22,10 +22,16 @@ public sealed class GlassBackdrop : Control
         var h = Bounds.Height;
         using (context.PushClip(new Rect(Bounds.Size)))
         {
-            context.DrawEllipse(Cyan, null, new Point(w * .28, h * .12), w * .53, h * .67);
-            context.DrawEllipse(Violet, null, new Point(w * .95, h * .7), w * .55, h * .86);
-            context.DrawEllipse(Blue, null, new Point(w * .48, h * 1.05), w * .48, h * .6);
+            context.DrawEllipse(Cyan, null, new Point(w * .65, h * -.08), w * .68, h * .75);
+            context.DrawEllipse(Violet, null, new Point(w * .06, h * .85), w * .60, h * .72);
+            context.DrawEllipse(Blue, null, new Point(w * .96, h * .7), w * .44, h * .65);
         }
+    }
+
+    private static Color Fade(string value, byte alpha)
+    {
+        var color = Color.Parse(value);
+        return Color.FromArgb(alpha, color.R, color.G, color.B);
     }
 
     private static RadialGradientBrush Halo(string color) => new()
@@ -33,7 +39,9 @@ public sealed class GlassBackdrop : Control
         GradientStops = new GradientStops
         {
             new(Color.Parse(color), 0),
-            new(Colors.Transparent, 1),
+            new(Fade(color, 12), .42),
+            new(Fade(color, 3), .78),
+            new(Fade(color, 0), 1),
         },
     };
 }

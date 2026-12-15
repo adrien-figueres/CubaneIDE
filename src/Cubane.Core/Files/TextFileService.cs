@@ -63,14 +63,20 @@ public static class TextFileService
             text = text.Replace("\n", format.LineEndingText, StringComparison.Ordinal);
 
         var encoding = format.CreateEncoding();
-        var preamble = encoding.GetPreamble();
-        var body = encoding.GetBytes(text);
-        var bytes = new byte[preamble.Length + body.Length];
-        preamble.CopyTo(bytes, 0);
-        body.CopyTo(bytes, preamble.Length);
-
+        var bytes = Encode(text, encoding);
         await AtomicFile.WriteAllBytesAsync(path, bytes, ct).ConfigureAwait(false);
         return FileStamp.Of(path);
+    }
+
+    private static byte[] Encode(string text, Encoding encoding)
+    {
+        var preamble = encoding.Preamble;
+        if (preamble.IsEmpty) return encoding.GetBytes(text);
+        var bytes = new byte[checked(preamble.Length + encoding.GetByteCount(text))];
+        preamble.CopyTo(bytes);
+        encoding.GetBytes(text, bytes.AsSpan(preamble.Length));
+
+        return bytes;
     }
 
     /// <summary>Décode les octets, ou renvoie null si le contenu semble binaire.</summary>

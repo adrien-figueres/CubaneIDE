@@ -46,6 +46,35 @@
     </Style>
   </Window.Styles>
 
+  <Window.Resources>
+    <!-- Choix d'une couleur de pastille : couleurs proposées, saisie #RRGGBB, défaut et aperçu. -->
+    <DataTemplate x:Key="ColorChoiceTemplate" x:DataType="vm:ColorChoiceViewModel">
+      <StackPanel Spacing="6">
+        <ItemsControl ItemsSource="{Binding Swatches}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:LabelColorSwatch">
+              <Button Command="{Binding Select}" Width="26" Height="26" Margin="0,0,6,0" Padding="0" CornerRadius="13"
+                      Background="{Binding Brush}" BorderThickness="1" BorderBrush="{DynamicResource CubaneBorderBrush}"
+                      ToolTip.Tip="{Binding Color}" AutomationProperties.Name="{Binding Color, StringFormat='Couleur {0}'}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBox Text="{Binding Text}" Width="110" PlaceholderText="#RRGGBB" AutomationProperties.Name="Couleur de la pastille (#RRGGBB)" />
+          <Button Content="Par défaut" Command="{Binding ResetCommand}" ToolTip.Tip="Revenir à la couleur par défaut" />
+          <TextBlock Classes="hint" Text="Aperçu :" VerticalAlignment="Center" />
+          <Border Background="{Binding PreviewBrush}" CornerRadius="6" Padding="5,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding PreviewLabel}" Foreground="{Binding PreviewTextBrush}" FontSize="10.5" FontWeight="SemiBold" LineHeight="15" />
+          </Border>
+        </StackPanel>
+        <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </DataTemplate>
+  </Window.Resources>
+
   <DockPanel>
     <views:CubaneTitleBar DockPanel.Dock="Top" ShowMinimizeButton="False" />
     <!-- Boutons de validation -->
@@ -118,6 +147,14 @@
                       </StackPanel>
                     </Border>
 
+                    <!-- Couleur de la pastille sous les conversations -->
+                    <Border Classes="card">
+                      <StackPanel>
+                        <TextBlock Classes="label" Margin="0,0,0,6" Text="Couleur dans la liste des conversations" />
+                        <ContentControl Content="{Binding LabelColor}" ContentTemplate="{StaticResource ColorChoiceTemplate}" />
+                      </StackPanel>
+                    </Border>
+
                     <!-- Exécutable -->
                     <Border Classes="card">
                       <StackPanel>
@@ -157,7 +194,7 @@
                           <TextBlock Classes="hint" Margin="0,4,0,0" Text="{Binding PermissionModesHint}" />
                           <Border Classes="warning" IsVisible="{Binding IsDangerousModeSelected}">
                             <TextBlock TextWrapping="Wrap" FontSize="12"
-                                       Text="⚠ Mode automatique : l'agent décide lui-même du risque de chaque action, sans vous demander. Une confirmation sera demandée à l'enregistrement." />
+                                       Text="Mode automatique : l'agent décide lui-même du risque de chaque action, sans vous demander. Une confirmation sera demandée à l'enregistrement." />
                           </Border>
                         </StackPanel>
 
@@ -426,6 +463,15 @@
                   </ComboBox.ItemTemplate>
                 </ComboBox>
                 <TextBlock Classes="hint" Margin="0,4,0,0" Text="Fournisseur sélectionné à l'ouverture du panneau Agents et pour les nouvelles sessions." />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Classes="label" Margin="0,0,0,6" Text="Ancienneté des conversations" />
+                <ContentControl Content="{Binding AgeColor}" ContentTemplate="{StaticResource ColorChoiceTemplate}" />
+                <TextBlock Classes="hint" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Couleur de la pastille « à l'instant », « 8 j »… affichée sous chaque conversation, après le nom de l'agent. La couleur de chaque agent se règle dans l'onglet Fournisseurs." />
               </StackPanel>
             </Border>
 

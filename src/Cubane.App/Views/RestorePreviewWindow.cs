@@ -42,7 +42,7 @@ public sealed class RestorePreviewWindow : Window
         var editor = new AvaloniaEdit.TextEditor
         {
             Text = text, IsReadOnly = true, ShowLineNumbers = true,
-            FontFamily = new FontFamily(OperatingSystem.IsWindows() ? "Consolas" : "DejaVu Sans Mono"), FontSize = 14,
+            FontFamily = new FontFamily("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"), FontSize = 14,
         };
         editor.Bind(BackgroundProperty, editor.GetResourceObservable("CubaneEditorBrush"));
         editor.Bind(ForegroundProperty, editor.GetResourceObservable("CubaneTextBrush"));

@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -18,6 +18,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public LoadingViewModel Loading { get; } = new();
     private readonly SettingsStore _store;
+    public string ConfigurationDirectory => _store.Directory;
     private readonly IDialogService _dialogs;
     private readonly HashSet<string> _pendingRefresh = new(StringComparer.Ordinal);
     private FileSystemWatcher? _watcher;
@@ -33,6 +34,13 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private bool _isSearchActive;
     [ObservableProperty] private string? _selectedSearchResult;
     [ObservableProperty] private string _theme;
+    [ObservableProperty] private bool _isConversationBackgroundAnimated;
+    [RelayCommand] private void ToggleConversationBackground() => IsConversationBackgroundAnimated = !IsConversationBackgroundAnimated;
+    partial void OnIsConversationBackgroundAnimatedChanged(bool value)
+    {
+        Settings.ConversationBackgroundAnimationEnabled = value;
+        SaveSettingsSoon();
+    }
 
     public MainWindowViewModel(SettingsStore store, AppSettings settings, IDialogService dialogs)
     {
@@ -40,17 +48,17 @@ public partial class MainWindowViewModel : ViewModelBase
         Settings = settings;
         _dialogs = dialogs;
         _theme = settings.Theme;
+        _isConversationBackgroundAnimated = settings.ConversationBackgroundAnimationEnabled;
         _isTerminalVisible = settings.TerminalVisible;
 
         EditorOptions.FontSize = Math.Clamp(settings.EditorFontSize, EditorOptions.MinFontSize, EditorOptions.MaxFontSize);
         EditorOptions.WordWrap = settings.WordWrap;
         EditorOptions.ShowLineNumbers = settings.ShowLineNumbers;
-        if (!string.IsNullOrWhiteSpace(settings.EditorFontFamily))
-            EditorOptions.FontFamily = new FontFamily(settings.EditorFontFamily);
+        settings.EditorFontFamily = EditorOptions.FontFamily.Name;
         EditorOptions.PropertyChanged += (_, _) => SaveSettingsSoon();
-        _isCodePanelVisible = settings.CodePanelVisible;
-        _sideView = settings.SideView is ExplorerView or AgentsView or CommandsView or DevicesView ? settings.SideView : AgentsView;
-        _isSidePanelVisible = settings.SidePanelVisible;
+        _isCodePanelVisible = false;
+        _sideView = AgentsView;
+        _isSidePanelVisible = true;
         Services.IncognitoMode.Current.IsEnabled = settings.IncognitoMode;
         Services.IncognitoMode.Current.PropertyChanged += (_, _) =>
         {
@@ -89,7 +97,6 @@ public partial class MainWindowViewModel : ViewModelBase
             IsCodeExpanded = false;
             Agents.OpenSession(id);
         };
-        Usage.Refresh();
         SectionStore = new ConversationSectionStore(ConversationSectionStore.DefaultPath(store.Directory));
         Agents.ExportRequested += id => _ = ExportCurrentConversationAsync(id);
         Agents.SectionPathOf = SectionPathOf;
@@ -108,7 +115,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (e.PropertyName == nameof(ProjectCommandsViewModel.DetectedUrl) && Commands.DetectedUrl is { } url)
                 StatusMessage = $"Serveur local détecté : {url}";
         };
-        Devices = new AndroidDevicesViewModel(settings, dialogs, SaveSettingsSoon);
         Preview = new PreviewViewModel { Address = settings.PreviewLastUrl ?? string.Empty };
         Toolbox.CreateRequested += source =>
         {
@@ -147,7 +153,6 @@ public partial class MainWindowViewModel : ViewModelBase
                 foreach (DocumentViewModel doc in e.NewItems)
                     Languages.Attach(doc);
         };
-        // La vue Appareils Android n'est chargée qu'une fois un projet Android détecté (voir UpdateAndroidProjectAsync).
     }
 
     // ───────────── Projet Android ─────────────
@@ -180,12 +185,9 @@ public partial class MainWindowViewModel : ViewModelBase
     partial void OnIsAndroidProjectChanged(bool value)
     {
         NotifySideView();
-        if (value && IsDevicesView && IsSidePanelVisible)
-            Devices.EnsureLoaded();
     }
 
     public ProjectCommandsViewModel Commands { get; }
-    public AndroidDevicesViewModel Devices { get; }
     public PreviewViewModel Preview { get; }
     public ToolboxViewModel Toolbox { get; } = new();
     [ObservableProperty] private bool _isToolboxVisible;
@@ -224,6 +226,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnBottomTabChanged(string value)
     {
+        StartDeferredTerminal();
         OnPropertyChanged(nameof(IsTerminalTab));
         OnPropertyChanged(nameof(IsOutputTab));
         OnPropertyChanged(nameof(IsProblemsTab));
@@ -332,25 +335,44 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public ObservableCollection<ProjectItemViewModel> Projects { get; } = [];
     [ObservableProperty] private string _conversationSearchQuery = string.Empty;
+    [ObservableProperty] private string _conversationFilter = "all";
+    public bool AllConversationsSelected => ConversationFilter == "all";
+    public bool UnreadConversationsSelected => ConversationFilter == "unread";
+    public bool RunningConversationsSelected => ConversationFilter == "running";
+    partial void OnConversationFilterChanged(string value)
+    {
+        OnPropertyChanged(nameof(AllConversationsSelected));
+        OnPropertyChanged(nameof(UnreadConversationsSelected));
+        OnPropertyChanged(nameof(RunningConversationsSelected));
+        OnConversationSearchQueryChanged(ConversationSearchQuery);
+    }
+    [RelayCommand] private void SetConversationFilter(string filter) => ConversationFilter = filter;
+    [RelayCommand] private void CollapseConversationProjects()
+    {
+        ConversationFilter = "all";
+        ConversationSearchQuery = string.Empty;
+        foreach (var project in Projects) project.IsExpanded = false;
+    }
+    [RelayCommand] private void ExpandConversationProjects()
+    {
+        foreach (var project in Projects) project.IsExpanded = true;
+    }
     public bool HasNoMatchingConversations => Projects.Count > 0 && Projects.All(p => !p.MatchesSearch);
     partial void OnConversationSearchQueryChanged(string value)
     {
-        foreach (var project in Projects) project.ApplySearch(value);
+        foreach (var project in Projects) project.ApplySearch(value, ConversationFilter);
         OnPropertyChanged(nameof(HasNoMatchingConversations));
     }
 
     public const string CommandsView = "commands";
-    public const string DevicesView = "devices";
 
     // Sans projet Android, une vue « appareils » mémorisée s'affiche comme l'explorateur, sans perdre la préférence.
-    public bool IsExplorerView => SideView == ExplorerView || (SideView == DevicesView && !IsAndroidProject);
+    public bool IsExplorerView => SideView == ExplorerView;
     public bool IsAgentsView => SideView == AgentsView;
     public bool IsCommandsView => SideView == CommandsView;
-    public bool IsDevicesView => SideView == DevicesView && IsAndroidProject;
     public bool IsExplorerSelected => IsSidePanelVisible && IsExplorerView;
     public bool IsAgentsSelected => IsSidePanelVisible && IsAgentsView;
     public bool IsCommandsSelected => IsSidePanelVisible && IsCommandsView;
-    public bool IsDevicesSelected => IsSidePanelVisible && IsDevicesView;
     public bool HasNoProjects => Projects.All(p => p.IsStandalone);
 
     public event Action? AgentActivityRequested;
@@ -361,29 +383,20 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void ShowSideView(string view)
     {
-        // Raccourci Ctrl+Maj+D sans projet Android : rien à afficher.
-        if (view == DevicesView && !IsAndroidProject)
-            return;
         if (view == AgentsView)
             IsCodeExpanded = false;
-        var current = SideView == DevicesView && !IsAndroidProject ? ExplorerView : SideView;
-        if (view == current && IsSidePanelVisible)
-        {
-            IsSidePanelVisible = false;
-            return;
-        }
-        SideView = view;
+        if (view is not (AgentsView or ExplorerView or CommandsView)) return;
+        var current = SideView;
+        SideView = view == current && view != AgentsView ? AgentsView : view;
         IsSidePanelVisible = true;
         if (view == AgentsView)
             RefreshProjects();
         if (view == CommandsView)
             Commands.Refresh();
-        if (view == DevicesView)
-            Devices.EnsureLoaded();
     }
 
     [RelayCommand]
-    private void ToggleSidePanel() => IsSidePanelVisible = !IsSidePanelVisible;
+    private void ToggleSidePanel() => ShowSideView(AgentsView);
 
     partial void OnSideViewChanged(string value)
     {
@@ -394,7 +407,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnIsSidePanelVisibleChanged(bool value)
     {
-        Settings.SidePanelVisible = value;
+        if (!value) { IsSidePanelVisible = true; return; }
+        Settings.SidePanelVisible = true;
         NotifySideView();
         SaveSettingsSoon();
     }
@@ -406,9 +420,7 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsExplorerSelected));
         OnPropertyChanged(nameof(IsAgentsSelected));
         OnPropertyChanged(nameof(IsCommandsView));
-        OnPropertyChanged(nameof(IsDevicesView));
         OnPropertyChanged(nameof(IsCommandsSelected));
-        OnPropertyChanged(nameof(IsDevicesSelected));
 
 
     }
@@ -417,19 +429,23 @@ public partial class MainWindowViewModel : ViewModelBase
     /// Dossiers récents existants, dans leur ordre (le dossier ouvert y figure déjà, sinon il passe en tête) :
     /// les projets proposés aux agents. Ouvrir une conversation d'un autre projet ne réordonne donc pas la liste.
     /// </summary>
-    private IReadOnlyList<string> ProjectFolders()
+    private IReadOnlyList<string> ProjectFolders() => ExistingFolders(RootFolder, Settings.RecentFolders);
+
+    private static IReadOnlyList<string> ExistingFolders(string? root, IReadOnlyList<string> recent)
     {
         var folders = new List<string>();
-        if (RootFolder is not null && !Settings.RecentFolders.Contains(RootFolder, StringComparer.OrdinalIgnoreCase))
-            folders.Add(RootFolder);
-        foreach (var f in Settings.RecentFolders)
+        if (root is not null && !recent.Contains(root, StringComparer.OrdinalIgnoreCase))
+            folders.Add(root);
+        foreach (var f in recent)
             if (!folders.Contains(f, StringComparer.OrdinalIgnoreCase)
-                && (Directory.Exists(f) || string.Equals(f, RootFolder, StringComparison.OrdinalIgnoreCase)))
+                && (string.Equals(f, root, StringComparison.OrdinalIgnoreCase) || Directory.Exists(f)))
                 folders.Add(f);
         return folders;
     }
 
     /// <summary>Reconstruit la liste des projets (dossiers récents), de leurs sessions d'agent et du groupe « Hors projet ».</summary>
+    public event Action? ProjectsRebuilding;
+    public event Action? ProjectsRebuilt;
     private bool _refreshingProjects;
     private bool _projectsRefreshPending;
 
@@ -443,15 +459,21 @@ public partial class MainWindowViewModel : ViewModelBase
             do
             {
                 _projectsRefreshPending = false;
+                var root = RootFolder;
+                var recent = Settings.RecentFolders.ToArray();
+                var folders = Task.Run(() => ExistingFolders(root, recent));
                 var records = await Agents.ListSessionHeadersAsync();
-                RebuildProjects(records);
+                var existing = await folders;
+                if (root != RootFolder) _projectsRefreshPending = true;
+                if (!_projectsRefreshPending) RebuildProjects(records, existing);
             } while (_projectsRefreshPending);
         }
         finally { _refreshingProjects = false; }
     }
 
-    private void RebuildProjects(IReadOnlyList<AgentSessionRecord> records)
+    private void RebuildProjects(IReadOnlyList<AgentSessionRecord> records, IReadOnlyList<string> folders)
     {
+        ProjectsRebuilding?.Invoke();
         var expanded = Projects.ToDictionary(p => p.IsStandalone ? StandaloneKey : p.Path, p => p.IsExpanded, OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         var sessionExpanded = Projects.SelectMany(p => p.Sessions).ToDictionary(s => s.Id, s => s.IsExpanded, StringComparer.Ordinal);
         var quickStandalone = Agents.CurrentSession is not null ? Agents.IsStandalone : QuickPromptProject?.IsStandalone == true;
@@ -463,7 +485,12 @@ public partial class MainWindowViewModel : ViewModelBase
         var sectionsChanged = false;
         void Fill(ProjectItemViewModel project, IReadOnlyList<AgentSessionRecord> sessions)
         {
-            var hierarchy = AgentSessionHierarchy.Flatten(sessions);
+            project.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ProjectItemViewModel.MatchesSearch))
+                    OnPropertyChanged(nameof(HasNoMatchingConversations));
+            };
+            var hierarchy = AgentSessionHierarchy.ForNavigation(sessions);
             var parents = hierarchy.Where(s => s.ParentId is not null).Select(s => s.ParentId!).ToHashSet(StringComparer.Ordinal);
             var key = project.SectionKey;
             // Rangement des conversations supprimées : oublié (la conversation affichée, pas encore enregistrée, est conservée).
@@ -495,9 +522,10 @@ public partial class MainWindowViewModel : ViewModelBase
                 foreach (var entry in group.Entries)
                 {
                     var r = entry.Session;
+                    var ageColor = AgentSettingsRules.AgeColorOf(Settings);
                     var item = new ProjectSessionItemViewModel(project, r.Id, r.Title, r.Updated, r.Id == activeId,
                         Agents.IsSessionRunning(r.Id), entry.ParentId, entry.Depth, parents.Contains(r.Id), r.ProviderId, r.ProviderSessionId,
-                        Agents.AssociatedFoldersOf(r)) { Section = section };
+                        Agents.AssociatedFoldersOf(r)) { Section = section, ProviderColor = AgentSettingsRules.LabelColorOf(Settings, r.ProviderId), AgeColor = ageColor };
                     if (entry.ParentId is null)
                         item.SectionMenu = BuildSectionMenu(item, project);
                     item.FolderMenu = BuildFolderMenu(item);
@@ -509,10 +537,9 @@ public partial class MainWindowViewModel : ViewModelBase
             for (var i = project.Sections.Count - 1; i >= 0; i--)
                 if (project.Sections[i].ParentSection is { } parentSection)
                     parentSection.TotalSessionCount += project.Sections[i].TotalSessionCount;
-            project.ApplySearch(ConversationSearchQuery);
         }
 
-        foreach (var folder in ProjectFolders())
+        foreach (var folder in folders)
         {
             var isCurrent = string.Equals(folder, RootFolder, PathComparison);
             var project = new ProjectItemViewModel(folder, isCurrent, Agents.ProjectDisplayName(folder))
@@ -523,8 +550,8 @@ public partial class MainWindowViewModel : ViewModelBase
             project.FolderMenu = BuildProjectFolderMenu(project);
             Fill(project, records.Where(r => !r.IsStandalone && ConversationFolders.PathEquals(r.WorkingDirectory, folder)).ToList());
             project.IsExpanded = expanded.TryGetValue(folder, out var previousExpanded) ? previousExpanded
-                : isCurrent || project.HasRunning || (sessionFolder is not null && string.Equals(folder, sessionFolder, PathComparison));
-            project.ApplySearch(ConversationSearchQuery);
+                : isCurrent || project.Sessions.Any(s => s.IsActive) || Projects.Count == 0 && RootFolder is null;
+            project.ApplySearch(ConversationSearchQuery, ConversationFilter);
             Projects.Add(project);
         }
 
@@ -532,10 +559,15 @@ public partial class MainWindowViewModel : ViewModelBase
         var standalone = ProjectItemViewModel.CreateStandaloneGroup();
         Fill(standalone, records.Where(r => r.IsStandalone).ToList());
         standalone.IsExpanded = expanded.TryGetValue(StandaloneKey, out var standaloneExpanded) ? standaloneExpanded
-            : standalone.HasRunning || Agents.IsStandalone || ProjectFolders().Count == 0;
-        standalone.ApplySearch(ConversationSearchQuery);
+            : standalone.HasRunning || Agents.IsStandalone || folders.Count == 0;
+        standalone.ApplySearch(ConversationSearchQuery, ConversationFilter);
         Projects.Add(standalone);
 
+        if (_selectedConversationIds.Count > 0)
+        {
+            _selectedConversationIds.IntersectWith(Projects.SelectMany(p => p.Sessions).Select(s => s.Id));
+            UpdateConversationSelection();
+        }
         RevealCurrent(activeId);
 
         _syncingProject = true;
@@ -553,6 +585,7 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasNoMatchingConversations));
         if (sectionsChanged)
             _ = SaveSectionsAsync();
+        ProjectsRebuilt?.Invoke();
     }
 
     private string? _revealedSessionId;
@@ -744,6 +777,8 @@ public partial class MainWindowViewModel : ViewModelBase
         if (item is null)
             return;
         var id = item.Id;
+        if (!IsConversationSelectionMode)
+            _conversationSelectionAnchor = id;
         if (!item.Project.IsStandalone && !string.Equals(item.Project.Path, RootFolder, PathComparison)
             && Directory.Exists(item.Project.Path))
         {
@@ -751,6 +786,8 @@ public partial class MainWindowViewModel : ViewModelBase
             if (!string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(item.Project.Path)), RootFolder, PathComparison))
                 return; // changement de dossier annulé (documents non enregistrés)
         }
+        SideView = AgentsView;
+        IsCodePanelVisible = false;
         IsCodeExpanded = false;
         Agents.OpenSession(id);
     }
@@ -918,7 +955,7 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>Panneau central : fichiers ouverts, aperçu web et panneau du bas.</summary>
     [ObservableProperty] private bool _isCodePanelVisible;
 
-    /// <summary>Le bouton Code de gauche remplace temporairement la conversation par le code.</summary>
+    /// <summary>Affichage > Code en plein espace remplace temporairement la conversation par le code.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCodeSplitVisible))]
     private bool _isCodeExpanded;
@@ -948,6 +985,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnIsCodePanelVisibleChanged(bool value)
     {
+        StartDeferredTerminal();
         if (!value)
             IsCodeExpanded = false;
         OnPropertyChanged(nameof(IsCodeSplitVisible));
@@ -988,7 +1026,8 @@ public partial class MainWindowViewModel : ViewModelBase
         root.IsExpanded = true;
     }
     public ObservableCollection<DocumentViewModel> Documents { get; } = [];
-    public ObservableCollection<string> SearchResults { get; } = [];
+    private readonly DeferredObservableCollection<string> _searchResults = [];
+    public ObservableCollection<string> SearchResults => _searchResults;
 
     public string WindowTitle => RootFolder is null ? "Cubane"
         : $"{Services.IncognitoMode.Current.Display(Path.GetFileName(Path.TrimEndingDirectorySeparator(RootFolder)))} — Cubane";
@@ -1050,7 +1089,7 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <param name="keepProjectOrder">Vrai à l'ouverture depuis une conversation : le projet garde sa place dans la liste.</param>
-    private async Task OpenFolderAsync(string folder, bool restoreFiles, bool keepProjectOrder = false)
+    private async Task OpenFolderAsync(string folder, bool restoreFiles, bool keepProjectOrder = true)
     {
         using var operation = Loading.Begin("Ouverture du dossier…");
         folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
@@ -1099,8 +1138,25 @@ public partial class MainWindowViewModel : ViewModelBase
         SaveSettingsSoon();
     }
 
+    private bool _terminalDeferred;
+    private bool _terminalStarted;
+
+    private void StartDeferredTerminal()
+    {
+        if (_terminalDeferred && IsCodePanelVisible && IsTerminalVisible && IsTerminalTab)
+            _ = StartTerminalAsync();
+    }
+
     private Task StartTerminalAsync()
     {
+        // Une fois lancé, le shell continue de suivre les changements de projet même masqué.
+        if (!_terminalStarted && (!IsCodePanelVisible || !IsTerminalVisible || !IsTerminalTab))
+        {
+            _terminalDeferred = true;
+            return Task.CompletedTask;
+        }
+        _terminalDeferred = false;
+        _terminalStarted = true;
         var shell = ShellResolver.Resolve(Settings.TerminalShell, Settings.TerminalArguments);
         return Terminal.StartAsync(shell, RootFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
     }
@@ -1152,6 +1208,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnRootFolderChanged(string? value)
     {
+        ClearSearch();
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(HasFolder));
         OnPropertyChanged(nameof(HasNoFolder));
@@ -1688,24 +1745,32 @@ public partial class MainWindowViewModel : ViewModelBase
     private async Task RunSearchAsync(string query)
     {
         _searchCts?.Cancel();
-        SearchResults.Clear();
+        SelectedSearchResult = null;
+        if (SearchResults.Count > 0) SearchResults.Clear();
         IsSearchActive = !string.IsNullOrWhiteSpace(query);
         if (!IsSearchActive || RootFolder is null)
             return;
 
-        var cts = _searchCts = new CancellationTokenSource();
+        using var cts = new CancellationTokenSource();
+        _searchCts = cts;
         var root = RootFolder;
         try
         {
             await Task.Delay(150, cts.Token);
-            var results = await Task.Run(() => FileSearch.FindByName(root, query, 200, cts.Token).ToList(), cts.Token);
-            if (cts.IsCancellationRequested)
+            var results = await Task.Run(() => FileSearch.FindByName(root, query, 200, cts.Token)
+                .Select(path => Path.GetRelativePath(root, path)).ToList(), cts.Token);
+            if (cts.IsCancellationRequested || root != RootFolder)
                 return;
-            foreach (var r in results)
-                SearchResults.Add(Path.GetRelativePath(root, r));
+            using (_searchResults.DeferChanges())
+                foreach (var result in results)
+                    _searchResults.Add(result);
             SelectedSearchResult = SearchResults.FirstOrDefault();
         }
         catch (OperationCanceledException) { }
+        finally
+        {
+            if (_searchCts == cts) _searchCts = null;
+        }
     }
 
     [RelayCommand]
@@ -1727,6 +1792,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnIsTerminalVisibleChanged(bool value)
     {
+        StartDeferredTerminal();
         if (value)
             IsCodePanelVisible = true;
         Settings.TerminalVisible = value;

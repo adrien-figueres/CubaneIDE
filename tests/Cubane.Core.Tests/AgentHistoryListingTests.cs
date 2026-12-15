@@ -5,6 +5,53 @@ namespace Cubane.Core.Tests;
 public sealed class AgentHistoryListingTests
 {
     [Fact]
+    public async Task SummariesMatchFullHistoryAndRespectUnfinishedRequests()
+    {
+        using var dir = new TempDirectory();
+        var store = new AgentHistoryStore(dir.Path);
+        var record = new AgentSessionRecord
+        {
+            ProviderId = "codex", IsStandalone = true, Title = "Essai", WorkingDirectory = dir.Path,
+            Events =
+            [
+                new UserPromptEvent("Question"), new AssistantTextEvent(new string('x', 90_000)),
+                new TurnCompletedEvent(false, "Fin", 0.25, 1000, 1, [], null)
+                    { Usage = new TokenUsage(100, 20, 10, 5), ContextTokens = 130, ContextWindow = 1000 },
+                new AgentErrorEvent("Erreur tardive")
+            ]
+        };
+        foreach (var next in new AgentEvent?[] { null, new UserPromptEvent("Suite"), new AssistantTextEvent("Réponse"),
+                     new AgentErrorEvent("Erreur"), new AssistantTextEvent("Autre texte"),
+                     new TurnCompletedEvent(true, null, null, 2, 1, [], null) })
+        {
+            if (next is not null) record.Events.Add(next);
+            await store.SaveAsync(record, touch: false);
+            var summary = Assert.Single(store.ListSummaries());
+            var expected = ConversationSummary.From(store.Load(record.Id)!);
+            Assert.Equal(expected.Outcome, summary.Outcome);
+            Assert.Equal(expected.Usage.Turns, summary.Usage.Turns);
+            Assert.Equal(expected.Usage with { Turns = summary.Usage.Turns }, summary.Usage);
+            Assert.Same(summary, Assert.Single(store.ListSummaries()));
+        }
+    }
+
+    [Fact]
+    public async Task SummaryCacheDetectsExternalChangesAndDropsMissingOrBrokenFiles()
+    {
+        using var dir = new TempDirectory();
+        var store = new AgentHistoryStore(dir.Path);
+        var record = new AgentSessionRecord { Title = "Avant" };
+        await store.SaveAsync(record);
+        Assert.Equal("Avant", Assert.Single(store.ListSummaries()).Usage.Title);
+        record.Title = "Après modification externe";
+        await new AgentHistoryStore(dir.Path).SaveAsync(record, touch: false);
+        Assert.Equal(record.Title, Assert.Single(store.ListSummaries()).Usage.Title);
+        File.WriteAllText(dir.File("illisible.json"), "{");
+        store.Delete(record.Id);
+        Assert.Empty(store.ListSummaries());
+    }
+
+    [Fact]
     public void List_ReadsHeadersWithoutDeserializingEventPayloads()
     {
         using var dir = new TempDirectory();

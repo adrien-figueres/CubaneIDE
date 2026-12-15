@@ -50,42 +50,29 @@ public sealed class DeveloperToolsWindow : Window
 
     public DeveloperToolsWindow(MainWindowViewModel vm, string root, int tab = 0)
     {
-        _vm = vm; _root = root; Title = "Outils du développeur — Cubane";
+        _vm = vm; _root = root; Title = "Recherche et Git — Cubane";
         Width = 1080; Height = 820; MinWidth = 640; MinHeight = 600; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         this.Bind(BackgroundProperty, this.GetResourceObservable("CubaneEditorBrush"));
-        if (vm.Settings.DebugBreakpoints.TryGetValue(root, out var saved)) _points.AddRange(saved.Select(p => p with { Verified = false, Id = null, Message = null }));
         _tabs.Items.Add(new TabItem { Header = "Recherche dans le projet", Content = SearchPanel() });
         _tabs.Items.Add(new TabItem { Header = "Git", Content = GitPanel() });
-        _tabs.Items.Add(new TabItem { Header = "Débogage", Content = DebugPanel() }); _tabs.SelectedIndex = tab;
+        _tabs.SelectedIndex = Math.Clamp(tab, 0, 1);
         var body = new Grid { Margin = new Thickness(14), RowDefinitions = new RowDefinitions("Auto,*") };
         body.Children.Add(new TextBlock { Text = root, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 0, 8) });
         Grid.SetRow(_tabs, 1); body.Children.Add(_tabs);
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Children = { new CubaneTitleBar() } }; Grid.SetRow(body, 1); layout.Children.Add(body); Content = layout;
-        Opened += async (_, _) => { LoadDebug(); RefreshPoints(); await RefreshGitAsync(); };
-        vm.Documents.CollectionChanged += OnDocumentsChanged;
+        Opened += async (_, _) => await RefreshGitAsync();
         Closing += async (_, e) =>
         {
             if (_closing || _debug is null && _debugStart is null) return;
             e.Cancel = true; _closing = true; _debugStart?.Cancel(); await StopDebugAsync(); Close();
         };
         Closed += (_, _) => { _search?.Cancel(); _debugStart?.Cancel(); vm.Documents.CollectionChanged -= OnDocumentsChanged; ClearDebugLocation(); };
-        KeyDown += async (_, e) =>
-        {
-            var action = e.Key switch
-            {
-                Avalonia.Input.Key.F5 when e.KeyModifiers == Avalonia.Input.KeyModifiers.Shift => "stop",
-                Avalonia.Input.Key.F5 => "start", Avalonia.Input.Key.F9 => "point", Avalonia.Input.Key.F10 => "next",
-                Avalonia.Input.Key.F11 when e.KeyModifiers == Avalonia.Input.KeyModifiers.Shift => "stepOut", Avalonia.Input.Key.F11 => "stepIn", _ => null,
-            };
-            if (action is null) return; e.Handled = true;
-            await SafeDebugAsync(() => action == "start" ? StartOrContinueAsync() : action == "stop" ? StopDebugAsync() : action == "point" ? ToggleBreakpointAsync() : ExecuteDebugAsync(action));
-        };
     }
-    public void SelectTab(int tab) { _tabs.SelectedIndex = tab; Activate(); }
+    public void SelectTab(int tab) { _tabs.SelectedIndex = Math.Clamp(tab, 0, 1); Activate(); }
     private static TextBlock Label() => new() { TextWrapping = TextWrapping.Wrap, FontSize = 12 };
     private static AvaloniaEdit.TextEditor Editor()
     {
-        var editor = new AvaloniaEdit.TextEditor { IsReadOnly = true, FontSize = 12, ShowLineNumbers = true, FontFamily = new FontFamily("Cascadia Code, Consolas, DejaVu Sans Mono, monospace") };
+        var editor = new AvaloniaEdit.TextEditor { IsReadOnly = true, FontSize = 12, ShowLineNumbers = true, FontFamily = new FontFamily("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace") };
         editor.Bind(BackgroundProperty, editor.GetResourceObservable("CubaneEditorBrush")); editor.Bind(ForegroundProperty, editor.GetResourceObservable("CubaneTextBrush")); return editor;
     }
     private static WrapPanel Row(params Control[] controls)
@@ -200,7 +187,7 @@ public sealed class DeveloperToolsWindow : Window
         });
         _breakpoints.ItemTemplate = new FuncDataTemplate<DebugBreakpoint>((point, _) => new TextBlock
         {
-            Text = point is null ? "" : $"{(point.Verified ? "● Vérifié" : "○ Non vérifié")} · {Path.GetRelativePath(_root, point.Path)}:{point.Line} {point.Message}", TextWrapping = TextWrapping.Wrap,
+            Text = point is null ? "" : $"{(point.Verified ? "Vérifié" : "Non vérifié")} · {Path.GetRelativePath(_root, point.Path)}:{point.Line} {point.Message}", TextWrapping = TextWrapping.Wrap,
         });
         _breakpoints.DoubleTapped += async (_, _) => await SafeDebugAsync(async () => { if (_breakpoints.SelectedItem is DebugBreakpoint point) await _vm.GoToAsync(point.Path, point.Line, 1); });
         _variables.ItemTemplate = new FuncDataTemplate<DebugVariable>((variable, _) => new TextBlock

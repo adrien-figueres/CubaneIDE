@@ -52,6 +52,7 @@ public class VerificationTests
         var reloaded = history.Load(record.Id)!;
         Assert.Equal(key, TurnVerification.Key(reloaded, reloaded.Events.OfType<UserPromptEvent>().First()));
         Assert.Single(TurnVerification.Results(reloaded, key));
+        Assert.Equal(TurnVerification.Results(reloaded, key), TurnVerification.ResultsByTurn(reloaded)[key]);
         await Assert.ThrowsAsync<ArgumentException>(() => session.RecordVerificationAsync("inexistant", started));
     }
 
@@ -67,6 +68,11 @@ public class VerificationTests
         record.Events.Add(new ToolResultEvent("test", "ok", false) { ExitCode = 0 });
         Assert.Equal(VerificationStatus.Succeeded, Assert.Single(TurnVerification.Results(record, "turn")).Status);
         Assert.Empty(TurnVerification.Results(record, "autre"));
+        record.Events.Add(new UserPromptEvent("nouveau tour") { TurnId = "autre" });
+        record.Events.Add(new ToolResultEvent("test", "sans appel dans ce tour", true));
+        var index = TurnVerification.ResultsByTurn(record);
+        Assert.Equal(TurnVerification.Results(record, "turn"), index["turn"]);
+        Assert.Empty(index["autre"]);
     }
 
     [Fact]

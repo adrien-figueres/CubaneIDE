@@ -26,9 +26,14 @@ public sealed class DetectedOnlyProvider(string id, string displayName, string c
     public static DetectedOnlyProvider Gemini(Func<string?>? configured = null) =>
         new("gemini", "Gemini CLI (Google)", "gemini", "Installez Gemini CLI selon la documentation officielle de Google.", configured);
 
-    public async Task<ProviderDetection> DetectAsync(CancellationToken ct = default)
+    public Task<ProviderDetection> DetectAsync(CancellationToken ct = default)
     {
         var configured = configuredExecutable?.Invoke();
+        return Task.Run(() => DetectCoreAsync(configured, ct), ct);
+    }
+
+    private async Task<ProviderDetection> DetectCoreAsync(string? configured, CancellationToken ct)
+    {
         var executable = !string.IsNullOrWhiteSpace(configured) ? (File.Exists(configured) ? configured : null) : ShellResolver.FindOnPath(command);
         if (executable is null)
             return ProviderDetection.NotInstalled;

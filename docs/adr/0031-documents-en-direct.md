@@ -1,4 +1,4 @@
-# ADR 0031 — Consultation dynamique des documents à droite
+﻿# ADR 0031 — Consultation dynamique des documents à droite
 
 - Date : 4 décembre 2026.
 - Statut : acceptée, implémentée.
@@ -28,3 +28,25 @@ Cette livraison ne configure pas SonarQube et n’ordonnance pas les audits avan
 Tests Core : découverte et tri, exclusions, rafraîchissement après création/suppression, limites, déduplication, relecture du contenu, refus du binaire et des gros fichiers, encodage du HTML isolé. Le scénario `tools/DocumentsSmoke` utilise des préférences et fichiers temporaires sur bureau Windows invisible : apparition et mise à jour par le vrai minuteur, HTML isolé dans le moteur natif, source, suppression, changement de projet et retour à la conversation ; captures clair/sombre à 1280 et 640 pixels. `tools/LayoutSmoke` couvre les transitions existantes du panneau partagé. Interface Linux native non vérifiée.
 
 Résultats : compilation WSL sans avertissement ni erreur ; 998 tests Core réussis, 1 ignoré ; scénarios DocumentsSmoke et LayoutSmoke réussis sous Windows sur bureau invisible. Captures inspectées et ajustement des onglets pour les panneaux étroits. Le scénario HTML contrôle dans WebView2 que l’iframe conserve une sandbox sans permissions et une origine isolée.
+
+## Évolution du 7 décembre 2026 — Documents sans onglets
+
+Demande utilisateur : l’interface était trop complexe, la barre d’onglets du panneau de droite peu lisible et la vue Documents difficile à comprendre.
+
+- La barre d’onglets Conversation | Documents est supprimée. Le panneau de droite affiche la conversation ; un bouton **Documents** (avec le nombre de documents) apparaît dans son en-tête seulement lorsqu’au moins un document existe. La vue Documents propose **← Conversation** pour revenir.
+- Le sélecteur déroulant devient une liste visible : nom du fichier, dossier relatif et ancienneté (« il y a 5 min », `GeneratedDocuments.DescribeAge` dans Core, testée). Sans document, un message explique ce qui apparaîtra ici.
+- Les actions se réduisent à **Source** (bouton bascule) et **Ouvrir dans l’éditeur**. Le bouton Actualiser et les textes techniques (« actualisation automatique (3 s) », « HTML isolé… ») sont retirés : l’actualisation reste automatique ; seuls une liste partielle, une lecture impossible ou l’absence de moteur HTML sont signalés.
+- Catalogue, bornes, isolation HTML et minuteur sont inchangés.
+
+Validation : compilation WSL sans avertissement ; 1010 tests Core réussis, 1 ignoré ; `tools/DocumentsSmoke` réussi sur bureau Windows invisible (bouton visible après détection, ouverture, retour à la conversation, bouton masqué quand plus aucun document) ; captures 1280/640 clair/sombre et `artifacts/documents-conversation.png` inspectées.
+
+
+## Évolution du 10 décembre 2026 — Catalogue et document distincts
+
+Documents utilise deux zones encadrées avec un contraste structurel renforcé. Le catalogue comporte une recherche (nom et chemin affiché), les fichiers et leurs dossiers ; le panneau de lecture affiche le nom et le chemin complet du fichier sélectionné, Source et Ouvrir dans l’éditeur. Les fichiers homonymes restent distinguables par leur dossier. Sous 850 pixels de largeur disponible, le catalogue passe au-dessus de la lecture dans une zone défilante de 210 pixels. Une recherche sans résultat retire l’ancienne lecture. Les états vides et partiels restent explicites.
+
+Le modèle de découverte, les limites, la protection des liens, la gestion des encodages et l’isolation HTML restent inchangés. Aucun contenu de document ne devient une instruction pour Cubane. Le scénario DocumentsSmoke couvre maintenant les fichiers CLAUDE.md homonymes, la recherche vide, le retour à la liste, l’identité du document, le rafraîchissement et la sandbox HTML. Captures inspectées à 1280/640 en sombre, clair et Argile avec profil temporaire sur bureau invisible.
+
+## Évolution du 15 décembre 2026
+
+Le mode Lecture masque le catalogue et Liste le rétablit. Le chemin complet reste consultable au survol. Les fichiers TXT, CSV, TSV, RST et AsciiDoc ouvrent la vue source en lecture seule avec AvaloniaEdit. Markdown et HTML conservent leurs aperçus et leur isolation. Les blocs Markdown utilisent le registre TextMate sur un travailleur sérialisé, avec annulation au retrait de la vue et repli sur le texte brut.

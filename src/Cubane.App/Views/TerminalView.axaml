@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:views="using:Cubane.App.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Cubane.App.ViewModels"
              xmlns:ae="using:AvaloniaEdit"
@@ -13,15 +14,15 @@
     </WrapPanel>
 
     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*" Margin="6,2,6,6">
-      <TextBlock Text="›" FontFamily="Cascadia Code, Consolas, DejaVu Sans Mono, monospace" VerticalAlignment="Center" Margin="2,0,6,0" />
+      <views:VectorIcon Symbol="›" FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" VerticalAlignment="Center" Margin="2,0,6,0" />
       <TextBox x:Name="InputBox" Grid.Column="1" Text="{Binding Input}"
-               FontFamily="Cascadia Code, Consolas, DejaVu Sans Mono, monospace" FontSize="13"
+               FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" FontSize="13"
                PlaceholderText="Commande (Entrée pour exécuter, ↑/↓ pour l'historique)"
                KeyDown="OnInputKeyDown" AutomationProperties.Name="Commande du terminal" />
     </Grid>
 
     <ae:TextEditor x:Name="OutputEditor" Document="{Binding Output}" IsReadOnly="True"
-                   FontFamily="Cascadia Code, Consolas, DejaVu Sans Mono, monospace" FontSize="13"
+                   FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" FontSize="13"
                    WordWrap="True" ShowLineNumbers="False" Padding="8,0,0,0"
                    HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                    Background="Transparent" AutomationProperties.Name="Sortie du terminal" />

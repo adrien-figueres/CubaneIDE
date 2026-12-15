@@ -145,7 +145,7 @@ public sealed class CodeDiffView : UserControl
     }
     private TextBlock Text(string text, bool muted = false) 
     {
-        var block = new SelectableTextBlock { Text = text, FontSize = _font, FontFamily = new FontFamily(OperatingSystem.IsWindows() ? "Consolas" : "DejaVu Sans Mono"), MinHeight = _font + 10, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(0, 3) };
+        var block = new SelectableTextBlock { Text = text, FontSize = _font, FontFamily = new FontFamily("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"), MinHeight = _font + 10, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(0, 3) };
         block.Bind(TextBlock.ForegroundProperty, block.GetResourceObservable(muted ? "CubaneMutedBrush" : "CubaneTextBrush")); return block;
     }
     private Control Unified(ComparisonLine? line)

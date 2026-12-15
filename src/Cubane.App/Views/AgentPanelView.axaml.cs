@@ -8,10 +8,16 @@ namespace Cubane.App.Views;
 public partial class AgentPanelView : UserControl
 {
     private AgentPanelViewModel? _vm;
+    public void SetAmbientVisible(bool visible) => AmbientBackdrop.IsVisible = visible;
 
     public AgentPanelView()
     {
         InitializeComponent();
+        SuggestionsGrid.SizeChanged += (_, e) => SuggestionsGrid.Columns = e.NewSize.Width >= 520 ? 2 : 1;
+        SizeChanged += (_, e) => WelcomeTitle.FontSize = e.NewSize.Width < 460 ? 23 : 31;
+        AddHandler(PointerMovedEvent, (_, e) => AmbientBackdrop.FollowPointer(e.GetPosition(AmbientBackdrop)),
+            Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        PointerExited += (_, _) => AmbientBackdrop.FollowPointer(null);
         // Phase « tunnel » : la zone de saisie multiligne traiterait sinon Ctrl+Entrée comme un retour à la ligne.
         PromptBox.AddHandler(KeyDownEvent, OnPromptKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         // Images jointes (ADR 0017) : collage d'une capture ou de fichiers, glisser-déposer sur la saisie.
@@ -100,6 +106,18 @@ public partial class AgentPanelView : UserControl
             _ = window.OpenAgentSettingsAsync();
     }
 
+    /// <summary>Clic sur « Documents » : la fenêtre affiche les documents à la place de la conversation.</summary>
+    public event Action? DocumentsRequested;
+
+    private void OnDocumentsClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => DocumentsRequested?.Invoke();
+
+    /// <summary>Le bouton « Documents » n'apparaît que lorsqu'il y a quelque chose à consulter.</summary>
+    public void SetDocumentCount(int count)
+    {
+        DocumentsButton.IsVisible = count > 0;
+        DocumentsLabel.Text = count > 1 ? $"Documents ({count})" : "Document";
+    }
+
     public void FocusPrompt() => Dispatcher.UIThread.Post(() => PromptBox.Focus(), DispatcherPriority.Input);
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -134,12 +152,13 @@ public partial class AgentPanelView : UserControl
     }
 
     /// <summary>
-    /// Session vide : la saisie est au milieu de l'écran, titre au-dessus et suggestions en dessous.
+    /// Session vide : titre au-dessus de la saisie centrée, raccourcis en dessous.
     /// Dès le premier message, le fil occupe l'espace et la saisie descend en bas.
     /// </summary>
     private void UpdateLayoutForMessages()
     {
         var empty = _vm?.HasNoMessages ?? true;
+        ConversationGrid.RowDefinitions[0].Height = new GridLength(1, GridUnitType.Star);
         ConversationGrid.RowDefinitions[2].Height = empty ? new Avalonia.Controls.GridLength(1, Avalonia.Controls.GridUnitType.Star) : new Avalonia.Controls.GridLength(0);
     }
 
@@ -174,7 +193,7 @@ public partial class AgentPanelView : UserControl
         if (sender is Button { DataContext: AgentMessageViewModel message } button && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
         {
             await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, message.Body);
-            button.Content = "Copié ✓";
+            button.Content = VectorIcon.Label("✓", "Copié");
             await Task.Delay(1500);
             button.Content = "Copier";
         }

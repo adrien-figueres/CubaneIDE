@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Cubane.App.ViewModels"
              xmlns:ae="using:AvaloniaEdit"
@@ -7,6 +7,7 @@
              x:Class="Cubane.App.Views.EditorView"
              x:DataType="vm:DocumentViewModel">
   <DockPanel>
+    <Button x:Name="MarkdownMode" DockPanel.Dock="Top" Content="Lire le Markdown" IsVisible="False" Click="OnMarkdownModeClick" HorizontalAlignment="Left" Margin="8,4" />
     <!-- Avertissement de modification externe -->
     <Border DockPanel.Dock="Top" IsVisible="{Binding HasDiskWarning}" Background="{DynamicResource CubaneWarningBrush}" Padding="10,6">
       <Grid ColumnDefinitions="*,Auto">
@@ -19,6 +20,9 @@
     </Border>
 
     <Panel>
+      <ScrollViewer x:Name="MarkdownPreview" IsVisible="False" Background="{DynamicResource CubaneEditorBrush}">
+        <views:MarkdownView x:Name="MarkdownContent" Margin="28,20" MaxWidth="900" HorizontalAlignment="Stretch" />
+      </ScrollViewer>
       <ae:TextEditor x:Name="Editor"
                      IsVisible="{Binding IsEditable}"
                      Document="{Binding Document}"

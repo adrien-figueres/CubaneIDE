@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -26,7 +26,6 @@ public partial class EditorView
     {
         _diagnosticRenderer = new DiagnosticRenderer(BrushFor);
         Editor.TextArea.TextView.BackgroundRenderers.Add(_diagnosticRenderer);
-        Editor.TextArea.TextView.BackgroundRenderers.Add(new DebugLineRenderer(() => _current));
         Editor.TextArea.AddHandler(KeyDownEvent, OnEditorKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Editor.TextArea.TextEntered += OnTextEntered;
 

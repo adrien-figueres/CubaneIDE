@@ -37,7 +37,10 @@ public sealed class ThreadFollow
     public bool OnScrollChanged(double offset, double viewport, double extent, double offsetDelta, double viewportDelta, double extentDelta)
     {
         var layoutDelta = Math.Abs(viewportDelta) + Math.Abs(extentDelta);
-        var userMove = Math.Abs(offsetDelta) > layoutDelta + 1;
+        // La hauteur estimée du fil virtualisé peut augmenter fortement quand on remonte.
+        // Seuls un contenu raccourci ou une vue agrandie expliquent un recul automatique.
+        var backwardAdjustment = Math.Max(0, -extentDelta) + Math.Max(0, viewportDelta);
+        var userMove = offsetDelta < -backwardAdjustment - 1 || offsetDelta > layoutDelta + 1;
         if (!userMove && layoutDelta > 0 && Following)
             return true;
         if (offsetDelta != 0)

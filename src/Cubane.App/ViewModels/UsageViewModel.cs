@@ -43,6 +43,7 @@ public partial class UsageViewModel : ObservableObject
     private bool _refreshing;
     private bool _refreshPending;
     private readonly DispatcherTimer _clock;
+    private int _openViews;
 
     public UsageViewModel(AppSettings settings, string configDirectory, AgentPanelViewModel agents, Action saveSettings)
     {
@@ -54,16 +55,31 @@ public partial class UsageViewModel : ObservableObject
         _budgetText = settings.UsageTokenBudget is { } b ? b.ToString(CultureInfo.InvariantCulture) : string.Empty;
 
         agents.UsageLimitReported += OnLimitReported;
-        agents.TurnFinished += _ => Refresh();
+        agents.TurnFinished += _ => { if (_openViews > 0) Refresh(); };
         agents.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(AgentPanelViewModel.CurrentSession))
                 Rebuild();
         };
         // Les fenêtres de 5 heures glissent et les réinitialisations approchent : la jauge est recalculée chaque minute.
-        _clock = new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (_, _) => Rebuild());
-        _clock.Start();
-        Rebuild();
+        _clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(1) };
+        _clock.Tick += (_, _) => Rebuild();
+    }
+
+    public void OpenView()
+    {
+        if (++_openViews == 1) _clock.Start();
+        Refresh();
+    }
+
+    public void CloseView()
+    {
+        if (--_openViews == 0)
+        {
+            _clock.Stop();
+            _refreshPending = false;
+            _sessions = [];
+        }
     }
 
     /// <summary>Demande d'ouverture d'une conversation depuis le panneau.</summary>
@@ -144,23 +160,31 @@ public partial class UsageViewModel : ObservableObject
         }
         _refreshing = true;
         IsLoading = true;
-        var live = _agents.SnapshotLiveRecords();
-        _ = Task.Run(() => _agents.LoadAllRecords(live).Select(SessionUsage.From).ToList()).ContinueWith(task =>
+        _ = RefreshSessionsAsync();
+    }
+
+    private async Task RefreshSessionsAsync()
+    {
+        try
         {
-            Dispatcher.UIThread.Post(() =>
+            var summaries = await _agents.LoadSummariesAsync();
+            if (_openViews > 0) _sessions = summaries.Select(s => s.Usage).ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Conserver le dernier relevé si le dossier est momentanément inaccessible.
+        }
+        finally
+        {
+            _refreshing = false;
+            IsLoading = false;
+            Rebuild();
+            if (_refreshPending)
             {
-                if (task.IsCompletedSuccessfully)
-                    _sessions = task.Result;
-                _refreshing = false;
-                IsLoading = false;
-                Rebuild();
-                if (_refreshPending)
-                {
-                    _refreshPending = false;
-                    Refresh();
-                }
-            });
-        }, TaskScheduler.Default);
+                _refreshPending = false;
+                Refresh();
+            }
+        }
     }
 
     private SessionUsage? CurrentUsage()
@@ -187,13 +211,14 @@ public partial class UsageViewModel : ObservableObject
     /// <summary>Recalcule la jauge et le panneau à partir des données en mémoire (sans relire les fichiers).</summary>
     private void Rebuild()
     {
+        if (_openViews == 0) return;
         var now = DateTimeOffset.Now;
         var current = CurrentUsage();
         var sessions = SessionsWithCurrent(current);
         var providerId = _agents.CurrentSession?.Provider.Id ?? _agents.SelectedProvider?.Provider.Id;
 
         // Jauge.
-        var gauge = UsageStatistics.Gauge(_limits, sessions.ToList(), now, providerId, _settings.UsageTokenBudget, current);
+        var gauge = UsageStatistics.Gauge(_limits, sessions, now, providerId, _settings.UsageTokenBudget, current);
         HasGaugeValue = gauge.Fraction is not null;
         GaugeSweep = gauge.Fraction is { } f ? Math.Clamp(f, 0, 1) * 360 : 0;
         GaugeText = gauge.Fraction is { } g ? Math.Round(Math.Min(g, 9.99) * 100).ToString("0", Fr) : "—";
@@ -208,7 +233,7 @@ public partial class UsageViewModel : ObservableObject
             _ => "aucune limite connue",
         };
 
-        var report = UsageStatistics.Build(sessions.ToList(), now, top: 6);
+        var report = UsageStatistics.Build(sessions, now, top: 6);
 
         // Limites annoncées.
         Limits.Clear();

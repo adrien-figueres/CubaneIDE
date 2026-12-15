@@ -1,4 +1,4 @@
-<Styles xmlns="https://github.com/avaloniaui"
+﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <Styles.Resources>
@@ -7,54 +7,62 @@
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="CubaneDiffAddedBrush" Color="#86EFAC" />
           <SolidColorBrush x:Key="CubaneDiffAddedBackgroundBrush" Color="#203A29" />
-          <SolidColorBrush x:Key="CubanePanelBrush" Color="#101012" />
-          <SolidColorBrush x:Key="CubaneEditorBrush" Color="#09090B" />
-          <SolidColorBrush x:Key="CubaneWindowBrush" Color="#09090B" />
-          <SolidColorBrush x:Key="CubaneConversationBrush" Color="#09090B" />
-          <SolidColorBrush x:Key="CubaneCardBrush" Color="#09090B" />
-          <SolidColorBrush x:Key="CubaneBubbleBrush" Color="#18181B" />
-          <SolidColorBrush x:Key="CubaneBorderBrush" Color="#27272A" />
-          <SolidColorBrush x:Key="CubaneStatusBrush" Color="#18181B" />
-          <SolidColorBrush x:Key="CubaneMutedBrush" Color="#A1A1AA" />
+          <SolidColorBrush x:Key="CubanePanelBrush" Color="#111D30" />
+          <SolidColorBrush x:Key="CubaneProjectGroupBrush" Color="#151517" />
+          <SolidColorBrush x:Key="CubaneSeparatorBrush" Color="#747479" />
+          <SolidColorBrush x:Key="CubaneEditorBrush" Color="#0D1423" />
+          <SolidColorBrush x:Key="CubaneWindowBrush" Color="#0D1423" />
+          <SolidColorBrush x:Key="CubaneConversationBrush" Color="#0D1423" />
+          <SolidColorBrush x:Key="CubaneCardBrush" Color="#0D1423" />
+          <SolidColorBrush x:Key="CubaneBubbleBrush" Color="#19283E" />
+          <SolidColorBrush x:Key="CubaneBorderBrush" Color="#2A3A51" />
+          <SolidColorBrush x:Key="CubaneStatusBrush" Color="#19283F" />
+          <SolidColorBrush x:Key="CubaneMutedBrush" Color="#ACBDD3" />
           <SolidColorBrush x:Key="CubaneWarningBrush" Color="#5C4413" />
-          <SolidColorBrush x:Key="CubaneWarningTextBrush" Color="#E0B252" />
-          <SolidColorBrush x:Key="CubaneAccentBrush" Color="#FAFAFA" />
-          <SolidColorBrush x:Key="CubaneRailBrush" Color="#101012" />
-          <SolidColorBrush x:Key="CubaneSelectedBrush" Color="#27272A" />
-          <SolidColorBrush x:Key="CubaneIconBrush" Color="#A1A1AA" />
-          <SolidColorBrush x:Key="CubaneIconActiveBrush" Color="#FAFAFA" />
-          <SolidColorBrush x:Key="CubaneInputBrush" Color="#18181B" />
-          <SolidColorBrush x:Key="CubanePopupBrush" Color="#18181B" />
-          <SolidColorBrush x:Key="CubaneHoverBrush" Color="#303033" />
-          <SolidColorBrush x:Key="CubaneTextBrush" Color="#FAFAFA" />
-          <SolidColorBrush x:Key="CubaneAccentTextBrush" Color="#18181B" />
-          <SolidColorBrush x:Key="CubaneErrorBrush" Color="#E06C6C" />
+          <SolidColorBrush x:Key="CubaneWarningTextBrush" Color="#F2C579" />
+          <SolidColorBrush x:Key="CubaneAccentBrush" Color="#68E5C5" />
+          <SolidColorBrush x:Key="CubaneRailBrush" Color="#080F1D" />
+          <SolidColorBrush x:Key="CubaneSelectedBrush" Color="#243D53" />
+          <SolidColorBrush x:Key="CubaneIconBrush" Color="#ADC1DC" />
+          <SolidColorBrush x:Key="CubaneIconActiveBrush" Color="#E8F4FF" />
+          <SolidColorBrush x:Key="CubaneProjectIconBrush" Color="#E4B75F" />
+          <SolidColorBrush x:Key="CubaneSectionIconBrush" Color="#75C4AE" />
+          <SolidColorBrush x:Key="CubaneInputBrush" Color="#19283E" />
+          <SolidColorBrush x:Key="CubanePopupBrush" Color="#162439" />
+          <SolidColorBrush x:Key="CubaneHoverBrush" Color="#243D53" />
+          <SolidColorBrush x:Key="CubaneTextBrush" Color="#F0F5FF" />
+          <SolidColorBrush x:Key="CubaneAccentTextBrush" Color="#06231F" />
+          <SolidColorBrush x:Key="CubaneErrorBrush" Color="#FF8797" />
           <SolidColorBrush x:Key="CubaneErrorBackgroundBrush" Color="#22E06C6C" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="CubaneDiffAddedBrush" Color="#166534" />
           <SolidColorBrush x:Key="CubaneDiffAddedBackgroundBrush" Color="#E3F5E8" />
-          <SolidColorBrush x:Key="CubanePanelBrush" Color="#FAFAFA" />
-          <SolidColorBrush x:Key="CubaneEditorBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="CubaneWindowBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="CubaneConversationBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="CubaneCardBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="CubaneBubbleBrush" Color="#F4F4F5" />
-          <SolidColorBrush x:Key="CubaneBorderBrush" Color="#E4E4E7" />
-          <SolidColorBrush x:Key="CubaneStatusBrush" Color="#F4F4F5" />
-          <SolidColorBrush x:Key="CubaneMutedBrush" Color="#71717A" />
+          <SolidColorBrush x:Key="CubanePanelBrush" Color="#E7EFF8" />
+          <SolidColorBrush x:Key="CubaneProjectGroupBrush" Color="#E4E2DC" />
+          <SolidColorBrush x:Key="CubaneSeparatorBrush" Color="#7F807B" />
+          <SolidColorBrush x:Key="CubaneEditorBrush" Color="#F3F7FC" />
+          <SolidColorBrush x:Key="CubaneWindowBrush" Color="#F3F7FC" />
+          <SolidColorBrush x:Key="CubaneConversationBrush" Color="#F3F7FC" />
+          <SolidColorBrush x:Key="CubaneCardBrush" Color="#F3F7FC" />
+          <SolidColorBrush x:Key="CubaneBubbleBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CubaneBorderBrush" Color="#C4D3E5" />
+          <SolidColorBrush x:Key="CubaneStatusBrush" Color="#E0EBF6" />
+          <SolidColorBrush x:Key="CubaneMutedBrush" Color="#495D75" />
           <SolidColorBrush x:Key="CubaneWarningBrush" Color="#FCEBC0" />
-          <SolidColorBrush x:Key="CubaneWarningTextBrush" Color="#8A5A00" />
-          <SolidColorBrush x:Key="CubaneAccentBrush" Color="#18181B" />
-          <SolidColorBrush x:Key="CubaneRailBrush" Color="#FAFAFA" />
-          <SolidColorBrush x:Key="CubaneSelectedBrush" Color="#F4F4F5" />
-          <SolidColorBrush x:Key="CubaneIconBrush" Color="#71717A" />
-          <SolidColorBrush x:Key="CubaneIconActiveBrush" Color="#18181B" />
+          <SolidColorBrush x:Key="CubaneWarningTextBrush" Color="#704900" />
+          <SolidColorBrush x:Key="CubaneAccentBrush" Color="#006F67" />
+          <SolidColorBrush x:Key="CubaneRailBrush" Color="#DFE9F5" />
+          <SolidColorBrush x:Key="CubaneSelectedBrush" Color="#C7DEEB" />
+          <SolidColorBrush x:Key="CubaneIconBrush" Color="#415E7D" />
+          <SolidColorBrush x:Key="CubaneIconActiveBrush" Color="#142A46" />
+          <SolidColorBrush x:Key="CubaneProjectIconBrush" Color="#8A570E" />
+          <SolidColorBrush x:Key="CubaneSectionIconBrush" Color="#246D58" />
           <SolidColorBrush x:Key="CubaneInputBrush" Color="#FFFFFF" />
           <SolidColorBrush x:Key="CubanePopupBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="CubaneHoverBrush" Color="#EAEAEB" />
-          <SolidColorBrush x:Key="CubaneTextBrush" Color="#18181B" />
-          <SolidColorBrush x:Key="CubaneAccentTextBrush" Color="#FAFAFA" />
+          <SolidColorBrush x:Key="CubaneHoverBrush" Color="#C7DEEB" />
+          <SolidColorBrush x:Key="CubaneTextBrush" Color="#13253D" />
+          <SolidColorBrush x:Key="CubaneAccentTextBrush" Color="#FFFFFF" />
           <SolidColorBrush x:Key="CubaneErrorBrush" Color="#B3261E" />
           <SolidColorBrush x:Key="CubaneErrorBackgroundBrush" Color="#22B3261E" />
         </ResourceDictionary>
@@ -131,9 +139,13 @@
 
   <!-- Barre d'activité -->
   <Style Selector="Window">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Inter, Noto Sans, sans-serif" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
     <Setter Property="Background" Value="{DynamicResource CubaneWindowBrush}" />
+  </Style>
+  <Style Selector="TextBox, ComboBox, Button, MenuItem, ToolTip">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Inter, Noto Sans, sans-serif" />
   </Style>
   <Style Selector="Button.rail">
     <Setter Property="Width" Value="40" />
@@ -177,6 +189,9 @@
     <Setter Property="Height" Value="15" />
     <Setter Property="Stroke" Value="{DynamicResource CubaneIconBrush}" />
   </Style>
+  <Style Selector="Path.icon.projecticon">
+    <Setter Property="Stroke" Value="{DynamicResource CubaneProjectIconBrush}" />
+  </Style>
 
   <!-- Lignes cliquables de la barre latérale (projets, sessions) -->
   <Style Selector="Button.navrow">
@@ -197,44 +212,173 @@
   </Style>
 
   <!-- Navigation des conversations : projet, session, conversations enfants. -->
-  <Style Selector="Border.projectheading">
-    <Setter Property="Background" Value="{DynamicResource CubaneStatusBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
-    <Setter Property="BorderThickness" Value="0,1,0,1" />
-    <Setter Property="Padding" Value="6,5" />
+  <Style Selector="Button.workspace">
+    <Setter Property="Padding" Value="11,8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
   </Style>
-  <Style Selector="Border.projectheading.current">
-    <Setter Property="BorderThickness" Value="2,1,0,1" />
+  <Style Selector="Button.workspace.active">
+    <Setter Property="Background" Value="{DynamicResource CubaneCurrentThreadBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
+  </Style>
+  <Style Selector="Button.workspace.active Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource CubaneCompletionBrush}" />
+  </Style>
+  <Style Selector="Button.workspace:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+  </Style>
+  <Style Selector="Window.compact Button.workspace TextBlock, Window.compact TextBlock.quicklabel">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Button.navfilter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="3,6" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.navfilter.active">
+    <Setter Property="Background" Value="{DynamicResource CubaneCurrentThreadBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.projectgroup">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Margin" Value="8,0,8,8" />
+  </Style>
+  <Style Selector="Border.projectheading">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneSeparatorBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Padding" Value="2,4" />
+  </Style>
+  <Style Selector="Border.sectionheading Button.projectlink">
+    <Setter Property="Padding" Value="2,4" />
+  </Style>
+  <Style Selector="Border.projectheading Button.projectlink">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="15" />
   </Style>
   <Style Selector="Button.projectlink, Button.conversationlink">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    <Setter Property="Padding" Value="4,7" />
+    <Setter Property="Padding" Value="6,8" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="FontWeight" Value="Normal" />
   </Style>
-  <Style Selector="Button.projectlink">
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="12.5" />
+  <Style Selector="Button.conversationlink">
+    <Setter Property="Padding" Value="8,7" />
   </Style>
-  <Style Selector="Button.projectlink:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.conversationlink:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button.projectlink">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Inter, Noto Sans, sans-serif" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <!-- Le fond appartient à l'en-tête ou à la ligne, y compris pendant le chargement
+       (commande désactivée) et la pression. Fluent ne doit pas ajouter une seconde surface. -->
+  <Style Selector="Button.projectlink:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.conversationlink:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.projectlink:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.conversationlink:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.projectlink:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.conversationlink:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="Border.conversationrow">
-    <Setter Property="Margin" Value="4,1,0,1" />
-    <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
+    <Setter Property="Margin" Value="2,1,2,1" />
+    <Setter Property="CornerRadius" Value="9" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="2,0,0,0" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.conversationrow.unread TextBlock.conversationtitle">
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Border.conversationrow.unread Ellipse.completion">
+    <Setter Property="Fill" Value="{DynamicResource CubaneCompletionBrush}" />
+  </Style>
+  <Style Selector="Border.completionframe">
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneCompletionBrush}" />
+    <Setter Property="Opacity" Value="0.35" />
   </Style>
   <Style Selector="Border.conversationrow:pointerover">
     <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
   </Style>
+  <Style Selector="CheckBox.conversationcheck">
+    <Setter Property="MinWidth" Value="28" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="CheckBox.conversationcheck:indeterminate /template/ PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource CubaneAccentTextBrush}" />
+  </Style>
+  <Style Selector="CheckBox.conversationcheck:indeterminate /template/ Path">
+    <Setter Property="Fill" Value="{DynamicResource CubaneAccentTextBrush}" />
+  </Style>
   <Style Selector="Border.conversationrow.active">
-    <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource CubaneAccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource CubaneCurrentThreadBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneCompletionBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <!-- En-têtes de sections : une section se détache par un filet et un titre plus marqué ;
+       une sous-section reste plus légère pour que la hiérarchie se lise d'un coup d'œil. -->
+  <Style Selector="Border.sectionheading">
+    <Setter Property="Padding" Value="4,4,0,2" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneSeparatorBrush}" />
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+  </Style>
+  <Style Selector="Border.sectionheading.subsection">
+    <Setter Property="Padding" Value="4,2,0,2" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+  </Style>
+  <Style Selector="Border.sectionheading:pointerover">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+  </Style>
+  <Style Selector="Border.sectionheading TextBlock.sectiontitle">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Inter, Noto Sans, sans-serif" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
+  </Style>
+  <Style Selector="Border.sectionheading.subsection TextBlock.sectiontitle">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="Border.sectionheading Path.sectionicon">
+    <Setter Property="Width" Value="13" />
+    <Setter Property="Height" Value="13" />
+    <Setter Property="Stroke" Value="{DynamicResource CubaneSectionIconBrush}" />
+  </Style>
+  <Style Selector="Border.sectionheading.subsection Path.sectionicon">
+    <Setter Property="Width" Value="11" />
+    <Setter Property="Height" Value="11" />
+    <Setter Property="Stroke" Value="{DynamicResource CubaneSectionIconBrush}" />
+  </Style>
+  <Style Selector="Border.sectionheading TextBlock.sectionicon">
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+  <Style Selector="Border.sectionheading.subsection TextBlock.sectionicon">
+    <Setter Property="FontSize" Value="11" />
+  </Style>
+  <Style Selector="Border.sectioncount">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="5,1" />
+    <Setter Property="Margin" Value="4,0" />
+  </Style>
+  <Style Selector="Border.sectionheading.subsection Border.sectioncount">
+    <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="Button.treeaction">
     <Setter Property="Width" Value="24" />
@@ -383,6 +527,12 @@
   <Style Selector="GridSplitter">
     <Setter Property="Opacity" Value="0.45" />
   </Style>
+  <Style Selector="GridSplitter.workspaceDivider">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="GridSplitter.workspaceDivider:pointerover, GridSplitter.workspaceDivider:pressed">
+    <Setter Property="Background" Value="{DynamicResource CubaneCompletionBrush}" />
+  </Style>
   <Style Selector="GridSplitter:pointerover, GridSplitter:pressed">
     <Setter Property="Opacity" Value="1" />
   </Style>
@@ -392,12 +542,13 @@
     <Setter Property="FontSize" Value="13" />
     <Setter Property="MinHeight" Value="30" />
     <Setter Property="Padding" Value="10,0,4,0" />
-    <Setter Property="Margin" Value="4,4,0,4" />
+    <Setter Property="Margin" Value="8,8,0,8" />
     <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
     <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
   </Style>
   <Style Selector="TabControl.documents TabItem:selected">
-    <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Background" Value="{DynamicResource CubaneCurrentThreadBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
   </Style>
   <Style Selector="TabControl.documents TabItem /template/ Border#PART_SelectedPipe">

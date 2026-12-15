@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Cubane.App.Services;
@@ -40,6 +40,9 @@ public partial class ProviderItemViewModel(IAgentProvider provider) : Observable
     public bool IsMissing => Detection is { Installed: false };
     public IReadOnlyList<string> Warnings => Detection?.Warnings ?? [];
     public bool HasWarnings => Warnings.Count > 0;
+    public bool HasSetupNotice => Detection is not null && (!IsReady || NeedsLogin || HasWarnings);
+    public bool RequiresSetup => IsMissing || NeedsLogin || Detection?.Error is not null;
+    public string SetupNoticeTitle => IsMissing ? $"Installer {Name}" : NeedsLogin ? $"Connecter {Name}" : Detection?.Error is not null ? "L’agent n’est pas disponible" : "Informations sur l’agent";
 
     partial void OnDetectionChanged(ProviderDetection? value) => Refresh();
     partial void OnIsDetectingChanged(bool value) => Refresh();
@@ -52,6 +55,9 @@ public partial class ProviderItemViewModel(IAgentProvider provider) : Observable
         OnPropertyChanged(nameof(IsMissing));
         OnPropertyChanged(nameof(Warnings));
         OnPropertyChanged(nameof(HasWarnings));
+        OnPropertyChanged(nameof(HasSetupNotice));
+        OnPropertyChanged(nameof(RequiresSetup));
+        OnPropertyChanged(nameof(SetupNoticeTitle));
     }
 }
 
@@ -106,7 +112,10 @@ public partial class AgentPanelViewModel : ObservableObject
     [ObservableProperty] private string _prompt = string.Empty;
     [ObservableProperty] private PermissionModeInfo? _selectedPermissionMode;
     [ObservableProperty] private string? _allowedTools;
-    [ObservableProperty] private bool _includeActiveFile = true;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AttachmentToolTip))]
+    private bool _includeActiveFile = true;
+    public string AttachmentToolTip => IncludeActiveFile ? "Pièces jointes · fichier ouvert inclus" : "Pièces jointes";
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string? _workingDirectory;
     [ObservableProperty] private AgentSession? _currentSession;
@@ -752,31 +761,20 @@ public partial class AgentPanelViewModel : ObservableObject
     /// <summary>Une CLI a annoncé l'état d'une limite d'usage (fournisseur, état).</summary>
     public event Action<string, UsageLimitEvent>? UsageLimitReported;
 
-    /// <summary>
-    /// Toutes les conversations de l'historique avec leurs échanges (pour les statistiques et l'export) ; les
-    /// conversations chargées en mémoire remplacent leur fichier, plus ancien pendant un tour. Appelable hors du thread
-    /// de l'interface pour la lecture des fichiers : <paramref name="live"/> doit avoir été relevé sur ce thread.
-    /// </summary>
-    public IReadOnlyList<AgentSessionRecord> LoadAllRecords(IReadOnlyList<AgentSessionRecord> live)
+    /// <summary>Les sessions actives priment sur la version disque, parfois en retard d'un tour.</summary>
+    public async Task<IReadOnlyList<ConversationSummary>> LoadSummariesAsync()
     {
-        var byId = new Dictionary<string, AgentSessionRecord>(StringComparer.Ordinal);
+        var byId = new Dictionary<string, ConversationSummary>(StringComparer.Ordinal);
         if (_settings.AgentHistoryEnabled)
         {
-            try
-            {
-                foreach (var r in _historyStore.LoadAll())
-                    byId[r.Id] = r;
-            }
-            catch (IOException) { }
+            foreach (var summary in await Task.Run(_historyStore.ListSummaries))
+                byId[summary.Usage.SessionId] = summary;
         }
-        foreach (var r in live)
-            byId[r.Id] = r;
+        foreach (var session in _live.Values)
+            if (session.Record.Events.Count > 0)
+                byId[session.Record.Id] = ConversationSummary.From(session.Record);
         return byId.Values.ToList();
     }
-
-    /// <summary>Copie instantanée des conversations chargées en mémoire (à relever sur le thread de l'interface).</summary>
-    public IReadOnlyList<AgentSessionRecord> SnapshotLiveRecords() =>
-        _live.Values.Where(s => s.Record.Events.Count > 0).Select(s => CopyForReading(s.Record)).ToList();
 
     /// <summary>Copie superficielle : la liste d'événements d'une session en cours continue de grandir.</summary>
     private static AgentSessionRecord CopyForReading(AgentSessionRecord r) => new()
@@ -1201,7 +1199,10 @@ public partial class AgentPanelViewModel : ObservableObject
         return true;
     }
 
-    /// <summary>Renomme une conversation (ouverte ou non) sans changer sa date d'activité.</summary>
+    /// <summary>
+    /// Renomme une conversation (ouverte ou non) sans changer sa date d'activité. Possible pendant un tour : une session
+    /// en cours est en mémoire, son enregistrement est modifié directement et l'enregistrement de fin de tour garde le titre.
+    /// </summary>
     public async Task RenameSessionAsync(string id)
     {
         if (!_settings.AgentHistoryEnabled || FindRecord(id) is not { } record)
@@ -1209,25 +1210,21 @@ public partial class AgentPanelViewModel : ObservableObject
             await _dialogs.ShowMessageAsync("Renommer", "Cette conversation n'est pas dans l'historique.");
             return;
         }
-        if (await RefuseWhileRunningAsync(IsSessionRunning(id) ? [record] : [], "la renommer"))
-            return;
         var title = await _dialogs.PromptAsync("Renommer la conversation", "Nouveau titre :", record.Title, AgentSessionOperations.ValidateTitle);
-        if (title is null || AgentSessionOperations.NormalizeTitle(title) == record.Title)
+        // La session a pu être chargée (ou libérée) pendant la saisie : on renomme l'enregistrement en mémoire s'il existe.
+        var loaded = _live.TryGetValue(id, out var live) ? live.Record : null;
+        if (title is null || AgentSessionOperations.NormalizeTitle(title) == (loaded ?? record).Title)
             return;
-        if (IsSessionRunning(id))
-        {
-            await _dialogs.ShowMessageAsync("Renommer", "Un tour a démarré entre-temps : réessayez une fois qu'il sera terminé.");
-            return;
-        }
         try
         {
-            await AgentSessionOperations.RenameAsync(_historyStore, id, title, _live.TryGetValue(id, out var live) ? live.Record : null);
+            await AgentSessionOperations.RenameAsync(_historyStore, id, title, loaded);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             await _dialogs.ShowMessageAsync("Renommage impossible", $"Le titre n'a pas pu être enregistré : {ex.Message}");
             return;
         }
+        ScheduleWorkRefresh(); // titre affiché dans « Activité des agents »
         RefreshSessionList();
         UpdateParentConversationLabel();
         OnPropertyChanged(nameof(SessionHeader));
@@ -1291,8 +1288,56 @@ public partial class AgentPanelViewModel : ObservableObject
             SessionsChanged?.Invoke();
             return;
         }
-        var showsDeleted = CurrentSession is { } current && plan.ToDelete.Contains(current.Record.Id);
-        foreach (var deleted in plan.ToDelete)
+        FinishSessionDeletion(plan.ToDelete);
+    }
+
+    public async Task<IReadOnlyCollection<string>> DeleteSelectedSessionsAsync(IReadOnlyCollection<string> ids)
+    {
+        if (ids.Count == 0)
+            return [];
+
+        IReadOnlyList<AgentSessionRecord> ProtectedSessions() =>
+            ids.Where(IsSessionProtected).Select(id => _live[id].Record).ToList();
+
+        if (await RefuseWhileRunningAsync(ProtectedSessions(), "supprimer la sélection"))
+            return [];
+
+        var target = ids.Count == 1 ? "la conversation sélectionnée" : $"les {ids.Count} conversations sélectionnées";
+        if (!await _dialogs.ConfirmAsync("Supprimer la sélection",
+                $"Supprimer {target} de l’historique de Cubane ? Cette action est irréversible.\n\n" +
+                "Les conversations non cochées, les dossiers de travail et les historiques des CLI sont conservés.",
+                "Supprimer", destructive: true))
+            return [];
+
+        if (await RefuseWhileRunningAsync(ProtectedSessions(), "supprimer la sélection"))
+            return [];
+
+        var deleted = new List<string>();
+        var failures = 0;
+        foreach (var id in ids)
+        {
+            try
+            {
+                _historyStore.Delete(id);
+                deleted.Add(id);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                failures++;
+            }
+        }
+
+        FinishSessionDeletion(deleted);
+        if (failures > 0)
+            await _dialogs.ShowMessageAsync("Suppression incomplète",
+                $"Conversations supprimées : {deleted.Count}. Erreurs d’accès à l’historique : {failures}.");
+        return deleted;
+    }
+
+    private void FinishSessionDeletion(IReadOnlyCollection<string> ids)
+    {
+        var showsDeleted = CurrentSession is { } current && ids.Contains(current.Record.Id);
+        foreach (var deleted in ids)
         {
             if (CurrentSession?.Record.Id != deleted)
                 _live.Remove(deleted);
@@ -1471,8 +1516,16 @@ public partial class AgentPanelViewModel : ObservableObject
         EndStream();
         if (session is not null)
         {
-            foreach (var e in session.Record.Events)
-                AppendEvent(e);
+            var verifications = TurnVerification.ResultsByTurn(session.Record);
+            for (int i = 0; i < session.Record.Events.Count; i++)
+                AppendEvent(session.Record.Events[i], i);
+            foreach (var message in Messages)
+            {
+                if (!message.IsActivity) continue;
+                message.FlushCodeRows();
+                if (message.TurnId is { } key && verifications.TryGetValue(key, out var results))
+                    message.SetVerifications(results);
+            }
             // Réponse en cours de rédaction dans une session qu'on rouvre : ce qui est déjà reçu s'affiche aussitôt.
             if (session.PartialText is { Length: > 0 } partial)
                 AppendEvent(new AssistantTextDeltaEvent(partial));
@@ -1639,22 +1692,20 @@ public partial class AgentPanelViewModel : ObservableObject
         MessagesAppended?.Invoke(e is UserPromptEvent);
     }
 
-    private void AppendEvent(AgentEvent e)
+    private void AppendEvent(AgentEvent e, int? historyIndex = null)
     {
         if (e is TurnVerificationEvent verified)
         {
+            if (historyIndex.HasValue) return;
             var target = Messages.FirstOrDefault(m => m.IsActivity && m.TurnId == verified.TurnId);
             if (CurrentSession is not null) target?.SetVerifications(TurnVerification.Results(CurrentSession.Record, verified.TurnId));
             return;
         }
-        if (e is ToolResultEvent && _activity?.TurnId is { } verificationTurn && CurrentSession is not null)
+        if (!historyIndex.HasValue && e is ToolResultEvent && _activity?.TurnId is { } verificationTurn && CurrentSession is not null)
             _activity.SetVerifications(TurnVerification.Results(CurrentSession.Record, verificationTurn));
+        _activity?.ApplyCodeActivity(e, deferRows: historyIndex.HasValue);
         if (e is WorkspaceObservedEvent or ConcurrentFileEvent or CodeActionProgressEvent)
-        {
-            _activity?.ApplyCodeActivity(e);
             return; // Ne pas interrompre la réponse textuelle progressive pour un constat local.
-        }
-        _activity?.ApplyCodeActivity(e);
         // État des limites d'usage : suivi par la jauge, pas affiché dans le fil (et sans interrompre une réponse en cours).
         if (e is UsageLimitEvent)
             return;
@@ -1700,11 +1751,14 @@ public partial class AgentPanelViewModel : ObservableObject
         // Volet d'activité : ouvert au début du tour, juste sous la demande, et clos par la fin du tour.
         if (_activity?.IsRunning == true && TurnActivity.BelongsToActivity(e))
         {
+            // Un texte suivi de travail (outil, réflexion) n'est pas la réponse finale : note de travail.
+            if (Messages.Count > 0 && Messages[^1].IsAssistant && !Messages[^1].IsInterim && IsInCurrentTurn(Messages.Count - 1))
+                Messages[^1].IsInterim = true;
             _activity.Children.Add(message);
             return;
         }
-        // Textes successifs de l'agent dans un même tour : une seule réponse continue, sans en-têtes répétés.
-        if (message.IsAssistant && Messages.Count > 0 && Messages[^1].IsAssistant)
+        // Textes successifs de l'agent sans travail entre eux : une seule réponse continue, sans en-têtes répétés.
+        if (message.IsAssistant && Messages.Count > 0 && Messages[^1].IsAssistant && !Messages[^1].IsInterim)
         {
             Messages[^1].Body = ThreadText.JoinResponse(Messages[^1].Body, message.Body);
             return;
@@ -1713,12 +1767,37 @@ public partial class AgentPanelViewModel : ObservableObject
         if (e is UserPromptEvent)
         {
             _activity = AgentMessageViewModel.StartActivity(e.Time, CurrentSession?.Record.WorkingDirectory, CurrentSession?.Record.AllDirectories);
-            if (CurrentSession is not null && e is UserPromptEvent prompt) _activity.TurnId = TurnVerification.Key(CurrentSession.Record, prompt);
+            if (CurrentSession is not null && e is UserPromptEvent prompt)
+                _activity.TurnId = historyIndex is int index ? TurnVerification.KeyAt(prompt, index) : TurnVerification.Key(CurrentSession.Record, prompt);
             Messages.Add(_activity);
         }
         else if (_activity is not null && TurnActivity.FinalState(e) is { } state)
         {
             _activity.FinishActivity(state, e.Time, e is TurnCompletedEvent { DurationMs: > 0 } r ? TimeSpan.FromMilliseconds(r.DurationMs) : null);
+            PromoteFinalAnswer();
+        }
+    }
+
+    /// <summary>Vrai si le message d'indice donné suit le volet d'activité du tour affiché.</summary>
+    private bool IsInCurrentTurn(int index)
+    {
+        // Recherche depuis la fin : le volet du tour est proche, même dans un long historique.
+        for (var i = index - 1; i >= 0; i--)
+            if (Messages[i].IsActivity) return ReferenceEquals(Messages[i], _activity);
+        return false;
+    }
+
+    /// <summary>
+    /// Fin de tour sans texte après le dernier travail : le dernier texte de l'agent redevient la réponse,
+    /// pour qu'un tour ait toujours une réponse mise en avant quand l'agent a écrit quelque chose.
+    /// </summary>
+    private void PromoteFinalAnswer()
+    {
+        for (var i = Messages.Count - 1; i >= 0 && !Messages[i].IsActivity; i--)
+        {
+            if (!Messages[i].IsAssistant) continue;
+            if (Messages[i].IsInterim) Messages[i].IsInterim = false;
+            return;
         }
     }
 
@@ -1733,7 +1812,7 @@ public partial class AgentPanelViewModel : ObservableObject
         if (_streaming is null)
         {
             // Suite d'une réponse déjà affichée dans ce tour, ou nouvelle réponse.
-            if (Messages.Count > 0 && Messages[^1].IsAssistant)
+            if (Messages.Count > 0 && Messages[^1].IsAssistant && !Messages[^1].IsInterim)
                 _streaming = Messages[^1];
             else
             {

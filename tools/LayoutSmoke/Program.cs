@@ -20,6 +20,7 @@ internal static class Program
         try
         {
             AppBuilder.Configure<App>().UsePlatformDetect().SetupWithoutStarting();
+            App.ApplyTheme("Dark");
             var window = new MainWindow { Width = 1440, Height = 900 };
             var vm = new MainWindowViewModel(new SettingsStore(config), new AppSettings(), new DialogService(window));
             window.DataContext = vm;
@@ -42,7 +43,7 @@ internal static class Program
                 vm.IsCodePanelVisible = true;
                 vm.IsCodeExpanded = false;
                 Layout(width);
-                Check(Grid.GetColumn(editor) == 3 && Grid.GetColumn(agents) == 5, "Code au centre, agents à droite");
+                Check(Grid.GetColumn(editor) == 5 && Grid.GetColumn(agents) == 3, "Conversation à gauche, code à droite");
                 Check(editor.Bounds.Width >= agents.Bounds.Width * 1.49, $"Priorité au code à {width} : {editor.Bounds.Width}/{agents.Bounds.Width}");
                 Check(editor.Bounds.Width > 150 && agents.Bounds.Width > 90, "Panneaux visibles");
                 vm.IsCodeExpanded = true;
@@ -54,7 +55,7 @@ internal static class Program
                 Check(agents.IsVisible && Grid.GetColumn(agents) == 3 && !editor.IsVisible, "Conversation seule");
                 vm.NewUntitledCommand.Execute(null);
                 Layout(width);
-                Check(editor.IsVisible && agents.IsVisible && Grid.GetColumn(agents) == 5, "Ouverture de code en partage");
+                Check(editor.IsVisible && agents.IsVisible && Grid.GetColumn(agents) == 3, "Ouverture de code en partage");
             }
             var project = Path.Combine(config, "project");
             Directory.CreateDirectory(Path.Combine(project, "app", "src", "main", "java", "com", "example"));
@@ -84,7 +85,7 @@ internal static class Program
                 bitmap.Render(window);
                 bitmap.Save(output, PngBitmapEncoderOptions.Default);
             }
-            Console.WriteLine("OK : code central majoritaire, agents à droite, largeurs 1440/1280/760/640, transitions, groupes protégés et actualisation.");
+            Console.WriteLine("OK : conversation à gauche, code majoritaire à droite, largeurs 1440/1280/760/640, transitions, groupes protégés et actualisation.");
             Console.WriteLine(output);
             return 0;
         }

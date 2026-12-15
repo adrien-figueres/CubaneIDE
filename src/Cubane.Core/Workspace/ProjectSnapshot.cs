@@ -48,13 +48,24 @@ public sealed class ProjectSnapshot
     public (string Digest, bool Partial) GetDigest()
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        using var writer = new System.Text.Json.Utf8JsonWriter(buffer);
         var partial = Truncated;
         foreach (var (path, file) in _files.OrderBy(p => p.Key, StringComparer.Ordinal))
         {
             var contentHash = _contents.GetValueOrDefault(path)?.Hash;
             partial |= contentHash is null;
-            hash.AppendData(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(new object?[]
-                { path, file.Length, file.LastWriteUtc.Ticks, contentHash })));
+            // Conserver exactement la suite de tableaux JSON des empreintes existantes.
+            buffer.ResetWrittenCount();
+            writer.Reset(buffer);
+            writer.WriteStartArray();
+            writer.WriteStringValue(path);
+            writer.WriteNumberValue(file.Length);
+            writer.WriteNumberValue(file.LastWriteUtc.Ticks);
+            writer.WriteStringValue(contentHash);
+            writer.WriteEndArray();
+            writer.Flush();
+            hash.AppendData(buffer.WrittenSpan);
         }
         return (Convert.ToHexString(hash.GetHashAndReset()), partial);
     }
@@ -106,16 +117,17 @@ public sealed class ProjectSnapshot
                 {
                     if (files.Count >= maxFiles)
                     {
-                        truncated = true;
-                        break;
+                        snapshot.Truncated = true;
+                        return snapshot;
                     }
                     try
                     {
-                        files[Path.GetRelativePath(root, file.FullName)] = (file.Length, file.LastWriteTimeUtc);
+                        var relative = Path.GetRelativePath(root, file.FullName);
+                        files[relative] = (file.Length, file.LastWriteTimeUtc);
                         if (captureContent)
                         {
                             var captured = CaptureFile(file, remaining);
-                            snapshot._contents[Path.GetRelativePath(root, file.FullName)] = captured;
+                            snapshot._contents[relative] = captured;
                             if (captured.Text is not null)
                                 remaining -= captured.Text.Length * 2L + (captured.Bytes?.Length ?? 0);
                         }
@@ -127,8 +139,6 @@ public sealed class ProjectSnapshot
                     }
                 }
             }
-            if (truncated)
-                break;
         }
         snapshot.Truncated = truncated;
         return snapshot;

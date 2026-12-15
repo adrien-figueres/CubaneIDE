@@ -9,10 +9,17 @@ public static class ProjectTextSearch
 {
     public static Task<ProjectSearchResult> SearchAsync(string root, string query, bool matchCase = false, CancellationToken ct = default) => Task.Run(async () =>
     {
-        var hits = new List<TextSearchHit>(); var partial = false; var scanned = 0;
+        var hits = new List<TextSearchHit>();
+        var partial = false;
+        var scanned = 0;
+        var comparison = matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
         if (string.IsNullOrEmpty(query)) return new ProjectSearchResult(hits, false, 0);
         if (query.Length > 1000 || query.Contains('\n') || query.Contains('\r')) throw new ArgumentException("Recherche sur une ligne, limitée à 1 000 caractères.");
-        var pending = new Stack<string>(); pending.Push(root);
+        const int maxBytes = 512 * 1024;
+        // Un octet de plus permet de détecter un fichier agrandi pendant la lecture.
+        var buffer = new byte[maxBytes + 1];
+        var pending = new Stack<string>();
+        pending.Push(root);
         while (pending.Count > 0)
         {
             ct.ThrowIfCancellationRequested();
@@ -22,30 +29,55 @@ public static class ProjectTextSearch
             foreach (var entry in entries)
             {
                 ct.ThrowIfCancellationRequested();
-                if (entry.LinkTarget is not null) continue;
-                if (entry is DirectoryInfo dir) { if (!FileSearch.DefaultExcludedDirectories.Contains(dir.Name)) pending.Push(dir.FullName); continue; }
-                if (++scanned > 20_000) return new ProjectSearchResult(hits, true, scanned - 1);
                 try
                 {
-                    var loaded = await TextFileService.LoadAsync(entry.FullName, 512 * 1024, ct);
-                    if (loaded is FileLoadResult.TooLarge) { partial = true; continue; }
-                    if (loaded is not FileLoadResult.Text text) continue;
-                    var lines = text.Content.Split('\n');
-                    for (var line = 0; line < lines.Length; line++)
+                    if ((entry.Attributes & FileAttributes.ReparsePoint) != 0 && entry.LinkTarget is not null) continue;
+                    if (entry is DirectoryInfo dir)
                     {
-                        for (var start = 0; start <= lines[line].Length - query.Length;)
-                        {
-                            var index = lines[line].IndexOf(query, start, matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
-                            if (index < 0) break;
-                            hits.Add(new(entry.FullName, line + 1, index + 1, lines[line].Substring(Math.Max(0, index - 60), Math.Min(240, lines[line].Length - Math.Max(0, index - 60)))));
-                            if (hits.Count == 500) return new ProjectSearchResult(hits, true, scanned);
-                            start = index + query.Length;
-                        }
+                        if (!FileSearch.DefaultExcludedDirectories.Contains(dir.Name)) pending.Push(dir.FullName);
+                        continue;
                     }
+                    if (scanned == 20_000) return new ProjectSearchResult(hits, true, scanned);
+                    scanned++;
+                    if (entry is FileInfo { Length: > maxBytes }) { partial = true; continue; }
+                    using var stream = new FileStream(entry.FullName, FileMode.Open, FileAccess.Read,
+                        FileShare.Read, 1, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                    int count = await stream.ReadAtLeastAsync(buffer, buffer.Length, throwOnEndOfStream: false, cancellationToken: ct);
+                    if (count > maxBytes) { partial = true; continue; }
+                    var decoded = TextFileService.Decode(buffer.AsSpan(0, count));
+                    if (decoded is null || !decoded.Value.Text.Contains(query, comparison)) continue;
+                    var text = TextFileService.NormalizeLineEndings(decoded.Value.Text);
+                    if (CollectHits(entry.FullName, text, query, comparison, hits, ct))
+                        return new ProjectSearchResult(hits, true, scanned);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { partial = true; }
             }
         }
         return new ProjectSearchResult(hits, partial, scanned);
     }, ct);
+
+    private static bool CollectHits(string path, string text, string query, StringComparison comparison,
+        List<TextSearchHit> hits, CancellationToken ct)
+    {
+        var content = text.AsSpan();
+        int number = 0;
+        foreach (var range in content.Split('\n'))
+        {
+            ct.ThrowIfCancellationRequested();
+            number++;
+            var line = content[range];
+            for (int start = 0; start <= line.Length - query.Length;)
+            {
+                int offset = line[start..].IndexOf(query, comparison);
+                if (offset < 0) break;
+                int index = start + offset;
+                int preview = Math.Max(0, index - 60);
+                hits.Add(new(path, number, index + 1,
+                    line.Slice(preview, Math.Min(240, line.Length - preview)).ToString()));
+                if (hits.Count == 500) return true;
+                start = index + query.Length;
+            }
+        }
+        return false;
+    }
 }

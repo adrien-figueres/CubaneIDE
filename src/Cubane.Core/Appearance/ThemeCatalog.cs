@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace Cubane.Core.Appearance;
 
@@ -84,37 +84,37 @@ public static class ThemeCatalog
     public const string AuroraId = "Aurora";
 
     public static ThemeDefinition Aurora { get; } = new(
-        AuroraId, "Aurore — Verre", "Verre de nuit, lumières cyan et irisées, surfaces translucides et reflets satinés.", ThemeBase.Dark,
+        AuroraId, "Aurore — Verre", "Verre fumé, reflets jade et lumière douce sur des surfaces satinées.", ThemeBase.Dark,
         new ThemePalette
         {
-            Editor = "#0C1426", Panel = "#111C32", Rail = "#0B1325", Status = "#1B2B46", Input = "#18263E", Popup = "#152139",
-            Border = "#405675", Selection = "#294260", Accent = "#80E8F4", AccentText = "#081A25",
-            Text = "#F0F6FF", Muted = "#B1C1D9", Icon = "#A5BDD8", IconActive = "#ECFCFF",
+            Editor = "#141E22", Panel = "#19252A", Rail = "#121C20", Status = "#223137", Input = "#233239", Popup = "#203037",
+            Border = "#3C5057", Selection = "#31464A", Accent = "#B8D5CC", AccentText = "#152B28",
+            Text = "#E5EEEA", Muted = "#A2B6B0", Icon = "#A2B6B0", IconActive = "#E5EEEA",
             Warning = "#49391F", WarningText = "#F4CB83", Error = "#FF9CAD",
         },
-        new ThemeShape { ControlRadius = 12, OverlayRadius = 22, RowRadius = 10, BubbleRadius = 20 });
+        new ThemeShape { ControlRadius = 8, OverlayRadius = 12, RowRadius = 8, BubbleRadius = 16 });
 
     public static ThemeDefinition CubaneDark { get; } = new(
-        DarkId, "Cubane sombre", "Sombre neutre, surfaces zinc et accent ivoire, inspiré de shadcn/ui.", ThemeBase.Dark,
+        DarkId, "Cubane sombre", "Bleu nuit, surfaces encre et accent menthe.", ThemeBase.Dark,
         new ThemePalette
         {
-            Editor = "#09090B", Panel = "#101012", Rail = "#101012", Status = "#18181B", Input = "#18181B", Popup = "#18181B",
-            Border = "#27272A", Selection = "#27272A", Accent = "#FAFAFA", AccentText = "#18181B",
-            Text = "#FAFAFA", Muted = "#A1A1AA", Icon = "#A1A1AA", IconActive = "#FAFAFA",
-            Warning = "#5C4413", WarningText = "#E0B252", Error = "#E06C6C",
+            Editor = "#0D1423", Panel = "#111D30", Rail = "#080F1D", Status = "#19283F", Input = "#19283E", Popup = "#162439",
+            Border = "#2A3A51", Selection = "#243D53", Accent = "#68E5C5", AccentText = "#06231F",
+            Text = "#F0F5FF", Muted = "#ACBDD3", Icon = "#ADC1DC", IconActive = "#E8F4FF",
+            Warning = "#5C4413", WarningText = "#F2C579", Error = "#FF8797",
         },
-        new ThemeShape { ControlRadius = 6, OverlayRadius = 10, RowRadius = 6, BubbleRadius = 14 });
+        new ThemeShape { ControlRadius = 9, OverlayRadius = 14, RowRadius = 8, BubbleRadius = 16 });
 
     public static ThemeDefinition CubaneLight { get; } = new(
-        LightId, "Cubane clair", "Clair neutre, surfaces blanches et accent zinc, inspiré de shadcn/ui.", ThemeBase.Light,
+        LightId, "Cubane clair", "Blanc porcelaine, panneaux bleutés et accent pétrole.", ThemeBase.Light,
         new ThemePalette
         {
-            Editor = "#FFFFFF", Panel = "#FAFAFA", Rail = "#FAFAFA", Status = "#F4F4F5", Input = "#FFFFFF", Popup = "#FFFFFF",
-            Border = "#E4E4E7", Selection = "#F4F4F5", Accent = "#18181B", AccentText = "#FAFAFA",
-            Text = "#18181B", Muted = "#71717A", Icon = "#71717A", IconActive = "#18181B",
-            Warning = "#FCEBC0", WarningText = "#8A5A00", Error = "#B3261E",
+            Editor = "#F3F7FC", Panel = "#E7EFF8", Rail = "#DFE9F5", Status = "#E0EBF6", Input = "#FFFFFF", Popup = "#FFFFFF",
+            Border = "#C4D3E5", Selection = "#C7DEEB", Accent = "#006F67", AccentText = "#FFFFFF",
+            Text = "#13253D", Muted = "#495D75", Icon = "#415E7D", IconActive = "#142A46",
+            Warning = "#FCEBC0", WarningText = "#704900", Error = "#B3261E",
         },
-        new ThemeShape { ControlRadius = 6, OverlayRadius = 10, RowRadius = 6, BubbleRadius = 14 });
+        new ThemeShape { ControlRadius = 9, OverlayRadius = 14, RowRadius = 8, BubbleRadius = 16 });
 
     public static ThemeDefinition Graphite { get; } = new(
         GraphiteId, "Graphite", "Sombre neutre, gris sans teinte et formes très arrondies, dans l'esprit des assistants conversationnels grand public.", ThemeBase.Dark,
@@ -128,13 +128,13 @@ public static class ThemeCatalog
         new ThemeShape { ControlRadius = 10, OverlayRadius = 14, RowRadius = 10, BubbleRadius = 18 });
 
     public static ThemeDefinition Porcelaine { get; } = new(
-        PorcelaineId, "Porcelaine", "Clair neutre, blanc et gris doux, formes très arrondies, dans l'esprit des assistants conversationnels grand public.", ThemeBase.Light,
+        PorcelaineId, "Porcelaine", "Gris perle et nuances sauge, surfaces mates et formes douces.", ThemeBase.Light,
         new ThemePalette
         {
-            Editor = "#FFFFFF", Panel = "#F9F9F9", Rail = "#F1F1F1", Status = "#F1F1F1", Input = "#FFFFFF", Popup = "#FFFFFF",
-            Border = "#E3E3E3", Selection = "#ECECEC", Accent = "#0D0D0D", AccentText = "#FFFFFF",
-            Text = "#0D0D0D", Muted = "#5D5D5D", Icon = "#6B6B6B", IconActive = "#0D0D0D",
-            Warning = "#FFF1C2", WarningText = "#855700", Error = "#C62828",
+            Editor = "#E5E7E6", Panel = "#D8DCDA", Rail = "#D1D6D3", Status = "#D1D6D3", Input = "#ECEFEC", Popup = "#E6EAE7",
+            Border = "#BEC6C1", Selection = "#C8D0CB", Accent = "#0D0D0D", AccentText = "#FFFFFF",
+            Text = "#252D29", Muted = "#515D55", Icon = "#515D55", IconActive = "#0D0D0D",
+            Warning = "#FFF1C2", WarningText = "#6D4700", Error = "#A52323",
         },
         new ThemeShape { ControlRadius = 10, OverlayRadius = 14, RowRadius = 10, BubbleRadius = 18 });
 
@@ -153,10 +153,10 @@ public static class ThemeCatalog
         ParcheminId, "Parchemin", "Clair chaud, crème et accent terre cuite, variante claire d'Argile.", ThemeBase.Light,
         new ThemePalette
         {
-            Editor = "#FAF9F5", Panel = "#F3F1EA", Rail = "#ECE9E0", Status = "#E9E6DC", Input = "#FFFFFF", Popup = "#FFFFFF",
-            Border = "#DDD9CC", Selection = "#E6E2D6", Accent = "#B5532F", AccentText = "#FFFFFF",
-            Text = "#29261B", Muted = "#6B6658", Icon = "#7A7466", IconActive = "#29261B",
-            Warning = "#F8E6B8", WarningText = "#7F5200", Error = "#B42347",
+            Editor = "#E9E1D2", Panel = "#DDD4C3", Rail = "#D4CAB7", Status = "#D4CAB7", Input = "#F1EBDD", Popup = "#EBE4D7",
+            Border = "#C8BDA7", Selection = "#CEC2AC", Accent = "#B5532F", AccentText = "#FFFFFF",
+            Text = "#29261B", Muted = "#5D5749", Icon = "#665E4E", IconActive = "#29261B",
+            Warning = "#F8E6B8", WarningText = "#694200", Error = "#98203E",
         },
         new ThemeShape { ControlRadius = 8, OverlayRadius = 10, RowRadius = 8, BubbleRadius = 12 });
 

@@ -157,4 +157,45 @@ public class AgentSettingsTests
         Assert.Equal(["autre"], settings.TrustedAgentFolders);
         Assert.False(AgentSettingsRules.RemoveTrustedFolder(settings, folder));
     }
+
+    [Theory]
+    [InlineData("#d97757", "#D97757")]
+    [InlineData(" 10a37f ", "#10A37F")]
+    [InlineData("#abc", "#AABBCC")]
+    [InlineData("", null)]
+    [InlineData("#12345", null)]
+    [InlineData("vert", null)]
+    public void NormalizeLabelColor_AcceptsHexForms(string input, string? expected) =>
+        Assert.Equal(expected, AgentSettingsRules.NormalizeLabelColor(input));
+
+    [Fact]
+    public void LabelColorOf_UsesStoredValidColorElseProviderDefault()
+    {
+        var settings = new AppSettings();
+        Assert.Equal(AgentSettingsRules.DefaultLabelColor("codex"), AgentSettingsRules.LabelColorOf(settings, "codex"));
+        AgentSettingsRules.GetOrCreate(settings, "codex").LabelColor = "#123456";
+        Assert.Equal("#123456", AgentSettingsRules.LabelColorOf(settings, "codex"));
+        AgentSettingsRules.GetOrCreate(settings, "codex").LabelColor = "invalide";
+        Assert.Equal(AgentSettingsRules.DefaultLabelColor("codex"), AgentSettingsRules.LabelColorOf(settings, "codex"));
+        Assert.Equal(AgentSettingsRules.DefaultLabelColor(null), AgentSettingsRules.LabelColorOf(settings, null));
+    }
+
+    [Theory]
+    [InlineData("#FFFFFF", "#1A1A1A")]
+    [InlineData("#E0A100", "#1A1A1A")]
+    [InlineData("#000000", "#FFFFFF")]
+    [InlineData("#4B3BA8", "#FFFFFF")]
+    public void LabelTextColor_PicksReadableText(string background, string expected) =>
+        Assert.Equal(expected, AgentSettingsRules.LabelTextColor(background));
+
+    [Fact]
+    public void AgeColorOf_UsesStoredValidColorElseDefault()
+    {
+        var settings = new AppSettings();
+        Assert.Equal(AgentSettingsRules.DefaultAgeColor, AgentSettingsRules.AgeColorOf(settings));
+        settings.ConversationAgeColor = "2ba3b8";
+        Assert.Equal("#2BA3B8", AgentSettingsRules.AgeColorOf(settings));
+        settings.ConversationAgeColor = "#zz0000";
+        Assert.Equal(AgentSettingsRules.DefaultAgeColor, AgentSettingsRules.AgeColorOf(settings));
+    }
 }

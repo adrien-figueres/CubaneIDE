@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
@@ -24,6 +24,10 @@ public partial class EditorView : UserControl
     {
         InitializeComponent();
         Editor.TextArea.Caret.PositionChanged += (_, _) => UpdateCaret();
+        Editor.TextChanged += (_, _) =>
+        {
+            if (MarkdownPreview.IsVisible) MarkdownContent.Markdown = Editor.Document?.Text ?? "";
+        };
         Editor.Options.ConvertTabsToSpaces = true;
         Editor.Options.HighlightCurrentLine = true;
         Editor.Options.EnableHyperlinks = false;
@@ -88,8 +92,26 @@ public partial class EditorView : UserControl
     {
         SaveCaret();
         base.OnDataContextChanged(e);
+        if (MarkdownMode is not null)
+        {
+            var extension = System.IO.Path.GetExtension((DataContext as DocumentViewModel)?.FilePath);
+            MarkdownMode.IsVisible = extension?.Equals(".md", StringComparison.OrdinalIgnoreCase) == true || extension?.Equals(".markdown", StringComparison.OrdinalIgnoreCase) == true;
+            MarkdownPreview.IsVisible = false;
+            Editor.IsEnabled = true;
+            MarkdownMode.Content = "Lire le Markdown";
+        }
         // Le document est lié par binding : on attend qu'il soit appliqué avant de restaurer le curseur.
         Dispatcher.UIThread.Post(ApplyDocument, DispatcherPriority.Loaded);
+    }
+
+    private void OnMarkdownModeClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not DocumentViewModel document) return;
+        MarkdownPreview.IsVisible = !MarkdownPreview.IsVisible;
+        MarkdownContent.Markdown = document.Document.Text;
+        MarkdownPreview.ZIndex = 10;
+        Editor.IsEnabled = !MarkdownPreview.IsVisible;
+        MarkdownMode.Content = MarkdownPreview.IsVisible ? "Modifier le Markdown" : "Lire le Markdown";
     }
 
     public void FocusEditor()
@@ -120,12 +142,10 @@ public partial class EditorView : UserControl
         if (_current is not null && _current != doc)
         {
             _current.RevealRequested -= OnRevealRequested;
-            _current.PropertyChanged -= OnDebugPropertyChanged;
         }
         if (_current != doc)
         {
             doc.RevealRequested += OnRevealRequested;
-            doc.PropertyChanged += OnDebugPropertyChanged;
         }
         _current = doc;
         AttachLanguage(doc);
@@ -149,12 +169,6 @@ public partial class EditorView : UserControl
         Editor.TextArea.Caret.Offset = Math.Clamp(offset, 0, Editor.Document.TextLength);
         Editor.TextArea.Caret.BringCaretToView();
         Editor.TextArea.Focus();
-    }
-
-    private void OnDebugPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is nameof(DocumentViewModel.DebugLine) or nameof(DocumentViewModel.BreakpointLines))
-            Editor.TextArea.TextView.InvalidateLayer(AvaloniaEdit.Rendering.KnownLayer.Background);
     }
 
     private void SaveCaret()

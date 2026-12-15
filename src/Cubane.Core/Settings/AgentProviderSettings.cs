@@ -18,6 +18,9 @@ public sealed class AgentProviderSettings
     /// <summary>Outils autorisés, séparés par des virgules.</summary>
     public string? AllowedTools { get; set; }
 
+    /// <summary>Couleur de la pastille du nom de l'agent sous les conversations (« #RRGGBB ») ; null = couleur par défaut.</summary>
+    public string? LabelColor { get; set; }
+
     public AgentProviderSettings Clone() => (AgentProviderSettings)MemberwiseClone();
 }
 
@@ -174,6 +177,56 @@ public static class AgentSettingsRules
     {
         var target = Path.TrimEndingDirectorySeparator(folder);
         return settings.TrustedAgentFolders.RemoveAll(f => string.Equals(Path.TrimEndingDirectorySeparator(f), target, PathComparison)) > 0;
+    }
+
+    /// <summary>Couleurs proposées pour la pastille d'agent (la saisie libre « #RRGGBB » reste possible).</summary>
+    public static readonly IReadOnlyList<string> LabelColorPresets =
+        ["#D97757", "#10A37F", "#4285F4", "#8E6CEF", "#E0A100", "#D9467A", "#2BA3B8", "#6B7280"];
+
+    /// <summary>Couleur par défaut de la pastille d'un fournisseur.</summary>
+    public static string DefaultLabelColor(string? providerId) => providerId switch
+    {
+        ClaudeCodeId => "#D97757",
+        "codex" => "#10A37F",
+        "gemini" => "#4285F4",
+        _ => "#6B7280",
+    };
+
+    /// <summary>
+    /// Normalise une couleur saisie en « #RRGGBB » majuscule (accepte « RRGGBB », « #RGB », espaces) ;
+    /// null si vide ou invalide.
+    /// </summary>
+    public static string? NormalizeLabelColor(string? input)
+    {
+        var text = NullIfBlank(input);
+        if (text is null) return null;
+        if (text[0] == '#') text = text[1..];
+        if (text.Length == 3) text = string.Concat(text.Select(c => new string(c, 2)));
+        if (text.Length != 6 || !text.All(Uri.IsHexDigit)) return null;
+        return "#" + text.ToUpperInvariant();
+    }
+
+    /// <summary>Couleur par défaut de la pastille d'ancienneté des conversations.</summary>
+    public const string DefaultAgeColor = "#4A5568";
+
+    /// <summary>Couleur effective de la pastille d'ancienneté : celle enregistrée si valide, sinon la couleur par défaut.</summary>
+    public static string AgeColorOf(AppSettings settings) => NormalizeLabelColor(settings.ConversationAgeColor) ?? DefaultAgeColor;
+
+    /// <summary>Couleur effective d'un fournisseur : celle enregistrée si valide, sinon la couleur par défaut.</summary>
+    public static string LabelColorOf(AppSettings settings, string? providerId) =>
+        providerId is not null && settings.AgentProviders is { } map && map.TryGetValue(providerId, out var entry)
+            && NormalizeLabelColor(entry.LabelColor) is { } color
+            ? color
+            : DefaultLabelColor(providerId);
+
+    /// <summary>Texte lisible sur la couleur donnée : noir sur fond clair, blanc sur fond foncé (luminance relative WCAG).</summary>
+    public static string LabelTextColor(string color)
+    {
+        var hex = NormalizeLabelColor(color) ?? "#6B7280";
+        static double Channel(string h) { var c = Convert.ToInt32(h, 16) / 255.0; return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }
+        var l = 0.2126 * Channel(hex[1..3]) + 0.7152 * Channel(hex[3..5]) + 0.0722 * Channel(hex[5..7]);
+        // Contraste avec le blanc (1.05 / (l + 0.05)) comparé au contraste avec le noir ((l + 0.05) / 0.05).
+        return 1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? "#FFFFFF" : "#1A1A1A";
     }
 
     private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

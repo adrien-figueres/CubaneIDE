@@ -94,7 +94,9 @@ public sealed class AgentHistoryStore(string directory)
             if (touch) record.Updated = DateTimeOffset.Now;
             var json = SecretRedactor.Redact(JsonSerializer.Serialize(record, JsonOptions));
             await AtomicFile.WriteAllTextAsync(PathOf(record.Id), json, ct).ConfigureAwait(false);
-            lock (_headerGate) _headers.Remove(Path.GetFullPath(PathOf(record.Id)));
+            var path = Path.GetFullPath(PathOf(record.Id));
+            lock (_headerGate) _headers.Remove(path);
+            lock (_summaries) _summaries.Remove(path);
         }
         finally { _writeGate.Release(); }
     }
@@ -143,6 +145,45 @@ public sealed class AgentHistoryStore(string directory)
     }
 
     public AgentSessionRecord? Load(string id) => TryLoad(PathOf(id));
+
+    private readonly Dictionary<string, (DateTime Stamp, long Length, ConversationSummary Summary)> _summaries = new();
+
+    /// <summary>Cache commun aux non-lus et à la consommation, indépendant du chargement des titres.</summary>
+    public IReadOnlyList<ConversationSummary> ListSummaries()
+    {
+        lock (_summaries)
+        {
+            var result = new List<ConversationSummary>();
+            var seen = new HashSet<string>();
+            if (!System.IO.Directory.Exists(Directory))
+            {
+                _summaries.Clear();
+                return result;
+            }
+            foreach (var file in new DirectoryInfo(Directory).EnumerateFiles("*.json"))
+            {
+                try
+                {
+                    if (!_summaries.TryGetValue(file.FullName, out var cached)
+                        || cached.Stamp != file.LastWriteTimeUtc || cached.Length != file.Length)
+                    {
+                        using var stream = file.OpenRead();
+                        if (ConversationSummary.Read(stream) is not { } summary) continue;
+                        cached = (file.LastWriteTimeUtc, file.Length, summary);
+                        _summaries[file.FullName] = cached;
+                    }
+                    seen.Add(file.FullName);
+                    result.Add(cached.Summary);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+                {
+                    // Un fichier indisponible sera retenté au prochain relevé.
+                }
+            }
+            foreach (var stale in _summaries.Keys.Where(k => !seen.Contains(k)).ToArray()) _summaries.Remove(stale);
+            return result.OrderByDescending(s => s.Usage.Updated).ToList();
+        }
+    }
 
     /// <summary>Toutes les sessions lisibles, avec leurs événements (statistiques d'usage, export).</summary>
     public IReadOnlyList<AgentSessionRecord> LoadAll()

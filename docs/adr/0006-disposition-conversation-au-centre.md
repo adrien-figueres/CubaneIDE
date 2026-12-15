@@ -28,3 +28,7 @@ Validation de cette évolution : compilation WSL réussie ; vérification des tr
 ## Évolution du 1er décembre 2026 — Code central et agents à droite
 
 La nouvelle demande utilisateur remplace l’ordre des panneaux en vue partagée : le code occupe le centre, avec la conversation à droite et un minimum de 60 % de l’espace pour le code. Sans code, la conversation occupe l’espace de travail. Le mode code agrandi et les raccourcis sont conservés. La largeur de la conversation est mémorisée dans `Window.AgentPanelWidth` ; l’ancienne largeur du code est conservée pour compatibilité. Voir [ADR 0021](0021-explorateur-android-et-code-central.md).
+
+## Évolution du 7 décembre 2026 — Un seul bouton Code
+
+Pour simplifier, le bouton Code de la barre de titre est retiré. Le bouton Code de la barre de gauche reprend le rôle de Ctrl+E (afficher ou masquer le code en vue partagée). Le mode code agrandi reste disponible par **Affichage > Code en plein espace** ; Ctrl+E rétablit ensuite le partage. Voir l’évolution du 7 décembre 2026 de l’[ADR 0031](0031-documents-en-direct.md).

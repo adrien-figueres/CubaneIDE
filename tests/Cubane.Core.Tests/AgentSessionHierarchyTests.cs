@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Cubane.Core.Agents;
 
 namespace Cubane.Core.Tests;
@@ -7,6 +7,27 @@ public class AgentSessionHierarchyTests
 {
     private static AgentSessionRecord Session(string id, string? parent = null, string folder = "/project") =>
         new() { Id = id, ParentSessionId = parent, WorkingDirectory = folder, ProviderId = "claude-code" };
+
+    [Fact]
+    public void Navigation_UsesCreationOrderEvenAfterActivityOrRename()
+    {
+        var first = Session("first"); first.Created = DateTimeOffset.UtcNow.AddDays(-2);
+        var second = Session("second"); second.Created = first.Created.AddHours(1);
+        var child = Session("child", "first"); child.Created = second.Created.AddHours(1);
+        var last = Session("last"); last.Created = child.Created.AddHours(1);
+        AgentSessionRecord[] records = [last, child, second, first];
+        Assert.Equal(new[] { "first", "child", "second", "last" }, AgentSessionHierarchy.ForNavigation(records).Select(r => r.Session.Id));
+        first.Updated = DateTimeOffset.UtcNow; first.Title = "Titre modifié";
+        second.Updated = DateTimeOffset.UtcNow.AddHours(2);
+        Assert.Equal(new[] { "first", "child", "second", "last" }, AgentSessionHierarchy.ForNavigation(records.Reverse()).Select(r => r.Session.Id));
+    }
+
+    [Fact]
+    public void Navigation_ResolvesEqualCreationTimesDeterministically()
+    {
+        var a = Session("a"); var b = Session("b"); b.Created = a.Created;
+        Assert.Equal(new[] { "a", "b" }, AgentSessionHierarchy.ForNavigation([b, a]).Select(r => r.Session.Id));
+    }
 
     [Fact]
     public void Flatten_KeepsSiblingsInActivityOrderAndChildrenUnderParents()

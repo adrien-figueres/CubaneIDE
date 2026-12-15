@@ -40,7 +40,11 @@ public partial class AgentProviderSettingsItemViewModel : ObservableObject
             _ => throw new ArgumentOutOfRangeException(nameof(providerId), providerId, "Fournisseur inconnu."),
         };
         ModelSelector.Load(AgentModelCatalog.For(Provider), stored.Model);
+        LabelColor = new ColorChoiceViewModel(stored.LabelColor, AgentSettingsRules.DefaultLabelColor(providerId), Provider.DisplayName);
     }
+
+    /// <summary>Couleur de la pastille de l'agent sous les conversations.</summary>
+    public ColorChoiceViewModel LabelColor { get; }
 
     /// <summary>Modèle par défaut des nouvelles sessions et des prochains messages.</summary>
     public ModelSelectorViewModel ModelSelector { get; } = new();
@@ -250,6 +254,7 @@ public partial class AgentProviderSettingsItemViewModel : ObservableObject
             target.Model = ModelSelector.Value;
         if (SupportsToolAllowList)
             target.AllowedTools = AgentSettingsRules.NormalizeAllowedTools(AllowedTools);
+        target.LabelColor = LabelColor.ValueToSave;
     }
 }
 
@@ -316,8 +321,12 @@ public partial class AgentSettingsViewModel : ObservableObject
         HistoryDirectory = AgentHistoryStore.DefaultDirectory(configDirectory);
         foreach (var folder in settings.TrustedAgentFolders)
             TrustedFolders.Add(folder);
+        AgeColor = new ColorChoiceViewModel(settings.ConversationAgeColor, AgentSettingsRules.DefaultAgeColor, "8 j");
         Catalog = new AgentCliCatalogViewModel(CatalogForcedPath, SetCatalogForcedPath, dialogs, configDirectory, runningSessions, settings: settings);
     }
+
+    /// <summary>Couleur de la pastille d'ancienneté sous les conversations.</summary>
+    public ColorChoiceViewModel AgeColor { get; }
 
     /// <summary>Onglet « Catalogue » (§3.3.2).</summary>
     public AgentCliCatalogViewModel Catalog { get; }
@@ -421,6 +430,17 @@ public partial class AgentSettingsViewModel : ObservableObject
                 $"Modèle de {badModel.DisplayName} invalide : {badModel.ModelSelector.Error}");
             return;
         }
+        if (Providers.FirstOrDefault(p => p.LabelColor.Error is not null) is { } badColor)
+        {
+            SelectedProvider = badColor;
+            await _dialogs.ShowMessageAsync("Paramètres des agents", $"Couleur de {badColor.DisplayName} invalide : {badColor.LabelColor.Error}");
+            return;
+        }
+        if (AgeColor.Error is { } ageError)
+        {
+            await _dialogs.ShowMessageAsync("Paramètres des agents", $"Couleur de l'ancienneté des conversations invalide : {ageError}");
+            return;
+        }
         if (AgentSettingsRules.ValidateHistoryMaxSessions(HistoryMaxSessionsText, out var maxSessions) is { } historyError)
         {
             await _dialogs.ShowMessageAsync("Paramètres des agents", $"Nombre maximal de sessions : {historyError}");
@@ -455,6 +475,7 @@ public partial class AgentSettingsViewModel : ObservableObject
             _settings.AgentProviderId = DefaultProvider.Id;
         _settings.AgentHistoryEnabled = HistoryEnabled;
         _settings.AgentTaskListHint = TaskListHint;
+        _settings.ConversationAgeColor = AgeColor.ValueToSave;
         _settings.ConversationTitlePrefix = ConversationTitlePrefix.Normalize(TitlePrefix) is { Length: > 0 } prefix ? prefix : null;
         _settings.AgentHistoryMaxSessions = maxSessions;
         var kept = TrustedFolders.ToHashSet(StringComparer.Ordinal);

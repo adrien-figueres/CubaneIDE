@@ -12,7 +12,10 @@ public static class GeneratedDocuments
     private static readonly HashSet<string> Excluded = new(StringComparer.OrdinalIgnoreCase)
         { ".git", "node_modules", "bin", "obj", ".vs", ".idea", "packages", ".venv", "venv" };
 
-    public static bool Supports(string path) => Path.GetExtension(path).ToLowerInvariant() is
+    public static bool IsTextDocument(string path) => Path.GetExtension(path).ToLowerInvariant() is
+        ".txt" or ".csv" or ".tsv" or ".rst" or ".adoc";
+
+    public static bool Supports(string path) => IsTextDocument(path) || Path.GetExtension(path).ToLowerInvariant() is
         ".md" or ".markdown" or ".html" or ".htm" or ".xhtml";
 
     public static DocumentScan Scan(IEnumerable<string> roots, int maxEntries = 50000, int maxDocuments = 500)
@@ -80,4 +83,15 @@ public static class GeneratedDocuments
         "style-src 'unsafe-inline'; img-src data:; frame-src about:;\"></head>" +
         "<body style=\"margin:0\"><iframe title=\"Document\" sandbox=\"\" style=\"border:0;width:100%;height:100vh\" srcdoc=\"" +
         WebUtility.HtmlEncode(source) + "\"></iframe></body></html>";
+    /// <summary>Âge lisible d'un document (« à l'instant », « il y a 5 min », « hier », date au-delà d'une semaine).</summary>
+    public static string DescribeAge(DateTime modifiedUtc, DateTime nowUtc)
+    {
+        var age = nowUtc - modifiedUtc;
+        if (age < TimeSpan.FromMinutes(1)) return "à l'instant";
+        if (age < TimeSpan.FromHours(1)) return $"il y a {(int)age.TotalMinutes} min";
+        if (age < TimeSpan.FromDays(1)) return $"il y a {(int)age.TotalHours} h";
+        if (age < TimeSpan.FromDays(2)) return "hier";
+        if (age < TimeSpan.FromDays(7)) return $"il y a {(int)age.TotalDays} jours";
+        return modifiedUtc.ToLocalTime().ToString("dd/MM/yyyy", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"));
+    }
 }

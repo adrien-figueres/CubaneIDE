@@ -6,6 +6,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Cubane.Core.Text;
+using Cubane.Core.Text.Syntax;
 
 namespace Cubane.App.Views;
 
@@ -18,8 +19,8 @@ public sealed class MarkdownView : UserControl
     public static readonly StyledProperty<string?> MarkdownProperty =
         AvaloniaProperty.Register<MarkdownView, string?>(nameof(Markdown));
 
-    private static readonly FontFamily Mono = new("Cascadia Code, Consolas, DejaVu Sans Mono, Menlo, monospace");
-    private readonly StackPanel _root = new() { Spacing = 8 };
+    private static readonly FontFamily Mono = new("Cascadia Mono, Consolas, DejaVu Sans Mono, Menlo, monospace");
+    private readonly StackPanel _root = new() { Spacing = 14 };
     private string? _rendered;
 
     public MarkdownView()
@@ -81,7 +82,7 @@ public sealed class MarkdownView : UserControl
         return rule;
     }
 
-    private SelectableTextBlock Paragraph(IReadOnlyList<MdInline> inlines, double fontSize = 14, FontWeight weight = FontWeight.Normal)
+    private SelectableTextBlock Paragraph(IReadOnlyList<MdInline> inlines, double fontSize = 15, FontWeight weight = FontWeight.Normal)
     {
         var block = new SelectableTextBlock
         {
@@ -91,7 +92,7 @@ public sealed class MarkdownView : UserControl
         };
         // Interligne aéré, sauf si un lien (contrôle incrusté) est présent : il fixerait une hauteur trop faible.
         if (!inlines.Any(i => i.Url is not null))
-            block.LineHeight = fontSize * 1.5;
+            block.LineHeight = fontSize * 1.6;
         block.Inlines = BuildInlines(inlines, fontSize);
         AutomationProperties.SetName(block, Cubane.Core.Text.Markdown.ToPlainText(inlines));
         return block;
@@ -134,7 +135,8 @@ public sealed class MarkdownView : UserControl
             if (inline.Style.HasFlag(MdStyle.Code))
             {
                 run.FontFamily = Mono;
-                run.FontSize = 12.5;
+                run.FontSize = 13.5;
+                run.Bind(TextElement.ForegroundProperty, this.GetResourceObservable("CubaneCodeNameBrush"));
                 run.Bind(TextElement.BackgroundProperty, this.GetResourceObservable("CubaneStatusBrush"));
             }
             collection.Add(run);
@@ -144,9 +146,9 @@ public sealed class MarkdownView : UserControl
 
     private Control Heading(MdHeading heading)
     {
-        var size = heading.Level switch { 1 => 22, 2 => 19, 3 => 16.5, _ => 15 };
+        var size = heading.Level switch { 1 => 24, 2 => 20, 3 => 17, _ => 15 };
         var block = Paragraph(heading.Inlines, size, heading.Level <= 2 ? FontWeight.SemiBold : FontWeight.Bold);
-        block.Margin = new Thickness(0, heading.Level <= 2 ? 8 : 4, 0, 0);
+        block.Margin = new Thickness(0, heading.Level <= 2 ? 10 : 5, 0, 0);
         return block;
     }
 
@@ -167,14 +169,14 @@ public sealed class MarkdownView : UserControl
             if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
             {
                 await clipboard.SetTextAsync(code.Code);
-                copy.Content = "Copié ✓";
+                copy.Content = VectorIcon.Label("✓", "Copié");
                 await Task.Delay(1500);
                 copy.Content = "Copier";
             }
         };
 
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(10, 4, 4, 0) };
-        var language = new TextBlock { Text = code.Language ?? "code", FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center };
+        var language = new TextBlock { Text = code.Language ?? "Code", FontWeight = FontWeight.SemiBold, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
         language.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("CubaneMutedBrush"));
         header.Children.Add(language);
         Grid.SetColumn(copy, 1);
@@ -184,10 +186,39 @@ public sealed class MarkdownView : UserControl
         {
             Text = code.Code,
             FontFamily = Mono,
-            FontSize = 12.5,
+            FontSize = 13.5,
+            LineHeight = 22,
             TextWrapping = TextWrapping.NoWrap,
             Margin = new Thickness(12, 4, 12, 16), // place pour la barre de défilement horizontale
         };
+        CancellationTokenSource? analysis = null;
+        text.AttachedToVisualTree += async (_, _) =>
+        {
+            if (text.Inlines?.Count > 0) return;
+            analysis = new CancellationTokenSource();
+            var token = analysis.Token;
+            try
+            {
+                var spans = await CodePreview.AnalyzeAsync(code.Code, code.Language, token);
+                if (token.IsCancellationRequested || spans.Count == 0) return;
+                var runs = new InlineCollection();
+                int start = 0;
+                foreach (var span in spans)
+                {
+                    if (span.Start > start) runs.Add(new Run(code.Code[start..span.Start]));
+                    var run = new Run(code.Code.Substring(span.Start, span.Length));
+                    run.Bind(TextElement.ForegroundProperty, this.GetResourceObservable($"CubaneCode{span.Role}Brush"));
+                    runs.Add(run);
+                    start = span.Start + span.Length;
+                }
+                if (start < code.Code.Length) runs.Add(new Run(code.Code[start..]));
+                text.Text = null;
+                text.Inlines = runs;
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception ex) { System.Diagnostics.Trace.WriteLine($"Coloration indisponible : {ex.Message}"); }
+        };
+        text.DetachedFromVisualTree += (_, _) => { analysis?.Cancel(); analysis?.Dispose(); analysis = null; };
         AutomationProperties.SetName(text, "Bloc de code " + (code.Language ?? string.Empty));
         var scroll = new ScrollViewer
         {
@@ -275,17 +306,19 @@ public sealed class MarkdownView : UserControl
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             for (var c = 0; c < columns && c < rows[r].Count; c++)
             {
-                var cell = Paragraph(rows[r][c], 13, r == 0 ? FontWeight.SemiBold : FontWeight.Normal);
-                cell.TextWrapping = TextWrapping.NoWrap;
+                var cell = Paragraph(rows[r][c], 14, r == 0 ? FontWeight.SemiBold : FontWeight.Normal);
+                cell.MaxWidth = 360;
                 var border = new Border
                 {
                     Child = cell,
-                    Padding = new Thickness(10, 4),
+                    Padding = new Thickness(12, 8),
                     BorderThickness = new Thickness(0, 0, 1, 1),
                 };
                 border.Bind(Border.BorderBrushProperty, this.GetResourceObservable("CubaneBorderBrush"));
                 if (r == 0)
                     border.Bind(Border.BackgroundProperty, this.GetResourceObservable("CubaneStatusBrush"));
+                else if (r % 2 == 0)
+                    border.Bind(Border.BackgroundProperty, this.GetResourceObservable("CubaneRailBrush"));
                 Grid.SetRow(border, r);
                 Grid.SetColumn(border, c);
                 grid.Children.Add(border);

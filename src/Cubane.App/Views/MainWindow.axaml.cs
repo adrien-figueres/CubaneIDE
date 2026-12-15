@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -15,17 +15,112 @@ public partial class MainWindow : Window
     private bool _closeConfirmed;
     private MainWindowViewModel? _vm;
     private DeveloperToolsWindow? _developerTools;
+    private Services.ConversationAttentionService? _attention;
+    private Button? _readingNotice;
+    private Vector _conversationScrollOffset;
+    private bool _restoringConversationScroll;
+    private int _conversationScrollVersion;
+    private void CaptureConversationScroll()
+    {
+        if (!_restoringConversationScroll) _conversationScrollOffset = ConversationsScroll.Offset;
+        _restoringConversationScroll = true;
+        _conversationScrollVersion++;
+    }
+    private void RestoreConversationScroll()
+    {
+        var version = _conversationScrollVersion;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (version != _conversationScrollVersion) return;
+            ConversationsScroll.Offset = _conversationScrollOffset;
+            _restoringConversationScroll = false;
+        }, DispatcherPriority.Loaded);
+    }
+    public void OpenAgentFiles()
+    {
+        if (_vm is not null)
+            new AgentConfigurationWindow(_vm.Agents.CurrentSession?.Record.WorkingDirectory ?? _vm.RootFolder, writeGuard: GuardAgentFile) { WindowState = WindowState.Maximized }.Show(this);
+    }
+    private void OnWorkspaceCodeClick(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null) return;
+        bool visible = EditorGrid.IsVisible;
+        _vm.SideView = MainWindowViewModel.AgentsView;
+        if (visible) _vm.ToggleCodePanelCommand.Execute(null);
+        else _vm.IsCodePanelVisible = true;
+    }
+
+    private void OnWorkspaceTerminalClick(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null) return;
+        if (EditorGrid.IsVisible && _vm.IsTerminalVisible && _vm.IsTerminalTab)
+        {
+            _vm.IsTerminalVisible = false;
+            return;
+        }
+        _vm.SideView = MainWindowViewModel.AgentsView;
+        _vm.IsCodePanelVisible = true;
+        _vm.ShowBottomTabCommand.Execute(MainWindowViewModel.TerminalTab);
+    }
+
+    private void UpdateWorkspaceButtons()
+    {
+        ThreadWorkspaceButton.Classes.Set("active", RightPanel.IsVisible && AgentPanel.IsVisible);
+        CodeWorkspaceButton.Classes.Set("active", EditorGrid.IsVisible);
+        TerminalWorkspaceButton.Classes.Set("active", EditorGrid.IsVisible && _vm is { IsTerminalVisible: true, IsTerminalTab: true });
+    }
+
+    private void OnThreadClick(object? sender, RoutedEventArgs e) => ShowConversation();
+
+    private void ShowConversation()
+    {
+        if (_vm is null) return;
+        _vm.SideView = MainWindowViewModel.AgentsView;
+        _vm.IsCodePanelVisible = false;
+        _vm.IsCodeExpanded = false;
+        SelectRightTab(false);
+        _ = _attention?.RefreshAsync();
+    }
+
+    private void OnAgentFilesClick(object? sender, RoutedEventArgs e) => OpenAgentFiles();
+    private async void OnReminderSettingsClick(object? sender, RoutedEventArgs e)
+    {
+        if (_attention is null) return;
+        var result = await DialogWindow.ShowAsync(this, "Rappels des réponses", "Intervalle en minutes (60 = 1 heure, 0 = désactivé ; maximum 10 080). Les rappels apparaissent dans Cubane tant qu’une réponse n’a pas été ouverte.",
+            ["Enregistrer", "Annuler"], 0, input: _attention.ReminderMinutes.ToString(),
+            validate: text => int.TryParse(text, out var value) && value >= 0 && value <= 10080 ? null : "Saisissez un nombre de minutes entre 0 et 10 080.");
+        if (result.Index == 0 && int.TryParse(result.Input, out var minutes)) await _attention.SetReminderMinutesAsync(minutes);
+    }
+    private void OnUsageClick(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is null) return;
+        var usage = _vm.Usage;
+        var view = new UsageView { DataContext = usage };
+        var layout = new Grid { RowDefinitions = new("Auto,*") };
+        layout.Children.Add(new CubaneTitleBar());
+        Grid.SetRow(view, 1); layout.Children.Add(view);
+        var window = new Window { Title = "Consommation des agents", Width = 480, Height = 600, Content = layout, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        view.SessionChosen += () => { window.Close(); ShowConversation(); };
+        window.Opened += (_, _) => usage.OpenView();
+        window.Closed += (_, _) => usage.CloseView();
+        window.Show(this);
+    }
 
     public MainWindow()
     {
         InitializeComponent();
+        SizeChanged += (_, e) => Classes.Set("compact", e.NewSize.Width < 980);
         MainGrid.SizeChanged += (_, _) => UpdatePanelConstraints();
         CenterGrid.SizeChanged += (_, _) => UpdatePreviewConstraints();
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
+        ConversationsSidebar.AddHandler(KeyDownEvent, OnConversationSelectionKeyDown, RoutingStrategies.Tunnel);
+        ConversationsScroll.AddHandler(PointerPressedEvent, OnConversationPointerPressed, RoutingStrategies.Tunnel);
+        Closed += (_, _) => _attention?.Dispose();
         Activated += async (_, _) =>
         {
             if (_vm is not null)
                 await _vm.CheckDocumentsOnDiskAsync();
+            _ = _attention?.RefreshAsync();
         };
     }
 
@@ -37,37 +132,43 @@ public partial class MainWindow : Window
         if (_vm is not null)
         {
             _vm.RecentFoldersChanged -= BuildRecentMenu;
+            _vm.ProjectsRebuilding -= CaptureConversationScroll;
+            _vm.ProjectsRebuilt -= RestoreConversationScroll;
             _vm.PropertyChanged -= OnVmPropertyChanged;
             _vm.AgentActivityRequested -= ShowAgentActivity;
             _vm.RecapRequested -= ShowRecap;
         }
+        _attention?.Dispose();
+        BottomEditors.Children.Clear();
+        _terminalView = null;
+        _outputView = null;
+        ReadingNoticeHost.Children.Clear();
         _vm = Vm;
         if (_vm is null)
             return;
 
         _vm.RecentFoldersChanged += BuildRecentMenu;
+        _vm.ProjectsRebuilding += CaptureConversationScroll;
+        _vm.ProjectsRebuilt += RestoreConversationScroll;
         _vm.PropertyChanged += OnVmPropertyChanged;
         _vm.AgentActivityRequested += ShowAgentActivity;
         _vm.RecapRequested += ShowRecap;
-        var activityView = new AgentActivityView { DataContext = _vm.Agents };
-        var activityFlyout = new Flyout
+        _attention = new Services.ConversationAttentionService(_vm);
+        _attention.IsConversationVisible = () => IsActive && AgentPanel.IsVisible && RightPanel.IsVisible && _vm.IsAgentsView;
+        _readingNotice = new Button { IsVisible = false, Margin = new Thickness(0, 0, 12, 0) };
+        _readingNotice.Click += (_, _) => ShowAgentActivity();
+        ReadingNoticeHost.Children.Add(_readingNotice);
+        _attention.Changed += (count, due, error) =>
         {
-            Content = activityView,
-            Placement = PlacementMode.RightEdgeAlignedTop,
+            _readingNotice.Content = due ? $"Rappel · {count} réponse(s) à lire · {_attention.LastReminder?.ToLocalTime():HH:mm}" : $"{count} réponse(s) à lire";
+            _readingNotice.IsVisible = count > 0;
+            if (error is not null) _vm.StatusMessage = error;
         };
-        ActivityNotification.Flyout = activityFlyout;
+        _ = _attention.RefreshAsync();
 
-        // Jauge de consommation : détail dans un panneau déroulant, recalculé à l'ouverture.
-        var usageView = new UsageView { DataContext = _vm.Usage };
-        var usageFlyout = new Flyout { Content = usageView, Placement = PlacementMode.RightEdgeAlignedTop };
-        usageFlyout.Opened += (_, _) => _vm?.Usage.Refresh();
-        usageView.SessionChosen += () => usageFlyout.Hide();
-        UsageGauge.Flyout = usageFlyout;
-        activityView.SessionSelected += session =>
-        {
-            activityFlyout.Hide();
-            _vm?.Agents.OpenWorkSessionCommand.Execute(session);
-        };
+        AgentPanel.DocumentsRequested += () => { ShowConversation(); SelectRightTab(true); };
+        GeneratedDocumentsPanel.BackRequested += () => SelectRightTab(false);
+        GeneratedDocumentsPanel.CountChanged += AgentPanel.SetDocumentCount;
         BuildRecentMenu();
         RestorePlacement(_vm.Settings.Window);
         UpdateTerminalRow();
@@ -75,7 +176,7 @@ public partial class MainWindow : Window
         UpdateSideColumn();
         _vm.AgentSessionRequested += () =>
         {
-            _vm.IsCodeExpanded = false;
+            ShowConversation();
             SelectRightTab(false);
             AgentPanel.FocusPrompt();
         };
@@ -92,47 +193,83 @@ public partial class MainWindow : Window
         UpdatePreviewColumn();
     }
 
-    private void ShowAgentActivity() => ActivityNotification.Flyout?.ShowAt(ActivityNotification);
+    private void ShowAgentActivity()
+    {
+        if (_vm is null) return;
+        _vm.SideView = MainWindowViewModel.AgentsView;
+        foreach (var project in _vm.Projects.Where(p => p.Sessions.Any(s => s.IsUnread)))
+        {
+            project.IsExpanded = true;
+            foreach (var section in project.Sections) section.IsCollapsed = false;
+        }
+        ConversationSearch.Focus();
+    }
 
-    private void OnConversationTab(object? sender, RoutedEventArgs e) => SelectRightTab(false);
-    private void OnDocumentsTab(object? sender, RoutedEventArgs e) => SelectRightTab(true);
-
+    /// <summary>Le panneau de droite montre la conversation ou, à la demande, les documents de la conversation.</summary>
     private void SelectRightTab(bool documents)
     {
         AgentPanel.IsVisible = !documents;
         GeneratedDocumentsPanel.IsVisible = documents;
-        ConversationTab.Classes.Set("active", !documents);
-        GeneratedDocumentsTab.Classes.Set("active", documents);
+        AgentPanel.SetAmbientVisible(!documents && RightPanel.IsVisible && _vm?.IsAgentsView == true);
+        UpdateWorkspaceButtons();
         if (documents) _ = GeneratedDocumentsPanel.RefreshAsync();
     }
 
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(MainWindowViewModel.IsCodePanelVisible) or nameof(MainWindowViewModel.IsCodeExpanded))
+        if (e.PropertyName is nameof(MainWindowViewModel.IsCodePanelVisible) or nameof(MainWindowViewModel.IsCodeExpanded) or nameof(MainWindowViewModel.SideView))
             UpdateAgentColumn();
+        if (e.PropertyName == nameof(MainWindowViewModel.ActiveDocument) && _vm?.ActiveDocument is not null)
+        {
+            _vm.SideView = MainWindowViewModel.AgentsView;
+            UpdateAgentColumn();
+        }
         if (e.PropertyName == nameof(MainWindowViewModel.IsSidePanelVisible))
             UpdateSideColumn();
         if (e.PropertyName == nameof(MainWindowViewModel.IsVisualPaneVisible))
             UpdatePreviewColumn();
-        if (e.PropertyName == nameof(MainWindowViewModel.BottomTab) && _vm!.IsTerminalTab)
-            TerminalPanel.FocusInput();
-        if (e.PropertyName == nameof(MainWindowViewModel.IsTerminalVisible))
+        if (e.PropertyName is nameof(MainWindowViewModel.BottomTab) or nameof(MainWindowViewModel.IsTerminalVisible))
         {
-            UpdateTerminalRow();
+            if (e.PropertyName == nameof(MainWindowViewModel.IsTerminalVisible)) UpdateTerminalRow();
+            EnsureBottomView();
+            UpdateWorkspaceButtons();
             if (_vm!.IsTerminalVisible && _vm.IsTerminalTab)
-                TerminalPanel.FocusInput();
+                _terminalView?.FocusInput();
         }
+    }
+
+    private TerminalView? _terminalView;
+    private OutputView? _outputView;
+
+    // Les deux éditeurs de sortie AvaloniaEdit ne sont utiles qu'au premier affichage.
+    private void EnsureBottomView()
+    {
+        if (_vm is not { IsTerminalVisible: true } || !EditorGrid.IsVisible) return;
+        if (_vm.IsTerminalTab && _terminalView is null)
+        {
+            _terminalView = new TerminalView { DataContext = _vm.Terminal };
+            BottomEditors.Children.Add(_terminalView);
+        }
+        if (_vm.IsOutputTab && _outputView is null)
+        {
+            _outputView = new OutputView { DataContext = _vm.Commands };
+            BottomEditors.Children.Add(_outputView);
+        }
+        if (_terminalView is not null) _terminalView.IsVisible = _vm.IsTerminalTab;
+        if (_outputView is not null) _outputView.IsVisible = _vm.IsOutputTab;
+        BottomEditors.IsVisible = !_vm.IsProblemsTab;
     }
 
     // ───────────── Disposition de la fenêtre ─────────────
 
-    // Colonnes de MainGrid : barre d'activité, panneau latéral, séparateur, code, séparateur, conversation.
+    // Colonnes de MainGrid : réserve sans rail, conversations, séparateur, fil, séparateur, code.
     private const int SideColumn = 1;
-    private const int AgentColumn = 5;
+    private const int AgentColumn = 3;
+    private const int CodeColumn = 5;
 
     private double _terminalHeight = 220;
     private double _agentPanelWidth = 420;
-    private double _sidePanelWidth = 260;
+    private double _sidePanelWidth = 300;
     private bool _wasCodeExpanded;
     private bool _wasCodeVisible;
 
@@ -142,11 +279,11 @@ public partial class MainWindow : Window
         if (width <= 0)
             return;
         var side = MainGrid.ColumnDefinitions[SideColumn];
-        side.MaxWidth = Math.Max(160, width * 0.25);
+        side.MaxWidth = Math.Max(220, width * 0.28);
         var sideWidth = _vm?.IsSidePanelVisible == true ? Math.Min(side.Width.Value, side.MaxWidth) : 0;
-        var available = Math.Max(0, width - 48 - sideWidth - 8);
+        var available = Math.Max(0, width - sideWidth - 8);
         // Le code garde au moins 60 % de l'espace de travail en vue partagée.
-        MainGrid.ColumnDefinitions[AgentColumn].MaxWidth = available * 0.4;
+        MainGrid.ColumnDefinitions[AgentColumn].MaxWidth = _vm?.IsCodeSplitVisible == true && _vm.IsAgentsView ? available * 0.4 : double.PositiveInfinity;
     }
 
     private void UpdateSideColumn()
@@ -154,7 +291,7 @@ public partial class MainWindow : Window
         var column = MainGrid.ColumnDefinitions[SideColumn];
         if (_vm?.IsSidePanelVisible == true)
         {
-            column.Width = new GridLength(Math.Max(160, _sidePanelWidth));
+            column.Width = new GridLength(Math.Max(220, _sidePanelWidth));
         }
         else
         {
@@ -218,20 +355,27 @@ public partial class MainWindow : Window
 
     private void UpdateAgentColumn()
     {
-        var column = MainGrid.ColumnDefinitions[AgentColumn];
-        if (_wasCodeVisible && !_wasCodeExpanded && column.Width.IsAbsolute && column.Width.Value > 0)
-            _agentPanelWidth = column.Width.Value;
+        var conversation = MainGrid.ColumnDefinitions[AgentColumn];
+        if (_wasCodeVisible && !_wasCodeExpanded && conversation.Width.IsAbsolute && conversation.Width.Value > 0)
+            _agentPanelWidth = conversation.Width.Value;
         var expanded = _vm?.IsCodeExpanded == true;
         var visible = _vm?.IsCodePanelVisible == true;
-        RightPanel.IsVisible = !expanded;
-        Grid.SetColumn(RightPanel, visible ? AgentColumn : 3);
-        Grid.SetColumnSpan(RightPanel, visible ? 1 : 3);
-        MainGrid.ColumnDefinitions[3].Width = new GridLength(1, GridUnitType.Star);
-        MainGrid.ColumnDefinitions[4].Width = new GridLength(visible && !expanded ? 4 : 0);
-        column.Width = !visible || expanded ? new GridLength(0)
-            : new GridLength(Math.Max(240, _agentPanelWidth));
+        var auxiliary = _vm?.IsAgentsView == false;
+        var split = visible && !expanded && !auxiliary;
+        RightPanel.IsVisible = !expanded && !auxiliary;
+        EditorGrid.IsVisible = visible && !auxiliary;
+        EnsureBottomView();
+        Grid.SetColumn(RightPanel, AgentColumn);
+        Grid.SetColumnSpan(RightPanel, split ? 1 : 3);
+        Grid.SetColumn(EditorGrid, split ? CodeColumn : AgentColumn);
+        Grid.SetColumnSpan(EditorGrid, split ? 1 : 3);
+        conversation.Width = split ? new GridLength(Math.Max(240, _agentPanelWidth)) : new GridLength(1, GridUnitType.Star);
+        MainGrid.ColumnDefinitions[4].Width = new GridLength(split ? 4 : 0);
+        MainGrid.ColumnDefinitions[CodeColumn].Width = split ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        UpdateWorkspaceButtons();
         _wasCodeExpanded = expanded;
         _wasCodeVisible = visible;
+        AgentPanel.SetAmbientVisible(RightPanel.IsVisible && AgentPanel.IsVisible && !auxiliary);
         UpdatePanelConstraints();
     }
 
@@ -268,7 +412,7 @@ public partial class MainWindow : Window
         }
         if (placement.Maximized)
             WindowState = WindowState.Maximized;
-        _sidePanelWidth = Math.Clamp(placement.ExplorerWidth, 160, 800);
+        _sidePanelWidth = Math.Clamp(placement.ExplorerWidth, 220, 800);
         _terminalHeight = Math.Clamp(placement.TerminalHeight, 80, 1200);
         _agentPanelWidth = Math.Clamp(placement.AgentPanelWidth, 240, 1200);
     }
@@ -321,26 +465,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        var emulators = _vm.Devices.LaunchedStillRunning();
-        var stopEmulators = false;
-        if (emulators.Count > 0)
-        {
-            var names = string.Join(", ", emulators.Select(n => n.Replace('_', ' ')));
-            var choice = await new Services.DialogService(this).ChooseAsync("Émulateurs en cours",
-                (emulators.Count == 1 ? $"L'émulateur « {names} », lancé depuis Cubane, tourne encore." : $"Ces émulateurs lancés depuis Cubane tournent encore : {names}.")
-                + (emulators.Count == 1 ? "\nVoulez-vous l'arrêter en quittant Cubane ?" : "\nVoulez-vous les arrêter en quittant Cubane ?"),
-                emulators.Count == 1 ? "Arrêter l'émulateur" : "Arrêter les émulateurs", "Les laisser ouverts", "Annuler");
-            if (choice is not (0 or 1))
-            {
-                _vm.CancelExit();
-                return;
-            }
-            stopEmulators = choice == 0;
-        }
-
         _vm.SaveSettingsNow();
-        if (stopEmulators)
-            await _vm.Devices.StopLaunchedAsync();
         await _vm.ShutdownAsync();
         _closeConfirmed = true;
         Close();
@@ -387,8 +512,6 @@ public partial class MainWindow : Window
     private void OnCodeActionsClick(object? sender, RoutedEventArgs e) => ActiveEditor()?.CorrectCode();
     private void OnProjectSearchClick(object? sender, RoutedEventArgs e) => OpenDeveloperTools(0);
     private void OnGitClick(object? sender, RoutedEventArgs e) => OpenDeveloperTools(1);
-    private void OnDebugClick(object? sender, RoutedEventArgs e) => OpenDeveloperTools(2);
-    private void OnStartDebugClick(object? sender, RoutedEventArgs e) => _ = DeveloperKeyAsync("start");
     private DeveloperToolsWindow? OpenDeveloperTools(int tab)
     {
         if (_vm?.RootFolder is not { } root) { if (_vm is not null) _vm.StatusMessage = "Ouvrez un dossier de projet pour utiliser ces outils."; return null; }
@@ -397,20 +520,6 @@ public partial class MainWindow : Window
         _developerTools = new DeveloperToolsWindow(_vm, root, tab);
         _developerTools.Closed += (_, _) => _developerTools = null; _developerTools.Show(this); return _developerTools;
     }
-    private async Task DeveloperKeyAsync(string action)
-    {
-        var tools = OpenDeveloperTools(2); if (tools is null) return;
-        try
-        {
-            if (action == "breakpoint") await tools.ToggleBreakpointAsync();
-            else if (action == "start") await tools.StartOrContinueAsync();
-            else if (action == "stop") await tools.StopDebugAsync();
-            else await tools.ExecuteDebugAsync(action);
-        }
-        catch (Exception ex) when (ex is IOException or OperationCanceledException or InvalidOperationException or ArgumentException or System.ComponentModel.Win32Exception or TimeoutException)
-        { if (_vm is not null) _vm.StatusMessage = "Débogage : " + ex.Message; }
-    }
-
     /// <summary>Récapitulatif des développements (jour ou semaine), dans une fenêtre non modale.</summary>
     private void ShowRecap(MainWindowViewModel.RecapRequest request)
     {
@@ -421,7 +530,7 @@ public partial class MainWindow : Window
                 if (window?.Clipboard is { } clipboard)
                     await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, text);
             },
-            request.Save);
+            request.Save) { WindowState = WindowState.Maximized };
         window.Show(this);
     }
 
@@ -435,7 +544,10 @@ public partial class MainWindow : Window
         if (await AgentSettingsWindow.ShowAsync(this, _vm.Settings, _vm.SaveSettingsNow, _vm.Agents.RunningSessionTitles,
                 _vm.Agents.CurrentSession?.Record.WorkingDirectory ?? _vm.RootFolder,
                 _vm.Agents.SelectedProvider?.Provider.Id, GuardAgentFile))
+        {
             await _vm.Agents.ReloadSettingsAsync();
+            _vm.RefreshProjects(); // couleurs des pastilles d'agent sous les conversations
+        }
     }
 
     private string? GuardAgentFile(Cubane.Core.Agents.Configuration.AgentConfigurationFile definition, string path)
@@ -475,17 +587,6 @@ public partial class MainWindow : Window
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.F && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift)) { OpenDeveloperTools(0); e.Handled = true; return; }
-        var debugAction = e.Key switch
-        {
-            Key.F5 when e.KeyModifiers == KeyModifiers.Shift => "stop",
-            Key.F5 when e.KeyModifiers == KeyModifiers.None => "start",
-            Key.F9 when e.KeyModifiers == KeyModifiers.None => "breakpoint",
-            Key.F10 when e.KeyModifiers == KeyModifiers.None => "next",
-            Key.F11 when e.KeyModifiers == KeyModifiers.Shift => "stepOut",
-            Key.F11 when e.KeyModifiers == KeyModifiers.None => "stepIn",
-            _ => null,
-        };
-        if (debugAction is not null) { _ = DeveloperKeyAsync(debugAction); e.Handled = true; return; }
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
         if (ctrl && e.Key == Key.P)
         {
@@ -541,6 +642,7 @@ public partial class MainWindow : Window
             return;
         await _vm.OpenSearchResultCommand.ExecuteAsync(null);
         _vm.ClearSearchCommand.Execute(null);
+        _vm.SideView = MainWindowViewModel.AgentsView;
         FocusActiveEditor();
     }
 
@@ -579,6 +681,51 @@ public partial class MainWindow : Window
     }
 
     // ───────────── Conversations (vue Projets et sessions) ─────────────
+
+    private static Control? ConversationSelectionTarget(object? source) =>
+        (source as Visual)?.GetSelfAndVisualAncestors().OfType<Control>()
+            .FirstOrDefault(c => c.DataContext is ProjectSessionItemViewModel &&
+                (c is Button && c.Classes.Contains("conversationlink") || c is CheckBox));
+
+    private void OnConversationPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is null || e.KeyModifiers != KeyModifiers.Shift ||
+            e.GetCurrentPoint(ConversationsScroll).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed ||
+            ConversationSelectionTarget(e.Source) is not { DataContext: ProjectSessionItemViewModel item } target)
+            return;
+        target.Focus();
+        _vm.SelectConversationRange(item);
+        e.Handled = true;
+    }
+
+    private void OnConversationSelectionKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_vm is null)
+            return;
+        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.Shift &&
+            ConversationSelectionTarget(e.Source)?.DataContext is ProjectSessionItemViewModel item)
+        {
+            _vm.SelectConversationRange(item);
+            e.Handled = true;
+        }
+        else if (_vm.IsConversationSelectionMode && e.KeyModifiers == KeyModifiers.None)
+        {
+            if (e.Key == Key.Escape)
+            {
+                _vm.CancelConversationSelectionCommand.Execute(null);
+                ConversationSearch.Focus();
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Delete && e.Source is Visual source &&
+                     source.GetSelfAndVisualAncestors().OfType<Control>().Any(c => c is Button or CheckBox &&
+                         c.DataContext is ProjectItemViewModel or ProjectSessionItemViewModel))
+            {
+                if (_vm.DeleteSelectedConversationsCommand.CanExecute(null))
+                    _vm.DeleteSelectedConversationsCommand.Execute(null);
+                e.Handled = true;
+            }
+        }
+    }
 
     /// <summary>F2 et Suppr sur une conversation ayant le focus, comme dans son menu contextuel.</summary>
     private void OnConversationKeyDown(object? sender, KeyEventArgs e)

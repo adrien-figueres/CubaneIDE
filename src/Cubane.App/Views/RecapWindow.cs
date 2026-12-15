@@ -21,7 +21,7 @@ public sealed class RecapWindow : Window
     private readonly TextBlock _periodLabel = new() { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
     private readonly MarkdownView _view = new();
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, FontSize = 12 };
-    private readonly Button _next = new() { Content = "▶" };
+    private readonly Button _next = new() { Content = new VectorIcon { Symbol = "▶" } };
     private readonly Button _copyButton = new() { Content = "Copier" };
     private readonly Button _saveButton = new() { Content = "Enregistrer…" };
     private DateOnly _anchor = RecapPeriod.Today(DateTimeOffset.Now);
@@ -45,7 +45,7 @@ public sealed class RecapWindow : Window
         _kind.ItemsSource = new[] { "Journée", "Semaine" };
         _kind.SelectedIndex = initialKind == RecapPeriodKind.Week ? 1 : 0;
         AutomationProperties.SetName(_kind, "Période du récapitulatif");
-        var previous = new Button { Content = "◀" };
+        var previous = new Button { Content = new VectorIcon { Symbol = "◀" } };
         var today = new Button { Content = "Aujourd'hui" };
         ToolTip.SetTip(previous, "Période précédente (Alt+Gauche)");
         ToolTip.SetTip(_next, "Période suivante (Alt+Droite)");

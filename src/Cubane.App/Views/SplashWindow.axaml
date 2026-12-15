@@ -6,7 +6,7 @@
         Width="420" Height="340" CanResize="False"
         WindowStartupLocation="CenterScreen" WindowDecorations="None"
         Background="{DynamicResource CubaneRailBrush}">
-  <Border BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="1" Padding="32">
+  <Border BorderBrush="{DynamicResource CubaneAccentBrush}" BorderThickness="0,3,0,0" Padding="32">
     <Grid RowDefinitions="*,Auto,Auto,Auto">
       <Grid Width="160" Height="150" VerticalAlignment="Bottom">
         <Ellipse x:Name="Shadow" Width="64" Height="9" Fill="{DynamicResource CubaneIconBrush}"

@@ -27,12 +27,15 @@ public partial class ProjectItemViewModel : ObservableObject
                 foreach (ProjectSessionItemViewModel item in e.OldItems) item.PropertyChanged -= OnSessionChanged;
             if (e.NewItems is not null)
                 foreach (ProjectSessionItemViewModel item in e.NewItems) item.PropertyChanged += OnSessionChanged;
+            OnPropertyChanged(nameof(HasConversations));
             NotifyPresentation();
         };
     }
 
     [ObservableProperty] private bool _isExpanded;
+    [ObservableProperty] private bool? _conversationSelectionState = false;
     private string _query = string.Empty;
+    private string _filter = "all";
     public string Path { get; }
     public bool IsCurrent { get; }
     /// <summary>Groupe « Hors projet » (conversations qui n'appartiennent à aucun projet).</summary>
@@ -42,7 +45,7 @@ public partial class ProjectItemViewModel : ObservableObject
         ? "Conversations qui n'appartiennent à aucun projet : chacune a son propre dossier de travail et peut recevoir des dossiers associés."
         : $"{Path}"
           + (ProjectFolders.Count > 0 ? $"\nDossiers associés au projet (toutes ses conversations) :\n{string.Join("\n", ProjectFolders)}" : string.Empty)
-          + "\nOuvrir ce projet dans l’éditeur · Clic droit : autres actions";
+          + "\nDéplier ou replier · Clic droit : ouvrir dans l’éditeur et autres actions";
     /// <summary>Dossiers associés au projet, transmis à toutes ses conversations.</summary>
     public IReadOnlyList<string> ProjectFolders { get; init; } = [];
     /// <summary>Sous-menu « Dossiers du projet » : « Associer un dossier… », séparateur, un « Retirer » par dossier.</summary>
@@ -58,18 +61,26 @@ public partial class ProjectItemViewModel : ObservableObject
     public string? Icon { get; init; }
     public Avalonia.Media.Geometry? IconGlyph => ItemIconPresenter.Glyph(Icon, IsStandalone ? "IconChat" : "IconFolder");
     public string? IconEmoji => Cubane.Core.Appearance.ItemIcons.EmojiOf(Icon);
-    public bool HasIconGlyph => IconEmoji is null;
+    public bool HasIconGlyph => true;
     public bool HasIconEmoji => IconEmoji is not null;
-    public string Chevron => IsExpanded || _query.Length > 0 ? "⌄" : "›";
+    public string Chevron => IsExpanded || IsFiltering ? "⌄" : "›";
     public bool HasRunning => Sessions.Any(s => s.IsRunning);
+    public bool HasUnread => Sessions.Any(s => s.IsUnread);
     public ObservableCollection<ProjectSessionItemViewModel> Sessions { get; } = [];
+    public bool HasConversations => Sessions.Count > 0;
     public string SessionCountText => Sessions.Count.ToString();
+    public string NavigationCountText => HasRunning ? $"{Sessions.Count(s => s.IsRunning)} en cours"
+        : HasUnread ? $"{Sessions.Count(s => s.IsUnread)} à lire" : SessionCountText;
     public string SessionCountLabel => IsStandalone ? $"{Sessions.Count} conversation(s) hors projet" : $"{Sessions.Count} conversation(s) dans {Name}";
     private bool ProjectMatches => _query.Length == 0 || Name.Contains(_query, StringComparison.CurrentCultureIgnoreCase)
         || Path.Length > 0 && Path.Contains(_query, StringComparison.CurrentCultureIgnoreCase);
-    public bool MatchesSearch => ProjectMatches || Sessions.Any(Matches);
-    public bool ShowSessions => (IsExpanded || _query.Length > 0) && VisibleRows.Count > 0;
-    public bool ShowEmpty => IsExpanded && Sessions.Count == 0 && Sections.Count == 0;
+    public bool MatchesSearch => _filter == "all"
+        ? ProjectMatches || Sessions.Any(Matches) || Sections.Any(s => s.Name.Contains(_query, StringComparison.CurrentCultureIgnoreCase))
+        : VisibleSessions.Count > 0;
+    private bool IsFiltering => _query.Length > 0 || _filter != "all";
+    public bool ShowSessions => DisplayedRows.Count > 0;
+    public IReadOnlyList<object> DisplayedRows => IsExpanded || IsFiltering ? VisibleRows : [];
+    public bool ShowEmpty => !IsFiltering && IsExpanded && Sessions.Count == 0 && Sections.Count == 0;
 
     /// <summary>Clé du projet pour ses sections (<see cref="Cubane.Core.Agents.ConversationSectionStore"/>).</summary>
     public string SectionKey => Cubane.Core.Agents.ConversationSectionStore.KeyFor(Path, IsStandalone);
@@ -90,11 +101,11 @@ public partial class ProjectItemViewModel : ObservableObject
             rows.AddRange(visible.Where(s => s.Section is null));
             // Pendant une recherche : sections qui contiennent un résultat (ou dont le nom correspond), avec leurs ancêtres.
             HashSet<SectionItemViewModel>? matching = null;
-            if (_query.Length > 0)
+            if (IsFiltering)
             {
                 matching = [];
                 foreach (var section in Sections)
-                    if (visible.Any(s => s.Section == section) || section.Name.Contains(_query, StringComparison.CurrentCultureIgnoreCase))
+                    if (visible.Any(s => s.Section == section) || _filter == "all" && section.Name.Contains(_query, StringComparison.CurrentCultureIgnoreCase))
                         for (var s = section; s is not null && matching.Add(s); s = s.ParentSection) { }
             }
             foreach (var section in Sections) // ordre de l'arbre : chaque section suivie de ses sous-sections
@@ -102,7 +113,7 @@ public partial class ProjectItemViewModel : ObservableObject
                 if (matching is not null ? !matching.Contains(section) : section.IsHiddenByAncestor)
                     continue;
                 rows.Add(section);
-                if (!section.IsCollapsed || _query.Length > 0)
+                if (!section.IsCollapsed || IsFiltering)
                     rows.AddRange(visible.Where(s => s.Section == section));
             }
             return rows;
@@ -115,13 +126,13 @@ public partial class ProjectItemViewModel : ObservableObject
         {
             var byId = Sessions.ToDictionary(s => s.Id, StringComparer.Ordinal);
             var included = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var session in Sessions.Where(s => ProjectMatches || Matches(s)))
+            foreach (var session in Sessions.Where(s => (_filter == "unread" ? s.IsUnread : _filter != "running" || s.IsRunning)
+                && (ProjectMatches || Matches(s) || s.Section?.FullName.Contains(_query, StringComparison.CurrentCultureIgnoreCase) == true)))
             {
                 included.Add(session.Id);
                 var parentId = session.ParentId;
-                while (parentId is not null && byId.TryGetValue(parentId, out var parent))
+                while (parentId is not null && byId.TryGetValue(parentId, out var parent) && included.Add(parent.Id))
                 {
-                    included.Add(parent.Id);
                     parentId = parent.ParentId;
                 }
             }
@@ -130,7 +141,7 @@ public partial class ProjectItemViewModel : ObservableObject
             {
                 var visible = true;
                 var parentId = session.ParentId;
-                while (_query.Length == 0 && parentId is not null && byId.TryGetValue(parentId, out var parent))
+                while (!IsFiltering && parentId is not null && byId.TryGetValue(parentId, out var parent))
                 {
                     if (!parent.IsExpanded) { visible = false; break; }
                     parentId = parent.ParentId;
@@ -142,24 +153,49 @@ public partial class ProjectItemViewModel : ObservableObject
     }
 
     private bool Matches(ProjectSessionItemViewModel session) => session.Title.Contains(_query, StringComparison.CurrentCultureIgnoreCase);
-    public void ApplySearch(string? query)
+    public void ApplySearch(string? query, string filter = "all")
     {
         _query = query?.Trim() ?? string.Empty;
+        _filter = filter;
         NotifyPresentation();
     }
     private void OnSessionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ProjectSessionItemViewModel.IsExpanded)) NotifyPresentation();
     }
+
+    internal void ApplyAttention(IReadOnlySet<string> unread, IReadOnlySet<string> completed)
+    {
+        var changed = false;
+        foreach (var session in Sessions)
+        {
+            bool value = !session.IsRunning && unread.Contains(session.Id);
+            // La pastille ne signale qu'une réponse à lire : elle disparaît dès que la conversation est ouverte.
+            session.IsCompleted = value && completed.Contains(session.Id);
+            if (session.IsUnread == value) continue;
+            session.IsUnread = value;
+            changed = true;
+        }
+        if (!changed) return;
+        if (_filter == "unread") NotifyPresentation();
+        else
+        {
+            OnPropertyChanged(nameof(HasUnread));
+            OnPropertyChanged(nameof(NavigationCountText));
+        }
+    }
     internal void NotifyPresentation()
     {
         OnPropertyChanged(nameof(VisibleSessions));
         OnPropertyChanged(nameof(VisibleRows));
+        OnPropertyChanged(nameof(DisplayedRows));
         OnPropertyChanged(nameof(ShowSessions));
         OnPropertyChanged(nameof(ShowEmpty));
         OnPropertyChanged(nameof(MatchesSearch));
         OnPropertyChanged(nameof(HasRunning));
+        OnPropertyChanged(nameof(HasUnread));
         OnPropertyChanged(nameof(SessionCountText));
+        OnPropertyChanged(nameof(NavigationCountText));
         OnPropertyChanged(nameof(SessionCountLabel));
         OnPropertyChanged(nameof(Chevron));
         OnPropertyChanged(nameof(ToggleExpandedHeader));
@@ -180,12 +216,28 @@ public partial class ProjectSessionItemViewModel(ProjectItemViewModel project, s
     string? providerSessionId = null, IReadOnlyList<string>? associatedFolders = null) : ObservableObject
 {
     [ObservableProperty] private bool _isExpanded = true;
+    [ObservableProperty] private bool _isSelectedForDeletion;
     /// <summary>Section de la conversation principale (les enfants suivent leur conversation principale) ; null sans section.</summary>
     public SectionItemViewModel? Section { get; set; }
     /// <summary>Seules les conversations principales se rangent dans une section ; leurs enfants les suivent.</summary>
     public bool IsRoot => ParentId is null;
     /// <summary>Sous-menu « Ranger dans une section » : sections du projet, « Sans section », séparateur, « Nouvelle section… ».</summary>
     public IReadOnlyList<SectionMenuEntry> SectionMenu { get; set; } = [];
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Metadata))]
+    [NotifyPropertyChangedFor(nameof(StatusLine))]
+    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    [NotifyPropertyChangedFor(nameof(AccessibleName))]
+    [NotifyPropertyChangedFor(nameof(CompletionLabel))]
+    [NotifyPropertyChangedFor(nameof(HasStatusText))]
+    private bool _isUnread;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessibleName))]
+    [NotifyPropertyChangedFor(nameof(ShowCompletionFrame))]
+    private bool _isCompleted;
+    /// <summary>Encadré discret d'une réponse terminée à lire, distinct de celui de la conversation ouverte.</summary>
+    public bool ShowCompletionFrame => IsCompleted && !IsActive;
+    public string CompletionLabel => "Réponse terminée, à lire";
     public bool IsRunning { get; } = isRunning;
     public ProjectItemViewModel Project { get; } = project;
     public string Id { get; } = id;
@@ -193,7 +245,9 @@ public partial class ProjectSessionItemViewModel(ProjectItemViewModel project, s
     public bool IsActive { get; } = isActive;
     public string? ParentId { get; } = parentId;
     public int Depth { get; } = depth;
-    public double Indent => Math.Min(Depth, 6) * 14 + (Section is null ? 0 : 10 + Section.Indent);
+    /// <summary>Retrait : niveau dans la conversation principale, plus un niveau sous l'en-tête de sa section.</summary>
+    public double Indent => (Section?.Indent ?? 0) + SectionItemViewModel.IndentStep + Math.Min(Depth, 6) * 12;
+    public Avalonia.Thickness RowMargin => new(Indent, 1, 2, 1);
     public bool HasChildren { get; } = hasChildren;
     /// <summary>Identifiant de reprise côté CLI (claude --resume, codex exec resume) ; null avant le premier tour.</summary>
     public string? ProviderSessionId { get; } = providerSessionId;
@@ -202,8 +256,40 @@ public partial class ProjectSessionItemViewModel(ProjectItemViewModel project, s
     public string Chevron => IsExpanded ? "⌄" : "›";
     public string Age { get; } = isRunning ? "En cours" : FormatAge(updated);
     public string ProviderLabel { get; } = providerId switch { "claude-code" => "Claude Code", "codex" => "Codex", "gemini" => "Gemini", _ => providerId };
-    public string Metadata => (string.IsNullOrEmpty(ProviderLabel) ? Age : $"{Age} · {ProviderLabel}")
-        + (AssociatedFolderCount switch { 0 => string.Empty, 1 => " · 1 dossier", var n => $" · {n} dossiers" });
+    public string Metadata => IsRunning ? "En cours" : IsUnread ? $"À lire · {Age}" : string.IsNullOrEmpty(ProviderLabel) ? Age : $"{ProviderLabel} · {Age}";
+    /// <summary>État affiché après les pastilles de l'agent et de l'ancienneté.</summary>
+    public string StatusLine => IsRunning ? "En cours" : IsUnread ? "À lire" : string.Empty;
+    public bool HasStatusText => IsRunning || IsUnread;
+    /// <summary>Pastille d'ancienneté (« à l'instant », « 8 j ») : absente pendant le travail, « En cours » la remplace.</summary>
+    public bool ShowAgeChip => !IsRunning;
+    public bool HasProviderLabel => !string.IsNullOrEmpty(ProviderLabel);
+    /// <summary>Couleur de la pastille de l'agent (Paramètres des agents) et couleur de texte lisible dessus.</summary>
+    public string ProviderColor
+    {
+        get => _providerColor;
+        init
+        {
+            _providerColor = Cubane.Core.Settings.AgentSettingsRules.NormalizeLabelColor(value) ?? Cubane.Core.Settings.AgentSettingsRules.DefaultLabelColor(null);
+            ProviderBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Avalonia.Media.Color.Parse(_providerColor));
+            ProviderTextBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Avalonia.Media.Color.Parse(Cubane.Core.Settings.AgentSettingsRules.LabelTextColor(_providerColor)));
+        }
+    }
+    private readonly string _providerColor = Cubane.Core.Settings.AgentSettingsRules.DefaultLabelColor(null);
+    public Avalonia.Media.IBrush ProviderBrush { get; private init; } = Avalonia.Media.Brushes.Gray;
+    public Avalonia.Media.IBrush ProviderTextBrush { get; private init; } = Avalonia.Media.Brushes.White;
+    /// <summary>Couleur de la pastille d'ancienneté (Paramètres des agents › Général).</summary>
+    public string AgeColor
+    {
+        init
+        {
+            var color = Cubane.Core.Settings.AgentSettingsRules.NormalizeLabelColor(value) ?? Cubane.Core.Settings.AgentSettingsRules.DefaultAgeColor;
+            AgeBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Avalonia.Media.Color.Parse(color));
+            AgeTextBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Avalonia.Media.Color.Parse(Cubane.Core.Settings.AgentSettingsRules.LabelTextColor(color)));
+        }
+    }
+    public Avalonia.Media.IBrush AgeBrush { get; private init; } = Avalonia.Media.Brushes.SlateGray;
+    public Avalonia.Media.IBrush AgeTextBrush { get; private init; } = Avalonia.Media.Brushes.White;
+    public bool HasStatus => IsRunning || IsUnread;
     public string ToolTip => $"{Title}\n{(ParentId is null ? "Conversation principale" : "Conversation enfant")} · Dernière activité : {updated.ToLocalTime():dd/MM/yyyy HH:mm}"
         + (AssociatedFolders.Count > 0 ? $"\nDossiers associés :\n{string.Join("\n", AssociatedFolders)}" : string.Empty)
         + (ProjectOnlyFolders is { Count: > 0 } shared ? $"\nDossiers du projet (toutes ses conversations) :\n{string.Join("\n", shared)}" : string.Empty);
@@ -217,7 +303,7 @@ public partial class ProjectSessionItemViewModel(ProjectItemViewModel project, s
     /// <summary>Sous-menu « Dossiers associés » : « Associer un dossier… », séparateur, un « Retirer » par dossier.</summary>
     public IReadOnlyList<FolderMenuEntry> FolderMenu { get; set; } = [];
     public string FolderMenuHeader => AssociatedFolderCount == 0 ? "Dossiers associés" : $"Dossiers associés ({AssociatedFolderCount})";
-    public string AccessibleName => $"{Title}, {(ParentId is null ? "conversation principale" : "conversation enfant")}, {(IsActive ? "ouverte, " : "")}{Age}";
+    public string AccessibleName => $"{Title}, {(ParentId is null ? "conversation principale" : "conversation enfant")}, {(IsActive ? "ouverte, " : "")}{(IsCompleted ? CompletionLabel + ", " + Age : Metadata)}";
     partial void OnIsExpandedChanged(bool value) => OnPropertyChanged(nameof(Chevron));
     [RelayCommand] private void ToggleExpanded() { if (HasChildren) IsExpanded = !IsExpanded; }
 
@@ -250,8 +336,11 @@ public partial class SectionItemViewModel(ProjectItemViewModel project, string i
     public int Depth { get; init; }
     public SectionItemViewModel? ParentSection { get; init; }
     public bool IsSubsection => ParentSection is not null;
-    public double Indent => Depth * 12;
-    public Avalonia.Thickness HeaderMargin => new(Indent, Depth == 0 ? 8 : 4, 0, 2);
+    /// <summary>Un cran depuis le projet, puis un cran par niveau ; les conversations ajoutent un cran sous leur section.</summary>
+    public const double IndentStep = 18;
+    public double Indent => (Depth + 1) * IndentStep;
+    /// <summary>Plus d'air au-dessus d'une section que d'une sous-section : les blocs du premier niveau se détachent.</summary>
+    public Avalonia.Thickness HeaderMargin => new(Indent, Depth == 0 ? 16 : 8, 0, 3);
     /// <summary>Vrai si une section englobante est repliée.</summary>
     public bool IsHiddenByAncestor
     {
@@ -266,7 +355,7 @@ public partial class SectionItemViewModel(ProjectItemViewModel project, string i
     public string? Icon { get; init; }
     public Avalonia.Media.Geometry? IconGlyph => ItemIconPresenter.Glyph(Icon, null, DefaultIconData);
     public string? IconEmoji => Cubane.Core.Appearance.ItemIcons.EmojiOf(Icon);
-    public bool HasIconGlyph => IconEmoji is null;
+    public bool HasIconGlyph => true;
     public bool HasIconEmoji => IconEmoji is not null;
     /// <summary>Conversations rangées directement dans la section (enfants compris), renseigné à la construction de l'arbre.</summary>
     public int SessionCount { get; set; }
@@ -335,8 +424,6 @@ public static class ItemIconPresenter
     /// </summary>
     public static Avalonia.Media.Geometry? Glyph(string? icon, string? defaultResourceKey, string? defaultPathData = null)
     {
-        if (Cubane.Core.Appearance.ItemIcons.EmojiOf(icon) is not null)
-            return null;
         if (Cubane.Core.Appearance.ItemIcons.FindGlyph(icon) is { } glyph)
             return Parse(glyph.PathData);
         return MenuIcons.Find(defaultResourceKey) ?? (defaultPathData is null ? null : Parse(defaultPathData));
@@ -361,3 +448,5 @@ public sealed record SectionMenuEntry(string Header, System.Windows.Input.IComma
     public Avalonia.Controls.MenuItemToggleType ToggleType =>
         Command is not null && Header != "Nouvelle section…" ? Avalonia.Controls.MenuItemToggleType.Radio : Avalonia.Controls.MenuItemToggleType.None;
 }
+
+

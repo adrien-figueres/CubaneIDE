@@ -24,21 +24,23 @@ public static class FileSearch
             ct.ThrowIfCancellationRequested();
             var dir = pending.Pop();
 
-            string[] files, subdirs;
+            string[] files;
             try
             {
                 files = Directory.GetFiles(dir);
-                subdirs = Directory.GetDirectories(dir);
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
             {
                 continue; // dossier inaccessible : ignoré
             }
 
-            foreach (var file in files.Order(StringComparer.OrdinalIgnoreCase))
+            var prefix = dir == root ? "" : Path.GetRelativePath(root, dir) + Path.DirectorySeparatorChar;
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            foreach (var file in files)
             {
-                var relative = Path.GetRelativePath(root, file);
-                if (terms.All(t => relative.Contains(t, StringComparison.OrdinalIgnoreCase)))
+                ct.ThrowIfCancellationRequested();
+                var relative = string.Concat(prefix, Path.GetFileName(file.AsSpan()));
+                if (Matches(relative, terms))
                 {
                     yield return file;
                     if (++count >= maxResults)
@@ -46,11 +48,28 @@ public static class FileSearch
                 }
             }
 
-            foreach (var sub in subdirs.OrderDescending(StringComparer.OrdinalIgnoreCase))
+            try
             {
-                if (!DefaultExcludedDirectories.Contains(Path.GetFileName(sub)))
-                    pending.Push(sub);
+                // Ne pas suivre les liens ou jonctions qui peuvent remonter vers un parent.
+                var subdirs = new DirectoryInfo(dir).GetDirectories();
+                Array.Sort(subdirs, static (a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));
+                for (int i = subdirs.Length - 1; i >= 0; i--)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var sub = subdirs[i];
+                    if (DefaultExcludedDirectories.Contains(sub.Name)) continue;
+                    if ((sub.Attributes & FileAttributes.ReparsePoint) != 0 && sub.LinkTarget is not null) continue;
+                    pending.Push(Path.Combine(dir, sub.Name));
+                }
             }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) { continue; }
         }
+    }
+
+    private static bool Matches(string path, string[] terms)
+    {
+        foreach (var term in terms)
+            if (!path.Contains(term, StringComparison.OrdinalIgnoreCase)) return false;
+        return true;
     }
 }
