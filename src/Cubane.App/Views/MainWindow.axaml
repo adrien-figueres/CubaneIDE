@@ -417,6 +417,9 @@
     </Border>
 
     <Panel x:Name="WorkspaceHost" Background="{DynamicResource CubaneRailBrush}">
+    <DockPanel>
+    <!-- Agents qui travaillent en même temps : volet affiché automatiquement à droite (voir AgentRosterViewModel). -->
+    <views:AgentRosterView DockPanel.Dock="Right" Width="290" DataContext="{Binding Agents.Roster}" IsVisible="{Binding IsVisible}" />
     <Grid x:Name="MainGrid" ColumnDefinitions="0,300,4,420,4,*">
       <!-- Panneau latéral -->
       <!-- Navigation permanente des conversations, indépendante des outils centraux. -->
@@ -570,7 +573,7 @@
                           </MenuItem>
                         </ContextMenu>
                       </Border.ContextMenu>
-                      <Grid ColumnDefinitions="Auto,22,*,Auto">
+                      <Grid ColumnDefinitions="Auto,22,*,Auto,Auto">
                         <CheckBox Classes="conversationcheck" Margin="2,0,0,0"
                                   IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsConversationSelectionMode}"
                                   IsEnabled="{Binding HasConversations}" IsChecked="{Binding ConversationSelectionState, Mode=OneWay}"
@@ -618,6 +621,11 @@
                             <TextBlock Text="{Binding NavigationCountText}" FontSize="10.5" Classes="muted" />
                           </StackPanel>
                         </Border>
+                        <Button Grid.Column="4" Classes="treeaction rowaction" Margin="0,0,2,0"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSessionInProjectCommand}" CommandParameter="{Binding}"
+                                ToolTip.Tip="{Binding NewConversationToolTip}" AutomationProperties.Name="{Binding NewConversationToolTip}">
+                          <Path Classes="icon small" Data="{StaticResource IconPlus}" />
+                        </Button>
                       </Grid>
                     </Border>
                     <Border Margin="4,0,4,6" IsVisible="{Binding ShowSessions}">
@@ -773,7 +781,7 @@
                                   </MenuItem>
                                 </ContextMenu>
                               </Border.ContextMenu>
-                              <Grid ColumnDefinitions="Auto,Auto,*,16">
+                              <Grid ColumnDefinitions="Auto,Auto,*,16,Auto">
                                 <Panel Grid.Column="1" Width="18" IsVisible="{Binding HasChildren}">
                                   <Button Classes="treeaction" IsVisible="{Binding HasChildren}" Width="18"
                                           Command="{Binding ToggleExpandedCommand}" ToolTip.Tip="Déplier ou replier les conversations enfants"
@@ -818,6 +826,11 @@
                                 <Ellipse Grid.Column="3" Classes="completion" Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center"
                                          Stroke="{DynamicResource CubaneCompletionBrush}" StrokeThickness="2" IsVisible="{Binding IsCompleted}"
                                          ToolTip.Tip="{Binding CompletionLabel}" />
+                                <Button Grid.Column="4" Classes="treeaction rowaction" Width="22" Margin="0,0,2,0" VerticalAlignment="Center"
+                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteProjectSessionCommand}" CommandParameter="{Binding}"
+                                        ToolTip.Tip="Supprimer la conversation…" AutomationProperties.Name="{Binding Title, StringFormat='Supprimer la conversation {0}'}">
+                                  <Path Classes="icon small" Data="{StaticResource IconTrash}" />
+                                </Button>
                               </Grid>
                             </Border>
                             <!-- Réponse terminée à lire : encadré fin et atténué, plus discret que la conversation ouverte. -->
@@ -1191,6 +1204,7 @@
         </DockPanel>
       </Grid>
     </Grid>
+    </DockPanel>
     </Panel>
   </DockPanel>
   </Border>

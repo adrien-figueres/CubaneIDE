@@ -57,6 +57,8 @@ public class AgentWorkTests
         Assert.Equal(AgentWorkState.Running, a.State);
         Assert.Equal(2, a.Actions);
         Assert.Equal("Grep · Style", a.LastAction);
+        Assert.Equal("...", a.Prompt);
+        Assert.Equal(["Read · a.cs", "Grep · Style"], a.RecentActions);
         Assert.Equal(AgentWorkState.Completed, running.SubAgents[1].State);
         Assert.Equal("Usage général", running.SubAgents[1].Detail);
         Assert.Equal(1, running.RunningSubAgents);
@@ -183,5 +185,25 @@ public class AgentWorkTests
         Assert.Equal("Sous-agent", Assert.Single(work.SubAgents).Title);
         Assert.Empty(work.Todos);
         Assert.Equal(string.Empty, AgentWorkSnapshot.Empty.Summary);
+    }
+
+    [Fact]
+    public void CurrentTurn_ReturnsLastPromptAndMainAgentActionsOnly()
+    {
+        Assert.Null(AgentWork.CurrentTurn([]).Prompt);
+        Assert.Empty(AgentWork.CurrentTurn([]).Actions);
+        var events = new List<AgentEvent>
+        {
+            new UserPromptEvent("ancienne"),
+            new ToolCallEvent("o", "Read", "vieux.cs", "{}"),
+            new UserPromptEvent("Corrige le build"),
+            new ToolCallEvent("m1", "Read", "a.cs", "{}"),
+            new ToolCallEvent("s1", "Grep", "x", "{}") { ParentToolUseId = "A" },
+            new ToolCallEvent("m2", "Bash", "dotnet build", "{}"),
+        };
+        var (prompt, actions) = AgentWork.CurrentTurn(events);
+        Assert.Equal("Corrige le build", prompt);
+        Assert.Equal(["Read · a.cs", "Bash · dotnet build"], actions);
+        Assert.Equal(["Bash · dotnet build"], AgentWork.CurrentTurn(events, max: 1).Actions);
     }
 }

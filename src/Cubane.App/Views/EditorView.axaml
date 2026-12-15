@@ -7,7 +7,7 @@
              x:Class="Cubane.App.Views.EditorView"
              x:DataType="vm:DocumentViewModel">
   <DockPanel>
-    <Button x:Name="MarkdownMode" DockPanel.Dock="Top" Content="Lire le Markdown" IsVisible="False" Click="OnMarkdownModeClick" HorizontalAlignment="Left" Margin="8,4" />
+    <views:MarkdownModeSwitch x:Name="MarkdownMode" DockPanel.Dock="Top" IsVisible="False" Margin="8,4" />
     <!-- Avertissement de modification externe -->
     <Border DockPanel.Dock="Top" IsVisible="{Binding HasDiskWarning}" Background="{DynamicResource CubaneWarningBrush}" Padding="10,6">
       <Grid ColumnDefinitions="*,Auto">

@@ -176,6 +176,34 @@
   <Style Selector="Button.rail:disabled Path">
     <Setter Property="Opacity" Value="0.35" />
   </Style>
+  <!-- Bouton segmenté (ex. Lire / Modifier le Markdown) : segments accolés, le segment actif est mis en avant. -->
+  <Style Selector="Border.segmented">
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="ToggleButton.segment">
+    <Setter Property="Padding" Value="9,4" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.segment.last">
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.segment:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.segment:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CubaneCurrentThreadBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.segment:checked Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource CubaneCompletionBrush}" />
+  </Style>
   <Style Selector="Path.icon">
     <Setter Property="Width" Value="20" />
     <Setter Property="Height" Value="20" />
@@ -390,6 +418,13 @@
     <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <!-- Actions rapides de la liste (nouvelle conversation, poubelle) : discrètes, nettes au survol de la ligne. -->
+  <Style Selector="Button.rowaction">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="Border.projectheading:pointerover Button.rowaction, Border.conversationrow:pointerover Button.rowaction, Button.rowaction:focus-visible">
+    <Setter Property="Opacity" Value="1" />
   </Style>
   <Style Selector="Button.treeaction:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />

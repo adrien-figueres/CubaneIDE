@@ -44,6 +44,12 @@ public sealed record AgentConfigurationFile(string ProviderId, string ProviderNa
     }
 }
 
+/// <summary>Fichier d'instructions proposé en raccourci, existant ou à créer.</summary>
+public sealed record InstructionShortcut(AgentConfigurationFile File, string Path, bool Exists)
+{
+    public string Name => System.IO.Path.GetFileName(Path);
+}
+
 public static class AgentConfigurationCatalog
 {
     public const string ClaudeMemory = "https://code.claude.com/docs/en/memory";
@@ -74,6 +80,34 @@ public static class AgentConfigurationCatalog
         new("gemini", "Gemini CLI", "GEMINI.md", AgentFileScope.User, AgentFileKind.Instructions, "Instructions personnelles pour tous les projets.", GeminiMemory),
         new("gemini", "Gemini CLI", "settings.json", AgentFileScope.User, AgentFileKind.Json, "Réglages personnels de Gemini CLI.", GeminiSettings),
     ];
+
+    /// <summary>
+    /// Raccourcis de la zone de saisie vers les fichiers d'instructions du dossier de travail : ceux de l'agent choisi
+    /// (le premier est toujours proposé, à créer s'il manque), puis ceux des autres agents déjà présents dans le dossier
+    /// (un AGENTS.md partagé, par exemple). Aucune écriture : <paramref name="fileExists"/> sert seulement à la lecture.
+    /// </summary>
+    public static IReadOnlyList<InstructionShortcut> InstructionShortcuts(string providerId, string? projectDirectory, Func<string, bool> fileExists)
+    {
+        if (string.IsNullOrWhiteSpace(projectDirectory)) return [];
+        var result = new List<InstructionShortcut>();
+        var seen = new HashSet<string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+        var instructions = Files.Where(f => f.Scope == AgentFileScope.Project && f.Kind == AgentFileKind.Instructions).ToList();
+        var own = instructions.Where(f => f.ProviderId == providerId).ToList();
+        for (var i = 0; i < own.Count; i++)
+        {
+            var path = own[i].ResolvePath(projectDirectory, string.Empty);
+            var exists = fileExists(path);
+            if ((i == 0 || exists) && seen.Add(path))
+                result.Add(new InstructionShortcut(own[i], path, exists));
+        }
+        foreach (var file in instructions.Where(f => f.ProviderId != providerId))
+        {
+            var path = file.ResolvePath(projectDirectory, string.Empty);
+            if (fileExists(path) && seen.Add(path))
+                result.Add(new InstructionShortcut(file, path, true));
+        }
+        return result;
+    }
 
     public static string Guidance(string providerId) => providerId switch
     {

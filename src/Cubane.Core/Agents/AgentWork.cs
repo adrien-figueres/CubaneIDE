@@ -39,6 +39,12 @@ public sealed record AgentWorkItem(
     string? LastAction = null)
 {
     public bool IsActive => State is AgentWorkState.Running or AgentWorkState.Detached;
+
+    /// <summary>Consigne confiée au sous-agent (champ « prompt » de l'appel), si la CLI la transmet.</summary>
+    public string? Prompt { get; init; }
+
+    /// <summary>Dernières actions observées (les plus récentes en dernier), au plus <see cref="AgentWork.RecentActionLimit"/>.</summary>
+    public IReadOnlyList<string> RecentActions { get; init; } = [];
 }
 
 /// <summary>Travaux d'une session : sous-agents et commandes du dernier tour, liste de tâches la plus récente.</summary>
@@ -93,6 +99,23 @@ public static partial class AgentWork
 {
     private static readonly HashSet<string> SubAgentTools = new(StringComparer.Ordinal) { "Agent", "Task" };
     private static readonly HashSet<string> StopTools = new(StringComparer.Ordinal) { "KillShell", "KillBash", "TaskStop" };
+
+    /// <summary>Nombre d'actions récentes conservées pour montrer sur quoi travaille un agent.</summary>
+    public const int RecentActionLimit = 12;
+
+    /// <summary>
+    /// Ce que fait l'agent principal dans le dernier tour : sa demande et ses dernières actions (hors sous-agents),
+    /// les plus récentes en dernier. Demande nulle si la session n'a encore reçu aucun message.
+    /// </summary>
+    public static (string? Prompt, IReadOnlyList<string> Actions) CurrentTurn(IReadOnlyList<AgentEvent> events, int max = RecentActionLimit)
+    {
+        var start = -1;
+        for (var i = events.Count - 1; i >= 0; i--)
+            if (events[i] is UserPromptEvent) { start = i; break; }
+        if (start < 0) return (null, []);
+        var actions = events.Skip(start + 1).OfType<ToolCallEvent>().Where(c => c.ParentToolUseId is null).Select(Describe).ToList();
+        return (((UserPromptEvent)events[start]).Text, actions.Skip(Math.Max(0, actions.Count - max)).ToList());
+    }
 
     /// <param name="events">Événements de la session, dans l'ordre.</param>
     /// <param name="turnRunning">Vrai si un tour est en cours : un travail sans résultat est alors « en cours », sinon arrêté.</param>
@@ -161,7 +184,11 @@ public static partial class AgentWork
                 subAgents.Add(new AgentWorkItem(call.Id, AgentWorkKind.SubAgent, title,
                     type is null ? null : type == "general-purpose" ? "Usage général" : type,
                     state, call.Time, result is null || background ? null : result.Time, children.Count,
-                    last is null ? null : Describe(last)));
+                    last is null ? null : Describe(last))
+                {
+                    Prompt = Str(root, "prompt"),
+                    RecentActions = children.Skip(Math.Max(0, children.Count - RecentActionLimit)).Select(Describe).ToList(),
+                });
             }
             else if (call.Name == "Bash" && Bool(root, "run_in_background"))
             {

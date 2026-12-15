@@ -10,6 +10,18 @@ using Cubane.Core.Workspace;
 namespace Cubane.App.ViewModels;
 
 /// <summary>Fournisseur affiché dans la liste, avec le résultat de sa dernière détection.</summary>
+/// <summary>Raccourci de la zone de saisie vers un fichier d'instructions (existant, ou à créer s'il manque).</summary>
+public sealed class InstructionShortcutViewModel(Cubane.Core.Agents.Configuration.InstructionShortcut shortcut)
+{
+    public Cubane.Core.Agents.Configuration.InstructionShortcut Shortcut { get; } = shortcut;
+    public string Name => Shortcut.Name;
+    public bool Exists => Shortcut.Exists;
+    public bool IsMissing => !Shortcut.Exists;
+    public string ToolTip => string.Join(Environment.NewLine,
+        Shortcut.Exists ? $"Ouvrir {Shortcut.Name} ({Shortcut.File.ProviderName})" : $"Créer {Shortcut.Name} pour {Shortcut.File.ProviderName}",
+        Shortcut.File.Purpose, Shortcut.Path);
+}
+
 public partial class ProviderItemViewModel(IAgentProvider provider) : ObservableObject
 {
     [ObservableProperty] private ProviderDetection? _detection;
@@ -991,6 +1003,7 @@ public partial class AgentPanelViewModel : ObservableObject
         }
         UpdatePermissionModes();
         LoadModelChoices();
+        RefreshInstructionShortcuts();
         OnPropertyChanged(nameof(SupportsAllowedTools));
         if (!_loadingSession && CurrentSession is not null && CurrentSession.Provider.Id != value?.Provider.Id)
             BeginNewSession();
@@ -1108,6 +1121,7 @@ public partial class AgentPanelViewModel : ObservableObject
 
     partial void OnWorkingDirectoryChanged(string? value)
     {
+        RefreshInstructionShortcuts();
         RefreshSessionList();
         OnPropertyChanged(nameof(ProjectName));
         NotifyState();
@@ -1542,10 +1556,67 @@ public partial class AgentPanelViewModel : ObservableObject
         SessionsChanged?.Invoke();
     }
 
+    // ───────────── Raccourcis vers les fichiers d'instructions (CLAUDE.md, AGENTS.md…) ─────────────
+
+    /// <summary>Fichiers d'instructions du dossier de travail pour l'agent choisi, en haut à droite de la saisie.</summary>
+    public ObservableCollection<InstructionShortcutViewModel> InstructionShortcuts { get; } = [];
+    public bool HasInstructionShortcuts => InstructionShortcuts.Count > 0;
+
+    /// <summary>Ouvre un fichier dans l'éditeur de code (fourni par la fenêtre principale).</summary>
+    public Func<string, Task>? OpenFileInEditor { get; set; }
+
+    private void RefreshInstructionShortcuts()
+    {
+        var providerId = SelectedProvider?.Provider.Id;
+        var shortcuts = providerId is null ? []
+            : Cubane.Core.Agents.Configuration.AgentConfigurationCatalog.InstructionShortcuts(providerId, WorkingDirectory, File.Exists);
+        if (shortcuts.Select(s => (s.Path, s.Exists)).SequenceEqual(InstructionShortcuts.Select(s => (s.Shortcut.Path, s.Shortcut.Exists))))
+            return;
+        InstructionShortcuts.Clear();
+        foreach (var shortcut in shortcuts)
+            InstructionShortcuts.Add(new InstructionShortcutViewModel(shortcut));
+        OnPropertyChanged(nameof(HasInstructionShortcuts));
+    }
+
+    [RelayCommand]
+    private async Task OpenInstructionShortcut(InstructionShortcutViewModel? item)
+    {
+        if (item is null || OpenFileInEditor is null) return;
+        var path = item.Shortcut.Path;
+        if (!File.Exists(path))
+        {
+            var folder = Path.GetDirectoryName(path) ?? string.Empty;
+            if (!await _dialogs.ConfirmAsync($"Créer {item.Name}",
+                    string.Join(Environment.NewLine, $"{item.Name} n'existe pas encore dans ce dossier :", folder, string.Empty,
+                        item.Shortcut.File.Purpose, string.Empty) + Environment.NewLine +
+                    "Cubane va créer le fichier avec un modèle à compléter, puis l'ouvrir dans l'éditeur.", "Créer"))
+                return;
+            try
+            {
+                Directory.CreateDirectory(folder);
+                // CreateNew : jamais d'écrasement, même si le fichier vient d'apparaître.
+                await using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+                await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false));
+                await writer.WriteAsync(item.Shortcut.File.Template);
+            }
+            catch (IOException) when (File.Exists(path)) { /* créé entre-temps : on ouvre celui-là */ }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                await _dialogs.ShowMessageAsync($"Créer {item.Name}", $"Impossible de créer le fichier : {e.Message}");
+                return;
+            }
+            RefreshInstructionShortcuts();
+        }
+        await OpenFileInEditor(path);
+    }
+
     // ───────────── Suivi des sous-agents, tâches et commandes en arrière-plan ─────────────
 
     /// <summary>Travaux lancés par l'agent dans la session affichée (volet au-dessus de la saisie).</summary>
     public AgentWorkViewModel Work { get; } = new();
+
+    /// <summary>Volet « Agents » à droite de la fenêtre : agents qui travaillent en même temps (sessions et sous-agents).</summary>
+    public AgentRosterViewModel Roster { get; } = new();
 
     /// <summary>Sessions chargées dont un tour tourne ou qui ont lancé des travaux (vue « Activité des agents »).</summary>
     public ObservableCollection<SessionWorkViewModel> WorkSessions { get; } = [];
@@ -1598,6 +1669,19 @@ public partial class AgentPanelViewModel : ObservableObject
         }
         while (WorkSessions.Count > shown.Count)
             WorkSessions.RemoveAt(WorkSessions.Count - 1);
+        Roster.OpenSession ??= id => OpenSession(id);
+        Roster.Update(_live.Values
+            .Select(session =>
+            {
+                var snapshot = session == current ? Work.Snapshot : WorkSessions.FirstOrDefault(w => w.SessionId == session.Record.Id)?.Work.Snapshot ?? AgentWorkSnapshot.Empty;
+                var (prompt, actions) = session.IsBusy ? AgentWork.CurrentTurn(session.Record.Events) : (null, []);
+                return new AgentRosterViewModel.Source(session.Record.Id, session.Record.Title, ContextName(session.Record),
+                    session.Provider.DisplayName, Cubane.Core.Settings.AgentSettingsRules.LabelColorOf(_settings, session.Provider.Id),
+                    session.IsBusy, snapshot, prompt, actions);
+            })
+            .Where(s => s.IsRunning || s.Work.RunningSubAgents > 0)
+            .OrderByDescending(s => s.SessionId == current?.Record.Id)
+            .ToList());
         OnPropertyChanged(nameof(HasNoWorkSessions));
         OnPropertyChanged(nameof(RunningSubAgents));
         OnPropertyChanged(nameof(RunningText));
@@ -1893,6 +1977,7 @@ public partial class AgentPanelViewModel : ObservableObject
     private void OnBusyChanged()
     {
         IsBusy = CurrentSession?.IsBusy == true;
+        if (!IsBusy) RefreshInstructionShortcuts(); // l'agent a pu créer ou supprimer un fichier d'instructions
         UpdateActivityTimer();
         {
             RefreshSessionList();

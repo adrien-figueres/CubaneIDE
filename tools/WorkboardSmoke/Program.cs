@@ -301,7 +301,9 @@ internal static class Program
             Check(Grid.GetColumn(window.FindControl<Grid>("RightPanel")!) < Grid.GetColumn(window.FindControl<Grid>("EditorGrid")!), "Fil à gauche du code");
             using (var bitmap = new RenderTargetBitmap(new PixelSize(1280, 900))) { bitmap.Render(window); bitmap.Save("artifacts/sidebar-code-right.png", PngBitmapEncoderOptions.Default); }
             var editor = window.GetVisualDescendants().OfType<EditorView>().First(v => v.DataContext == vm.ActiveDocument);
-            editor.FindControl<Button>("MarkdownMode")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            // Segment « Lire » (œil) du bouton segmenté Lire / Modifier.
+            editor.FindControl<MarkdownModeSwitch>("MarkdownMode")!.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().First()
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             vm.IsCodeExpanded = true; Layout(1280);
             Check(sidebar.IsVisible && editor.FindControl<ScrollViewer>("MarkdownPreview")!.IsVisible, "Lecture Markdown avec navigation conservée");
             Check(vm.Projects.Sum(p => p.Sessions.Count) == 3, "Historique conservé");

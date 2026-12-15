@@ -23,6 +23,7 @@ public partial class EditorView : UserControl
     public EditorView()
     {
         InitializeComponent();
+        MarkdownMode.ModeChanged += OnMarkdownModeChanged;
         Editor.TextArea.Caret.PositionChanged += (_, _) => UpdateCaret();
         Editor.TextChanged += (_, _) =>
         {
@@ -98,20 +99,19 @@ public partial class EditorView : UserControl
             MarkdownMode.IsVisible = extension?.Equals(".md", StringComparison.OrdinalIgnoreCase) == true || extension?.Equals(".markdown", StringComparison.OrdinalIgnoreCase) == true;
             MarkdownPreview.IsVisible = false;
             Editor.IsEnabled = true;
-            MarkdownMode.Content = "Lire le Markdown";
+            MarkdownMode.IsReading = false;
         }
         // Le document est lié par binding : on attend qu'il soit appliqué avant de restaurer le curseur.
         Dispatcher.UIThread.Post(ApplyDocument, DispatcherPriority.Loaded);
     }
 
-    private void OnMarkdownModeClick(object? sender, RoutedEventArgs e)
+    private void OnMarkdownModeChanged(bool reading)
     {
         if (DataContext is not DocumentViewModel document) return;
-        MarkdownPreview.IsVisible = !MarkdownPreview.IsVisible;
+        MarkdownPreview.IsVisible = reading;
         MarkdownContent.Markdown = document.Document.Text;
         MarkdownPreview.ZIndex = 10;
-        Editor.IsEnabled = !MarkdownPreview.IsVisible;
-        MarkdownMode.Content = MarkdownPreview.IsVisible ? "Modifier le Markdown" : "Lire le Markdown";
+        Editor.IsEnabled = !reading;
     }
 
     public void FocusEditor()

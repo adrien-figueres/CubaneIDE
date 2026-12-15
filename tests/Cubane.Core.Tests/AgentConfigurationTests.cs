@@ -159,4 +159,24 @@ public class AgentConfigurationTests
         Assert.DoesNotContain("Tests", content);
         Assert.DoesNotContain("dotnet", content);
     }
+
+    [Fact]
+    public void InstructionShortcuts_OwnPrimaryAlways_OthersOnlyWhenPresent()
+    {
+        var root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "cubane-shortcuts"));
+        string P(string rel) => Path.GetFullPath(Path.Combine(root, rel));
+        var present = new HashSet<string> { P("AGENTS.md"), P("CLAUDE.local.md") };
+
+        var claude = AgentConfigurationCatalog.InstructionShortcuts("claude-code", root, present.Contains);
+        Assert.Equal(["CLAUDE.md", "CLAUDE.local.md", "AGENTS.md"], claude.Select(s => s.Name));
+        Assert.False(claude[0].Exists);
+        Assert.True(claude[1].Exists);
+        Assert.Equal("codex", claude[2].File.ProviderId);
+
+        var codex = AgentConfigurationCatalog.InstructionShortcuts("codex", root, present.Contains);
+        Assert.Equal(["AGENTS.md", "CLAUDE.local.md"], codex.Select(s => s.Name));
+        Assert.True(codex[0].Exists);
+
+        Assert.Empty(AgentConfigurationCatalog.InstructionShortcuts("claude-code", null, _ => true));
+    }
 }

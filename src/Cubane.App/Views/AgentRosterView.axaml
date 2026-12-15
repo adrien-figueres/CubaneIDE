@@ -1,0 +1,123 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cubane.App.ViewModels"
+             x:Class="Cubane.App.Views.AgentRosterView"
+             x:DataType="vm:AgentRosterViewModel"
+             AutomationProperties.Name="Agents en cours">
+  <UserControl.Styles>
+    <Style Selector="Button.rosteritem">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="9,7" />
+      <Setter Property="Margin" Value="0,1" />
+    </Style>
+    <Style Selector="Button.rosteritem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+    </Style>
+    <Style Selector="Button.rosteritem.selected">
+      <Setter Property="Background" Value="{DynamicResource CubaneCurrentThreadBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneCompletionBrush}" />
+    </Style>
+    <Style Selector="Button.rosteritem.subagent">
+      <Setter Property="Margin" Value="14,1,0,1" />
+    </Style>
+    <Style Selector="Ellipse.rosterdot">
+      <Setter Property="Fill" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <Style Selector="Ellipse.rosterdot.active">
+      <Setter Property="Fill" Value="{DynamicResource CubaneAccentBrush}" />
+      <Style.Animations>
+        <Animation Duration="0:0:0.9" IterationCount="INFINITE" PlaybackDirection="Alternate">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.3" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="TextBlock.rostermuted">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Margin="4,0,8,0" Background="{DynamicResource CubanePanelBrush}" CornerRadius="16" ClipToBounds="True"
+          BorderThickness="1" BorderBrush="{DynamicResource CubaneBorderBrush}">
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+      <!-- En-tête -->
+      <Grid ColumnDefinitions="*,Auto" Margin="14,10,8,6">
+        <TextBlock Text="{Binding Header}" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="treeaction" Command="{Binding CloseCommand}"
+                ToolTip.Tip="Masquer le volet (il revient si un autre agent se met à travailler)"
+                AutomationProperties.Name="Masquer le volet des agents">
+          <TextBlock Text="✕" FontSize="11" />
+        </Button>
+      </Grid>
+
+      <!-- Liste des agents -->
+      <ScrollViewer Grid.Row="1" Padding="8,0,8,6">
+        <ItemsControl ItemsSource="{Binding Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AgentRosterItemViewModel">
+              <Button Classes="rosteritem" Classes.selected="{Binding IsSelected}" Classes.subagent="{Binding IsSubAgent}"
+                      Command="{Binding $parent[UserControl].((vm:AgentRosterViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
+                      ToolTip.Tip="Voir sur quoi travaille cet agent" AutomationProperties.Name="{Binding AccessibleName}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+                  <Ellipse Classes="rosterdot" Classes.active="{Binding IsActive}" Width="7" Height="7" Margin="0,6,8,0" VerticalAlignment="Top" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                  <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,3,0,0">
+                    <Border Background="{Binding BadgeBrush}" CornerRadius="6" Padding="5,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Badge}" Foreground="{Binding BadgeTextBrush}" FontSize="10.5" FontWeight="SemiBold" LineHeight="15" />
+                    </Border>
+                    <TextBlock Classes="rostermuted" Text="{Binding StateText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <TextBlock Grid.Row="2" Grid.Column="1" Classes="rostermuted" Text="{Binding LastAction}" IsVisible="{Binding HasLastAction}"
+                             TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <!-- Détail de l'agent choisi : sur quoi il travaille -->
+      <Border Grid.Row="2" Height="1" Background="{DynamicResource CubaneBorderBrush}" IsVisible="{Binding HasSelection}" />
+      <ScrollViewer Grid.Row="3" MaxHeight="420" IsVisible="{Binding HasSelection}" Padding="14,10,12,12">
+        <ContentControl Content="{Binding Selected}">
+          <ContentControl.ContentTemplate>
+            <DataTemplate x:DataType="vm:AgentRosterItemViewModel">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="rostermuted" Text="{Binding KindText}" />
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Classes="rostermuted" Text="{Binding Context}" TextWrapping="Wrap" />
+                <TextBlock Classes="rostermuted" Text="{Binding StateText}" />
+
+                <TextBlock Text="Tâche en cours" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" IsVisible="{Binding HasCurrentTodo}" />
+                <TextBlock Text="{Binding CurrentTodo}" TextWrapping="Wrap" FontSize="12" IsVisible="{Binding HasCurrentTodo}" />
+
+                <TextBlock Text="Consigne" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" IsVisible="{Binding HasTask}" />
+                <SelectableTextBlock Text="{Binding Task}" TextWrapping="Wrap" FontSize="12" IsVisible="{Binding HasTask}" />
+
+                <TextBlock Text="Dernières actions" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,0" IsVisible="{Binding HasRecentActions}" />
+                <ItemsControl ItemsSource="{Binding RecentActions}" IsVisible="{Binding HasRecentActions}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Text="{Binding}" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,1" ToolTip.Tip="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="rostermuted" Text="Aucune action pour l'instant." IsVisible="{Binding !HasRecentActions}" />
+
+                <Button Content="Ouvrir la conversation" Margin="0,6,0,0" HorizontalAlignment="Left"
+                        Command="{Binding $parent[UserControl].((vm:AgentRosterViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}"
+                        ToolTip.Tip="Afficher la conversation de cet agent (ou celle qui a lancé le sous-agent)" />
+              </StackPanel>
+            </DataTemplate>
+          </ContentControl.ContentTemplate>
+        </ContentControl>
+      </ScrollViewer>
+    </Grid>
+  </Border>
+</UserControl>

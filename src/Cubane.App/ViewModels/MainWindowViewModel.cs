@@ -100,6 +100,7 @@ public partial class MainWindowViewModel : ViewModelBase
         SectionStore = new ConversationSectionStore(ConversationSectionStore.DefaultPath(store.Directory));
         Agents.ExportRequested += id => _ = ExportCurrentConversationAsync(id);
         Agents.SectionPathOf = SectionPathOf;
+        Agents.OpenFileInEditor = path => OpenFileAsync(path);
 
         // Recherche périodique facultative des mises à jour des CLI d'agents (désactivée par défaut, ADR 0010).
         CliUpdates = new Cubane.App.Services.AgentCliUpdateService(settings, store.Directory, SaveSettingsSoon, message => StatusMessage = message);
@@ -1345,6 +1346,12 @@ public partial class MainWindowViewModel : ViewModelBase
         if (ActiveDocument == doc || ActiveDocument is null)
             ActiveDocument = Documents.Count == 0 ? null : Documents[Math.Clamp(index, 0, Documents.Count - 1)];
         DocumentsChanged();
+        // Dernier onglet fermé : la partie code se referme, sauf si le terminal, l'aperçu ou la boîte à outils y restent affichés.
+        if (Documents.Count == 0 && !IsTerminalVisible && !IsPreviewVisible && !IsToolboxVisible)
+        {
+            IsCodeExpanded = false;
+            IsCodePanelVisible = false;
+        }
     }
 
     private async Task<bool> ConfirmCloseAsync(DocumentViewModel doc)

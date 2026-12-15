@@ -35,7 +35,7 @@ public sealed class AgentConfigurationWindow : Window
         FontFamily = new FontFamily("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"), FontSize = 14, IsReadOnly = true };
     private readonly MarkdownView _markdown = new() { Margin = new Thickness(24), MaxWidth = 900 };
     private readonly ScrollViewer _markdownScroll = new() { IsVisible = false };
-    private readonly Button _readMarkdown = new() { Content = "Lire le Markdown", IsVisible = false };
+    private readonly MarkdownModeSwitch _readMarkdown = new() { IsVisible = false, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
     private readonly Button _save = new() { Content = "Enregistrer ce fichier…", IsEnabled = false };
     private readonly Button _choose = new() { Content = "Choisir un dossier…" };
     private readonly Button _reload = new() { Content = "Recharger" };
@@ -76,7 +76,7 @@ public sealed class AgentConfigurationWindow : Window
             catch (Exception ex) when (ex is not OutOfMemoryException) { await _dialogs.ShowMessageAsync("Documentation indisponible", ex.Message); }
         };
         var actions = new WrapPanel { Orientation = Orientation.Horizontal };
-        foreach (var button in new[] { _readMarkdown, docs, _reload, _template, _claudeDirectory }) { button.Margin = new(0,0,8,4); actions.Children.Add(button); }
+        foreach (var button in new Control[] { _readMarkdown, docs, _reload, _template, _claudeDirectory }) { button.Margin = new(0,0,8,4); actions.Children.Add(button); }
         top.Children.Add(actions);
         top.Children.Add(BuildWizard());
         top.Children.Add(new TextBlock { Text = "Documentation vérifiée le 04/12/2026. Chemins du profil natif de Cubane (profils WSL distincts). Pour vérifier la prise en compte, ouvrez une nouvelle conversation après l’enregistrement. Les options de modèle et d’autorisation envoyées par Cubane peuvent être prioritaires sur ces fichiers.", TextWrapping = TextWrapping.Wrap, FontSize = 12 });
@@ -87,12 +87,11 @@ public sealed class AgentConfigurationWindow : Window
         _markdownScroll.Content = _markdown;
         var editing = new Panel(); editing.Children.Add(_editor); editing.Children.Add(_markdownScroll);
         Grid.SetRow(editing, 1); body.Children.Add(editing);
-        _readMarkdown.Click += (_, _) =>
+        _readMarkdown.ModeChanged += reading =>
         {
-            _markdownScroll.IsVisible = !_markdownScroll.IsVisible;
+            _markdownScroll.IsVisible = reading;
             _markdown.Markdown = _editor.Text ?? "";
-            _readMarkdown.Content = _markdownScroll.IsVisible ? "Modifier le Markdown" : "Lire le Markdown";
-            _editor.IsVisible = !_markdownScroll.IsVisible;
+            _editor.IsVisible = !reading;
         };
         Grid.SetRow(_status, 2); body.Children.Add(_status);
         var close = new Button { Content = "Fermer" };
@@ -212,7 +211,7 @@ public sealed class AgentConfigurationWindow : Window
         _active = null; _loading = true; _editor.Text = ""; _editor.IsReadOnly = true;
         _markdownScroll.IsVisible = false;
         _editor.IsVisible = true;
-        _readMarkdown.Content = "Lire le Markdown";
+        _readMarkdown.IsReading = false;
         _readMarkdown.IsVisible = Path.GetExtension(definition.RelativePath).Equals(".md", StringComparison.OrdinalIgnoreCase);
         _wizard.IsVisible = definition.Kind == AgentFileKind.Instructions;
         _template.IsVisible = definition.Kind != AgentFileKind.Text;

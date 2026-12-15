@@ -75,6 +75,10 @@
       <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
       <Setter Property="BorderThickness" Value="{DynamicResource CubaneBubbleOutline}" />
     </Style>
+    <!-- Raccourci vers un fichier d'instructions absent : atténué, il propose de le créer. -->
+    <Style Selector="Button.instructionshortcut.missing">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
     <Style Selector="Border.assistantbubble">
       <Setter Property="CornerRadius" Value="5,16,16,16" />
       <Setter Property="Padding" Value="18,14" />
@@ -748,6 +752,25 @@
           <DockPanel>
           <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CubaneBorderBrush}" Margin="0,0,0,10">
         <!-- Projet et fournisseur (choisis avant d'écrire, comme « Start from scratch / This PC ») -->
+        <DockPanel>
+        <!-- Raccourcis vers les fichiers d'instructions du dossier (CLAUDE.md, AGENTS.md…) selon l'agent choisi. -->
+        <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding InstructionShortcuts}" IsVisible="{Binding HasInstructionShortcuts}"
+                      VerticalAlignment="Top" Margin="8,0,0,8">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:InstructionShortcutViewModel">
+              <Button Classes="quiet instructionshortcut" Classes.missing="{Binding IsMissing}" Padding="6,3"
+                      Command="{Binding $parent[UserControl].((vm:AgentPanelViewModel)DataContext).OpenInstructionShortcutCommand}" CommandParameter="{Binding}"
+                      ToolTip.Tip="{Binding ToolTip}" AutomationProperties.Name="{Binding ToolTip}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <Path Classes="icon small" Data="{StaticResource IconFilePlus}" IsVisible="{Binding IsMissing}" />
+                  <Path Classes="icon small" Data="{StaticResource IconFiles}" IsVisible="{Binding Exists}" />
+                  <TextBlock Text="{Binding Name}" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <WrapPanel Margin="0,0,0,8">
           <ComboBox x:Name="ProjectChip" Classes="chip" MaxWidth="280" IsVisible="{Binding HasNoMessages}"
                     ItemsSource="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Projects}"
@@ -771,6 +794,7 @@
             </ComboBox.ItemTemplate>
           </ComboBox>
         </WrapPanel>
+        </DockPanel>
           </Border>
           <Grid RowDefinitions="Auto,*,Auto">
             <ItemsControl ItemsSource="{Binding PendingFiles}" IsVisible="{Binding HasPendingFiles}" Margin="0,0,0,8">
