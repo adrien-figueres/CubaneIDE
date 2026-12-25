@@ -29,7 +29,7 @@ public class ResponseStreamTests
     }
 
     [Fact]
-    public void Parser_ReadsTextDeltas_OnlyForMainReply()
+    public void Parser_SeparatesTextDeltasByAgent()
     {
         const string delta = """{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Un cube est un sol"}},"session_id":"s","parent_tool_use_id":null}""";
         const string subAgent = """{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"x"}},"parent_tool_use_id":"tu_1"}""";
@@ -37,7 +37,7 @@ public class ResponseStreamTests
         const string start = """{"type":"stream_event","event":{"type":"message_start","message":{"content":[]}},"parent_tool_use_id":null}""";
 
         Assert.Equal("Un cube est un sol", Assert.IsType<AssistantTextDeltaEvent>(Assert.Single(ClaudeCodeStreamParser.Parse(delta))).Text);
-        Assert.Empty(ClaudeCodeStreamParser.Parse(subAgent));
+        Assert.Equal("tu_1", Assert.IsType<SubAgentDeltaEvent>(Assert.Single(ClaudeCodeStreamParser.Parse(subAgent))).ParentToolUseId);
         Assert.Empty(ClaudeCodeStreamParser.Parse(toolInput));
         Assert.Empty(ClaudeCodeStreamParser.Parse(start));
     }
@@ -86,6 +86,35 @@ public class ResponseStreamTests
             yield return new AssistantTextDeltaEvent("ut !");
             yield return new AssistantTextEvent("Salut !");
             yield return new TurnCompletedEvent(false, "Salut !", null, 1, 1, [], null);
+        }
+    }
+
+    [Fact]
+    public async Task SubAgents_InterleavedStreams_ReplayWithoutDuplicates()
+    {
+        using var dir = new TempDirectory();
+        var store = new AgentHistoryStore(dir.File("history"));
+        var session = AgentSession.Create(new FakeProvider(Streamed), dir.Path, store);
+        await session.RunTurnAsync(new ProviderDetection { Installed = true }, "Test", null, null, []);
+        var events = store.Load(session.Record.Id)!.Events;
+        Assert.Equal("Parent", Assert.Single(events.OfType<AssistantTextEvent>()).Text);
+        Assert.Equal("B", Assert.Single(new SubAgentThread("b").Replay(events).OfType<AssistantTextEvent>()).Text);
+        Assert.Collection(new SubAgentThread("a").Replay(events),
+            e => Assert.IsType<ToolCallEvent>(e),
+            e => Assert.IsType<ToolResultEvent>(e),
+            e => Assert.Equal("Alpha", Assert.IsType<AssistantTextEvent>(e).Text));
+
+        static async IAsyncEnumerable<AgentEvent> Streamed([EnumeratorCancellation] CancellationToken ct)
+        {
+            await Task.Yield();
+            yield return new AssistantTextDeltaEvent("Par");
+            yield return new SubAgentDeltaEvent("b", "B");
+            yield return new ToolCallEvent("read", "Read", "x", "{}") { ParentToolUseId = "a" };
+            yield return new ToolResultEvent("read", "ok", false) { ParentToolUseId = "a" };
+            yield return new SubAgentDeltaEvent("a", "Al");
+            yield return ClaudeCodeStreamParser.Parse("""{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type":"text","text":"Alpha"}]}}""").Single();
+            yield return new AssistantTextEvent("Parent");
+            yield return new ToolResultEvent("a", "Alpha", false);
         }
     }
 

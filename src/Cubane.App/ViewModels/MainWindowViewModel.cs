@@ -1,10 +1,12 @@
 using System.Collections.ObjectModel;
+using System.Reflection;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Cubane.App.Services;
 using Cubane.Core.Agents;
+using Cubane.Core.Appearance;
 using Cubane.Core.Files;
 using Cubane.Core.Settings;
 using Cubane.Core.Terminal;
@@ -34,6 +36,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private bool _isSearchActive;
     [ObservableProperty] private string? _selectedSearchResult;
     [ObservableProperty] private string _theme;
+    [ObservableProperty] private string _holidayThemeName;
     [ObservableProperty] private bool _isConversationBackgroundAnimated;
     [RelayCommand] private void ToggleConversationBackground() => IsConversationBackgroundAnimated = !IsConversationBackgroundAnimated;
     partial void OnIsConversationBackgroundAnimatedChanged(bool value)
@@ -47,7 +50,9 @@ public partial class MainWindowViewModel : ViewModelBase
         _store = store;
         Settings = settings;
         _dialogs = dialogs;
-        _theme = settings.Theme;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        _theme = HolidayTheme.Resolve(settings, today);
+        _holidayThemeName = HolidayTheme.DisplayName(today);
         _isConversationBackgroundAnimated = settings.ConversationBackgroundAnimationEnabled;
         _isTerminalVisible = settings.TerminalVisible;
 
@@ -78,6 +83,19 @@ public partial class MainWindowViewModel : ViewModelBase
                 RefreshProjects();
         };
         Agents.SessionRequested += FocusAgentPrompt;
+        Agents.SubAgentOpened += () =>
+        {
+            SideView = AgentsView;
+            IsCodePanelVisible = false;
+            IsCodeExpanded = false;
+        };
+        // Les actions évoluent ensuite en place, sans reconstruire la navigation.
+        Agents.WorkSessions.CollectionChanged += (_, change) =>
+        {
+            if (change.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Move) return;
+            foreach (var row in Projects.SelectMany(p => p.Sessions))
+                row.Work = Agents.WorkSessions.FirstOrDefault(s => s.SessionId == row.Id)?.Work;
+        };
         // Le sélecteur de projet de la saisie suit le projet de la session affichée.
         Agents.PropertyChanged += (_, e) =>
         {
@@ -527,6 +545,7 @@ public partial class MainWindowViewModel : ViewModelBase
                     var item = new ProjectSessionItemViewModel(project, r.Id, r.Title, r.Updated, r.Id == activeId,
                         Agents.IsSessionRunning(r.Id), entry.ParentId, entry.Depth, parents.Contains(r.Id), r.ProviderId, r.ProviderSessionId,
                         Agents.AssociatedFoldersOf(r)) { Section = section, ProviderColor = AgentSettingsRules.LabelColorOf(Settings, r.ProviderId), AgeColor = ageColor };
+                    item.Work = Agents.WorkSessions.FirstOrDefault(s => s.SessionId == r.Id)?.Work;
                     if (entry.ParentId is null)
                         item.SectionMenu = BuildSectionMenu(item, project);
                     item.FolderMenu = BuildFolderMenu(item);
@@ -1109,11 +1128,12 @@ public partial class MainWindowViewModel : ViewModelBase
         await Languages.RestartAsync([]);
 
         RootFolder = folder;
-        HasAndroidExplorer = await Task.Run(() => Cubane.Core.Projects.ProjectCommands.IsAndroid(folder)
-            && Cubane.Core.Projects.AndroidProjectTree.Children(Cubane.Core.Projects.AndroidProjectTree.Root(folder))
-                .Any(e => e.Kind == Cubane.Core.Projects.AndroidTreeKind.Module));
+        // La détection Android parcourt plusieurs niveaux du dossier : l'explorateur s'affiche d'abord en vue Projet
+        // et bascule en vue Android à son issue, sans retarder l'ouverture (d'une conversation notamment).
+        HasAndroidExplorer = false;
         ExplorerModeIndex = 0;
         RebuildExplorer();
+        _ = DetectAndroidExplorerAsync(folder);
         var root = RootNodes[0];
         await root.LoadAsync();
         StartWatching(folder);
@@ -1134,9 +1154,34 @@ public partial class MainWindowViewModel : ViewModelBase
 
         Agents.SetWorkingDirectory(folder);
         RefreshProjects();
-        Commands.SetRoot(folder);
+        // Analyse des scripts et commandes reportée tant que la vue Commandes n'est pas affichée (dossiers lourds).
+        Commands.SetRoot(folder, load: IsCommandsView);
         await StartTerminalAsync();
         SaveSettingsSoon();
+    }
+
+    private async Task DetectAndroidExplorerAsync(string folder)
+    {
+        bool android;
+        try
+        {
+            android = await Task.Run(() => Cubane.Core.Projects.ProjectCommands.IsAndroid(folder)
+                && Cubane.Core.Projects.AndroidProjectTree.Children(Cubane.Core.Projects.AndroidProjectTree.Root(folder))
+                    .Any(e => e.Kind == Cubane.Core.Projects.AndroidTreeKind.Module));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            android = false;
+        }
+        if (!android || HasAndroidExplorer || !string.Equals(RootFolder, folder, PathComparison))
+            return;
+        HasAndroidExplorer = true;
+        if (ExplorerModeIndex == 0)
+        {
+            RebuildExplorer();
+            if (RootNodes.Count > 0)
+                await RootNodes[0].LoadAsync();
+        }
     }
 
     private bool _terminalDeferred;
@@ -1668,41 +1713,70 @@ public partial class MainWindowViewModel : ViewModelBase
 
     // ───────────── Surveillance du disque ─────────────
 
-    private void StartWatching(string folder)
+    private int _watchVersion;
+
+    /// <summary>
+    /// Surveille le dossier et ses sous-dossiers. L'activation est faite hors du fil d'interface : sous Linux, elle
+    /// pose une surveillance par sous-dossier, ce qui peut prendre plusieurs secondes sur un dossier lourd.
+    /// </summary>
+    private async void StartWatching(string folder)
     {
         StopWatching();
+        var version = _watchVersion;
+        FileSystemWatcher watcher;
         try
         {
-            _watcher = new FileSystemWatcher(folder)
+            watcher = await Task.Run(() =>
             {
-                IncludeSubdirectories = true,
-                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
-                InternalBufferSize = 64 * 1024,
-            };
-            _watcher.Created += OnDiskChanged;
-            _watcher.Deleted += OnDiskChanged;
-            _watcher.Changed += OnDiskChanged;
-            _watcher.Renamed += (s, e) =>
-            {
-                OnDiskChanged(s, new FileSystemEventArgs(WatcherChangeTypes.Deleted, Path.GetDirectoryName(e.OldFullPath)!, e.OldName));
-                OnDiskChanged(s, e);
-            };
-            _watcher.Error += (_, _) => Dispatcher.UIThread.Post(() =>
-            {
-                // Débordement du tampon : on rafraîchit tout ce qui est affiché.
-                RefreshExplorer();
-                _ = CheckDocumentsOnDiskAsync();
+                var created = new FileSystemWatcher(folder)
+                {
+                    IncludeSubdirectories = true,
+                    NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
+                    InternalBufferSize = 64 * 1024,
+                };
+                created.Created += OnDiskChanged;
+                created.Deleted += OnDiskChanged;
+                created.Changed += OnDiskChanged;
+                created.Renamed += (s, e) =>
+                {
+                    OnDiskChanged(s, new FileSystemEventArgs(WatcherChangeTypes.Deleted, Path.GetDirectoryName(e.OldFullPath)!, e.OldName));
+                    OnDiskChanged(s, e);
+                };
+                created.Error += (_, _) => Dispatcher.UIThread.Post(() =>
+                {
+                    // Débordement du tampon : on rafraîchit tout ce qui est affiché.
+                    RefreshExplorer();
+                    _ = CheckDocumentsOnDiskAsync();
+                });
+                try
+                {
+                    created.EnableRaisingEvents = true;
+                }
+                catch
+                {
+                    created.Dispose();
+                    throw;
+                }
+                return created;
             });
-            _watcher.EnableRaisingEvents = true;
         }
-        catch (Exception ex) when (ex is IOException or ArgumentException or PlatformNotSupportedException)
+        catch (Exception ex) when (ex is IOException or ArgumentException or PlatformNotSupportedException or UnauthorizedAccessException)
         {
-            StatusMessage = $"Surveillance du dossier indisponible : {ex.Message}";
+            if (version == _watchVersion)
+                StatusMessage = $"Surveillance du dossier indisponible : {ex.Message}";
+            return;
         }
+        if (version != _watchVersion)
+        {
+            watcher.Dispose(); // dossier changé ou fermé entre-temps
+            return;
+        }
+        _watcher = watcher;
     }
 
     private void StopWatching()
     {
+        ++_watchVersion;
         _watcher?.Dispose();
         _watcher = null;
     }
@@ -1824,8 +1898,18 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void SetTheme(string theme)
     {
-        Theme = theme;
-        App.ApplyTheme(theme);
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        HolidayTheme.Select(Settings, theme, today);
+        RefreshTheme(today);
+        SaveSettingsSoon();
+    }
+
+    public void RefreshTheme(DateOnly today)
+    {
+        HolidayThemeName = HolidayTheme.DisplayName(today);
+        var effective = HolidayTheme.Resolve(Settings, today);
+        if (Theme == effective) return;
+        Theme = App.ApplyTheme(effective);
         // Certaines icônes de fichiers ont une variante pour les thèmes clairs.
         foreach (var document in Documents)
             document.NotifyIconThemeChanged();
@@ -1836,13 +1920,11 @@ public partial class MainWindowViewModel : ViewModelBase
         for (var i = 0; i < SearchResults.Count; i++)
             SearchResults[i] = SearchResults[i];
         SelectedSearchResult = selected;
-        Settings.Theme = theme;
-        SaveSettingsSoon();
     }
 
     [RelayCommand]
     private Task About() => _dialogs.ShowMessageAsync("À propos de Cubane",
-        $"Cubane IDE {typeof(MainWindowViewModel).Assembly.GetName().Version?.ToString(3)}\n\n" +
+        $"Cubane IDE {typeof(MainWindowViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]}\n\n" +
         "Crée par Adrien FIGUERES\n\n" +
         "Environnement de développement libre d'accès pour Windows et Linux.\n" +
         $"Préférences : {_store.FilePath}\n" +
@@ -1920,6 +2002,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public async Task ShutdownAsync()
     {
         CliUpdates.Dispose();
+        Agents.StopRemote();
         Agents.CancelAll();
         Commands.StopAllOnExit();
         StopWatching();

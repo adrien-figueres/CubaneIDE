@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CubaneCloud</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Cubane<span class="badge">CLOUD</span></div>
+    <button id="navigation" type="button" aria-controls="sidebar" aria-expanded="true">Navigation</button>
+    <span id="link" class="link" role="status"></span>
+    <a id="admin" class="button" href="/admin.html" hidden>Administration</a>
+    <button id="logout" type="button" hidden>Se déconnecter</button>
+  </header>
+  <form id="login" class="login" hidden aria-labelledby="login-title">
+    <h1 id="login-title">Connexion</h1>
+    <p id="login-hint" class="hint">Utilisez votre compte CubaneCloud.</p>
+    <label for="login-user">Nom d’utilisateur</label>
+    <input id="login-user" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="login-password">Mot de passe</label>
+    <input id="login-password" type="password" autocomplete="current-password" required>
+    <div id="login-again" hidden><label for="login-repeat">Confirmer le mot de passe</label>
+    <input id="login-repeat" type="password" autocomplete="new-password"></div>
+    <label class="remember"><input id="login-remember" type="checkbox"> Rester connecté 7 jours</label>
+    <p id="login-error" role="alert"></p>
+    <button id="login-submit" type="submit">Se connecter</button>
+  </form>
+  <div id="layout" class="layout" hidden>
+    <aside id="sidebar" class="sidebar">
+      <label for="device">Appareil</label>
+      <select id="device" disabled><option value="">Choisir un appareil…</option></select>
+      <p class="hint" id="device-status" role="status">Recherche des appareils…</p>
+      <p id="usage" class="hint" role="status" hidden></p>
+      <section id="catalog" hidden aria-labelledby="catalog-title">
+        <div class="catalog-header"><h2 id="catalog-title">Conversations</h2><button id="refresh" type="button">Actualiser</button></div>
+        <label class="sr" for="search">Rechercher un projet ou une conversation</label>
+        <input id="search" type="search" placeholder="Rechercher…">
+        <button id="running" type="button" aria-pressed="false">En cours</button>
+        <div id="tree"></div>
+      </section>
+    </aside>
+    <main>
+      <section class="conversation" aria-labelledby="title">
+        <header><h1 id="title" tabindex="-1">Choisir un appareil</h1><p id="subtitle">Sélectionnez un appareil pour retrouver ses projets et ses conversations.</p></header>
+        <div id="thread" class="content" tabindex="-1">
+          <div id="devices"></div>
+          <p id="feedback" role="status"></p>
+          <button type="button" id="older" hidden>Afficher les messages précédents</button>
+          <div id="messages"></div>
+          <p id="working" role="status" hidden></p>
+        </div>
+        <div id="composer" class="composer" hidden>
+          <div id="notice" role="alert" hidden><p id="notice-text"></p><div id="notice-actions"><button id="confirm" type="button">Envoyer quand même</button><button id="cancel" type="button">Annuler</button></div></div>
+          <label class="sr" for="prompt">Message</label>
+          <textarea id="prompt" rows="2" maxlength="100000" placeholder="Écrire un message…"></textarea>
+          <div class="composer-bar"><span id="composer-status" class="hint" role="status"></span><button id="send" class="primary" type="button">Envoyer</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

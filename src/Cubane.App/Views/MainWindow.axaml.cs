@@ -13,6 +13,7 @@ namespace Cubane.App.Views;
 public partial class MainWindow : Window
 {
     private bool _closeConfirmed;
+    private readonly DispatcherTimer _themeTimer = new();
     private MainWindowViewModel? _vm;
     private DeveloperToolsWindow? _developerTools;
     private Services.ConversationAttentionService? _attention;
@@ -109,6 +110,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _themeTimer.Tick += (_, _) => RefreshCalendarTheme();
+        Opened += (_, _) => RefreshCalendarTheme();
+        Closed += (_, _) => _themeTimer.Stop();
+        _scheduleTimer.Tick += async (_, _) => await CheckSchedulesAsync();
+        Opened += async (_, _) => await CheckSchedulesAsync();
         SizeChanged += (_, e) => Classes.Set("compact", e.NewSize.Width < 980);
         MainGrid.SizeChanged += (_, _) => UpdatePanelConstraints();
         CenterGrid.SizeChanged += (_, _) => UpdatePreviewConstraints();
@@ -118,10 +124,20 @@ public partial class MainWindow : Window
         Closed += (_, _) => _attention?.Dispose();
         Activated += async (_, _) =>
         {
+            RefreshCalendarTheme();
             if (_vm is not null)
                 await _vm.CheckDocumentsOnDiskAsync();
             _ = _attention?.RefreshAsync();
         };
+    }
+
+    private void RefreshCalendarTheme()
+    {
+        _themeTimer.Stop();
+        var now = DateTime.Now;
+        _vm?.RefreshTheme(DateOnly.FromDateTime(now));
+        _themeTimer.Interval = now.Date.AddDays(1) - now;
+        _themeTimer.Start();
     }
 
     private MainWindowViewModel? Vm => DataContext as MainWindowViewModel;
@@ -160,7 +176,8 @@ public partial class MainWindow : Window
         ReadingNoticeHost.Children.Add(_readingNotice);
         _attention.Changed += (count, due, error) =>
         {
-            _readingNotice.Content = due ? $"Rappel · {count} réponse(s) à lire · {_attention.LastReminder?.ToLocalTime():HH:mm}" : $"{count} réponse(s) à lire";
+            var unread = count == 1 ? "1 réponse à lire" : $"{count} réponses à lire";
+            _readingNotice.Content = due ? $"{unread} · {_attention.LastReminder?.ToLocalTime():HH:mm}" : unread;
             _readingNotice.IsVisible = count > 0;
             if (error is not null) _vm.StatusMessage = error;
         };
@@ -465,6 +482,15 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (_scheduler?.HasRunning == true && !await new Services.DialogService(this).ConfirmAsync("Tâches Claude en cours",
+                "Quitter Cubane interrompra les tâches planifiées en cours.", "Arrêter et quitter", destructive: true))
+        {
+            _vm.CancelExit();
+            return;
+        }
+        _scheduleTimer.Stop();
+        if (_scheduler != null) await _scheduler.DisposeAsync();
+        if (_cloud != null) await _cloud.DisposeAsync();
         _vm.SaveSettingsNow();
         await _vm.ShutdownAsync();
         _closeConfirmed = true;
@@ -477,14 +503,19 @@ public partial class MainWindow : Window
     {
         if (_vm is null)
             return;
-        var folderIcon = this.TryFindResource("IconFolder", out var icon) ? icon as Avalonia.Media.Geometry : null;
+        Image FolderIcon()
+        {
+            var image = new Image { Classes = { "menuRelief" } };
+            image[!Image.SourceProperty] = this.GetResourceObservable("ReliefFolder").ToBinding();
+            return image;
+        }
         var items = _vm.Settings.RecentFolders
             .Select(folder => new MenuItem
             {
                 Header = folder.Replace("_", "__"),
                 Command = _vm.OpenRecentFolderCommand,
                 CommandParameter = folder,
-                Icon = folderIcon is null ? null : new Avalonia.Controls.Shapes.Path { Data = folderIcon, Classes = { "icon", "small" } },
+                Icon = FolderIcon(),
             })
             .Cast<object>()
             .ToList();
@@ -553,6 +584,8 @@ public partial class MainWindow : Window
     private string? GuardAgentFile(Cubane.Core.Agents.Configuration.AgentConfigurationFile definition, string path)
     {
         if (_vm is null) return "La fenêtre principale n’est plus disponible.";
+        if (_scheduler?.HasRunning == true && definition.ProviderId == "claude-code")
+            return "Attendez la fin des tâches Claude en cours avant de modifier cette configuration.";
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         if (_vm.Documents.Any(d => d.IsDirty && string.Equals(d.FilePath, path, comparison)))
             return "Ce fichier a des modifications non enregistrées dans l’éditeur. Enregistrez-les ou fermez son onglet avant de continuer.";

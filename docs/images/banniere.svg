@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="Cubane : vos projets, votre code et vos agents IA au même endroit">
+  <defs>
+    <clipPath id="cadre"><rect width="1200" height="320" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#cadre)">
+    <rect width="1200" height="320" fill="#211E29"/>
+    <circle cx="1060" cy="92" r="34" fill="#6B5145"/>
+    <path d="M0 246C190 196 330 292 560 268S900 196 1200 244V320H0z" fill="#3A302F"/>
+    <path d="M0 286C220 252 400 316 660 298S1010 258 1200 284V320H0z" fill="#54423B"/>
+
+    <!-- Mascotte de l'accueil -->
+    <ellipse cx="270" cy="257" rx="68" ry="8" fill="#17151D"/>
+    <path d="M270 112 338 138V218L270 246 202 218V138z" fill="#F2A366" stroke="#F2A366" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M270 112 338 138 270 164 202 138z" fill="#FFD3A8" stroke="#FFD3A8" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M202 138 270 164V246L202 218z" fill="#FFBB80" stroke="#FFBB80" stroke-width="10" stroke-linejoin="round"/>
+    <g fill="none" stroke="#2A2230" stroke-linecap="round">
+      <path d="M220 181v7M250 192v7" stroke-width="8"/>
+      <path d="M226 203c3 8 12 11 17 6" stroke-width="5"/>
+    </g>
+    <path d="M270 136V106" stroke="#4FA88C" stroke-width="6" stroke-linecap="round"/>
+    <path d="M270 108C240 110 226 92 226 74 252 72 270 86 270 108z" fill="#6FC7A9"/>
+    <path d="M270 108C270 78 288 62 316 62 318 90 300 108 270 108z" fill="#4FA88C"/>
+    <path d="M176 118l-14-10M170 142h-16M364 118l14-10M370 142h16" stroke="#FFBB80" stroke-width="5" stroke-linecap="round"/>
+
+    <g font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+      <text x="450" y="156" font-size="84" font-weight="700" fill="#FFF7EF">Cubane</text>
+      <text x="454" y="204" font-size="27" fill="#E3D5CB">Vos projets, votre code et vos agents IA,</text>
+      <text x="454" y="240" font-size="27" fill="#E3D5CB">au même endroit.</text>
+    </g>
+  </g>
+</svg>

@@ -13,6 +13,24 @@ public class AgentWorkTests
         new(id, content, error) { ParentToolUseId = parent };
 
     [Fact]
+    public void ChildThread_OnlyIncludesSelectedAgentInLastTurn()
+    {
+        var thread = new SubAgentThread("a", "Étude");
+        var followUp = ClaudeCodeStreamParser.Parse("""{"type":"user","parent_tool_use_id":"a","message":{"content":[{"type":"text","text":"Suite"}]}}""").Single();
+        var messages = thread.Replay([
+            new SubAgentTextEvent("a", "Ancien tour"), new UserPromptEvent("Début"),
+            new SubAgentTextEvent("a", "Étude", IsRequest: true), followUp,
+            new SubAgentTextEvent("b", "Autre agent"), new AssistantTextEvent("Parent"),
+            new SubAgentTextEvent("a", "Réponse"), Result("a", "Réponse\nagentId: xyz")
+        ]).ToArray();
+        Assert.Equal(2, messages.Length);
+        Assert.Equal("Suite", Assert.IsType<UserPromptEvent>(messages[0]).Text);
+        Assert.Equal("Réponse", Assert.IsType<AssistantTextEvent>(messages[1]).Text);
+        Assert.Null(thread.Project(new SubAgentDeltaEvent("b", "autre")));
+        Assert.Equal("texte", Assert.IsType<AssistantTextDeltaEvent>(thread.Project(new SubAgentDeltaEvent("a", "texte"))).Text);
+    }
+
+    [Fact]
     public void Parser_KeepsSubAgentParent()
     {
         var call = Assert.IsType<ToolCallEvent>(Assert.Single(ClaudeCodeStreamParser.Parse(
@@ -58,6 +76,8 @@ public class AgentWorkTests
         Assert.Equal(2, a.Actions);
         Assert.Equal("Grep · Style", a.LastAction);
         Assert.Equal("...", a.Prompt);
+        Assert.Null(a.Result);
+        Assert.Equal("fini", running.SubAgents[1].Result);
         Assert.Equal(["Read · a.cs", "Grep · Style"], a.RecentActions);
         Assert.Equal(AgentWorkState.Completed, running.SubAgents[1].State);
         Assert.Equal("Usage général", running.SubAgents[1].Detail);

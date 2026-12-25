@@ -105,9 +105,17 @@ public static class ThemeManager
         Brush(d, "CubaneIconBrush", C(p.Icon));
         Brush(d, "CubaneIconActiveBrush", C(p.IconActive));
         // Repères de navigation : dossiers ambre, sections jade, adaptés au fond du thème.
-        Brush(d, "CubaneProjectIconBrush", C(dark ? "#E4B75F" : "#8A570E"));
+        var amber = C(dark ? "#E4B75F" : "#8A570E");
+        Brush(d, "CubaneProjectIconBrush", amber);
         var jade = C(dark ? "#75C4AE" : "#246D58");
         Brush(d, "CubaneSectionIconBrush", jade);
+        ReliefIcons.Register(d, dark, accent, accentText, jade, amber);
+        Brush(d, "CubaneRunningStatusBrush", C(dark ? "#193D60" : "#DBEDFF"));
+        Brush(d, "CubaneRunningStatusTextBrush", C(dark ? "#A6D8FF" : "#104D80"));
+        Brush(d, "CubaneDoneStatusBrush", C(dark ? "#153E35" : "#D7F4E9"));
+        Brush(d, "CubaneDoneStatusTextBrush", C(dark ? "#93E4C6" : "#155C48"));
+        Brush(d, "CubaneFailedStatusBrush", C(dark ? "#54252D" : "#FFE2E5"));
+        Brush(d, "CubaneFailedStatusTextBrush", C(dark ? "#FFB9C1" : "#912237"));
         Brush(d, "CubaneCodeCommentBrush", C(dark ? "#9EAFBA" : "#505E67"));
         Brush(d, "CubaneCodeKeywordBrush", C(dark ? "#C7ADFF" : "#653494"));
         Brush(d, "CubaneCodeStringBrush", C(dark ? "#88DFBB" : "#155F49"));
@@ -126,6 +134,8 @@ public static class ThemeManager
         Brush(d, "CubaneAssistantBubbleBorderBrush", Mix(input, text, dark ? 0.22 : 0.28));
         Brush(d, "CubaneCardBrush", editor);
         d["CubaneGlassVisible"] = false;
+        d["CubaneHolidayVisible"] = theme.Id == ThemeCatalog.HolidaysId;
+        d["CubaneSproutVisible"] = theme.Id != ThemeCatalog.HolidaysId;
         d["CubaneShellInset"] = new Thickness(0);
         d["CubaneSurfaceShadow"] = new BoxShadows();
         d["CubaneBubbleOutline"] = new Thickness(0);
@@ -325,7 +335,7 @@ public static class ThemeManager
         return Color.FromArgb(a, r, g, b);
     }
 
-    private static Color Mix(Color from, Color to, double amount) => Color.FromArgb(
+    internal static Color Mix(Color from, Color to, double amount) => Color.FromArgb(
         from.A,
         (byte)Math.Round(from.R + (to.R - from.R) * amount),
         (byte)Math.Round(from.G + (to.G - from.G) * amount),

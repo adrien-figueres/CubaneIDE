@@ -43,8 +43,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Border Margin="4,0,8,0" Background="{DynamicResource CubanePanelBrush}" CornerRadius="16" ClipToBounds="True"
-          BorderThickness="1" BorderBrush="{DynamicResource CubaneBorderBrush}">
+  <Border Margin="4,8,8,0" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*,Auto,Auto">
       <!-- En-tête -->
       <Grid ColumnDefinitions="*,Auto" Margin="14,10,8,6">
@@ -63,7 +62,7 @@
             <DataTemplate x:DataType="vm:AgentRosterItemViewModel">
               <Button Classes="rosteritem" Classes.selected="{Binding IsSelected}" Classes.subagent="{Binding IsSubAgent}"
                       Command="{Binding $parent[UserControl].((vm:AgentRosterViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}"
-                      ToolTip.Tip="Voir sur quoi travaille cet agent" AutomationProperties.Name="{Binding AccessibleName}">
+                      ToolTip.Tip="{Binding AccessibleName}" AutomationProperties.Name="{Binding AccessibleName}">
                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
                   <Ellipse Classes="rosterdot" Classes.active="{Binding IsActive}" Width="7" Height="7" Margin="0,6,8,0" VerticalAlignment="Top" />
                   <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />

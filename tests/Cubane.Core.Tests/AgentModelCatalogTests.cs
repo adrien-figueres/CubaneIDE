@@ -14,7 +14,9 @@ public class AgentModelCatalogTests
         Assert.Null(Claude[0].Id);
         Assert.True(Claude[^1].IsCustom);
         var ids = Claude.Where(c => c.Id is not null).Select(c => c.Id!).ToList();
-        Assert.Equal(["opus", "sonnet", "haiku"], ids.Take(3));
+        Assert.Equal(["opus", "sonnet", "haiku", "fable"], ids.Take(4));
+        Assert.Contains("claude-opus-5-6", ids);
+        Assert.Contains("claude-sonnet-5-6", ids);
         Assert.Contains("claude-opus-5-5", ids);
         Assert.Contains("claude-fable-5-2", ids);
         Assert.Equal(ids.Count, ids.Distinct(StringComparer.OrdinalIgnoreCase).Count());

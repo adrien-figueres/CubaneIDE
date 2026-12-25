@@ -17,8 +17,8 @@ public sealed class ThemeSwatch : Control
 
     public ThemeSwatch()
     {
-        Width = 14;
-        Height = 14;
+        Width = 17;
+        Height = 17;
     }
 
     public string? ThemeId
@@ -44,6 +44,18 @@ public sealed class ThemeSwatch : Control
             g.EndFigure(true);
         }
         context.DrawGeometry(new SolidColorBrush(right), null, half);
+        // Éclairer les bords sans modifier les deux couleurs au centre.
+        context.DrawEllipse(new LinearGradientBrush
+        {
+            StartPoint = RelativePoint.TopLeft, EndPoint = RelativePoint.BottomRight,
+            GradientStops = new GradientStops
+            {
+                new(Color.FromArgb(155, 255, 255, 255), 0),
+                new(Color.FromArgb(0, 255, 255, 255), .36),
+                new(Color.FromArgb(0, 0, 0, 0), .64),
+                new(Color.FromArgb(125, 0, 0, 0), 1)
+            }
+        }, null, center, r, r);
         // Contour neutre, visible sur fond clair comme sur fond sombre.
         context.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(0x90, 0x80, 0x80, 0x80)), 1), center, r, r);
     }

@@ -23,9 +23,15 @@ if (Test-Path $app) { Remove-Item -LiteralPath $app -Recurse -Force }
 
 Push-Location $root
 try {
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Invoke-HiddenDesktop.ps1') `
-        dotnet publish src/Cubane.App --configuration Release --runtime win-x64 --self-contained true `
-        --output dist/installeur/app --nologo --verbosity quiet
+    $publish = @('publish', 'src/Cubane.App', '--configuration', 'Release', '--runtime', 'win-x64', '--self-contained', 'true',
+        '--output', 'dist/installeur/app', '--nologo', '--verbosity', 'quiet')
+    if ($env:GITHUB_ACTIONS) {
+        # Personne devant l'écran : le bureau invisible est inutile et le journal s'affiche en continu.
+        & dotnet @publish
+    }
+    else {
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Invoke-HiddenDesktop.ps1') dotnet @publish
+    }
     if ($LASTEXITCODE -ne 0) { throw "La publication a échoué ($LASTEXITCODE)." }
 
     & $iscc /Q (Join-Path $root 'installer\Cubane.iss')

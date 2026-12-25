@@ -2,6 +2,8 @@
   <Folder Name="/src/">
     <Project Path="src/Cubane.App/Cubane.App.csproj" />
     <Project Path="src/Cubane.Core/Cubane.Core.csproj" />
+    <Project Path="src/Cubane.Remote.Setup/Cubane.Remote.Setup.csproj" />
+    <Project Path="src/Cubane.Remote/Cubane.Remote.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Cubane.Core.Tests/Cubane.Core.Tests.csproj" />

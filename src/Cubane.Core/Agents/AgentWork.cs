@@ -42,6 +42,7 @@ public sealed record AgentWorkItem(
 
     /// <summary>Consigne confiée au sous-agent (champ « prompt » de l'appel), si la CLI la transmet.</summary>
     public string? Prompt { get; init; }
+    public string? Result { get; init; }
 
     /// <summary>Dernières actions observées (les plus récentes en dernier), au plus <see cref="AgentWork.RecentActionLimit"/>.</summary>
     public IReadOnlyList<string> RecentActions { get; init; } = [];
@@ -136,6 +137,7 @@ public static partial class AgentWork
         var subAgents = new List<AgentWorkItem>();
         var commands = new List<AgentWorkItem>();
         var results = new Dictionary<string, ToolResultEvent>(StringComparer.Ordinal);
+        var runs = new Dictionary<string, SubAgentRunEvent>(StringComparer.Ordinal);
         var childCalls = new Dictionary<string, List<ToolCallEvent>>(StringComparer.Ordinal);
         var stopped = new HashSet<string>(StringComparer.Ordinal);
 
@@ -143,6 +145,9 @@ public static partial class AgentWork
         {
             switch (events[i])
             {
+                case SubAgentRunEvent run:
+                    runs[run.CallId] = run;
+                    break;
                 case ToolResultEvent r when r.ToolCallId.Length > 0:
                     results[r.ToolCallId] = r;
                     break;
@@ -171,22 +176,29 @@ public static partial class AgentWork
 
             if (SubAgentTools.Contains(call.Name))
             {
-                var background = Bool(root, "run_in_background");
+                var background = Bool(root, "run_in_background") || result?.IsSubAgentLaunch == true;
                 var children = childCalls.TryGetValue(call.Id, out var c) ? c : [];
                 var state = result is null
                     ? (turnRunning ? AgentWorkState.Running : AgentWorkState.Stopped)
                     : result.IsError ? AgentWorkState.Failed
                     : background ? AgentWorkState.Detached
                     : AgentWorkState.Completed;
+                var ended = background ? null : result?.Time;
+                if (runs.TryGetValue(call.Id, out var run) && result?.IsError != true)
+                {
+                    state = run.State == AgentWorkState.Running && !turnRunning ? AgentWorkState.Stopped : run.State;
+                    ended = run.State == AgentWorkState.Running ? null : run.Time;
+                }
                 var type = Str(root, "subagent_type");
                 var title = Str(root, "description") ?? FirstLine(Str(root, "prompt")) ?? "Sous-agent";
                 var last = children.LastOrDefault();
                 subAgents.Add(new AgentWorkItem(call.Id, AgentWorkKind.SubAgent, title,
                     type is null ? null : type == "general-purpose" ? "Usage général" : type,
-                    state, call.Time, result is null || background ? null : result.Time, children.Count,
+                    state, call.Time, ended, children.Count,
                     last is null ? null : Describe(last))
                 {
                     Prompt = Str(root, "prompt"),
+                    Result = run?.Report ?? (background ? null : result?.Content),
                     RecentActions = children.Skip(Math.Max(0, children.Count - RecentActionLimit)).Select(Describe).ToList(),
                 });
             }

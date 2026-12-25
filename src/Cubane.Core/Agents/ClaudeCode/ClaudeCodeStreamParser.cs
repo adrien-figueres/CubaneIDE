@@ -11,7 +11,9 @@ public static class ClaudeCodeStreamParser
 {
     public const int MaxToolResultLength = 4000;
 
-    public static IEnumerable<AgentEvent> Parse(string line)
+    public static IEnumerable<AgentEvent> Parse(string line) => Parse(line, null);
+
+    internal static IEnumerable<AgentEvent> Parse(string line, ClaudeSubAgentInbox? inbox)
     {
         if (string.IsNullOrWhiteSpace(line))
             return [];
@@ -32,6 +34,15 @@ public static class ClaudeCodeStreamParser
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
                 return [];
+            if (inbox is not null)
+            {
+                if (GetString(root, "parent_tool_use_id") is { Length: > 0 } parent &&
+                    GetString(root, "agent_id") is { Length: > 0 } agent)
+                    inbox.Identify(parent, agent);
+                if (GetString(root, "subtype") == "task_started" && GetString(root, "task_id") is { Length: > 0 } task &&
+                    GetString(root, "tool_use_id") is { Length: > 0 } call)
+                    inbox.Identify(call, task);
+            }
             return GetString(root, "type") switch
             {
                 "system" => ParseSystem(root),
@@ -47,6 +58,24 @@ public static class ClaudeCodeStreamParser
 
     private static IEnumerable<AgentEvent> ParseSystem(JsonElement root)
     {
+        if (GetString(root, "tool_use_id") is { Length: > 0 } call)
+        {
+            if (GetString(root, "subtype") == "task_started" && GetString(root, "task_type") == "local_agent" &&
+                root.TryGetProperty("is_backgrounded", out var background) && background.ValueKind == JsonValueKind.True)
+                return [new SubAgentRunEvent(call, AgentWorkState.Running)];
+            if (GetString(root, "subtype") == "task_notification")
+            {
+                var state = GetString(root, "status") switch
+                {
+                    "completed" => AgentWorkState.Completed,
+                    "failed" => AgentWorkState.Failed,
+                    "stopped" => AgentWorkState.Stopped,
+                    _ => (AgentWorkState?)null
+                };
+                if (state.HasValue)
+                    return [new SubAgentRunEvent(call, state.Value, GetString(root, "summary"))];
+            }
+        }
         if (GetString(root, "subtype") != "init")
             return [];
         var sessionId = GetString(root, "session_id");
@@ -60,17 +89,16 @@ public static class ClaudeCodeStreamParser
     }
 
     /// <summary>
-    /// Morceaux de texte de « --include-partial-messages ». Seule la réponse principale est diffusée : le texte des
-    /// sous-agents (parent_tool_use_id renseigné) n'arrive qu'une fois complet.
+    /// Morceaux de texte de « --include-partial-messages », séparés par appel de délégation.
     /// </summary>
     private static IEnumerable<AgentEvent> ParseStreamEvent(JsonElement root)
     {
-        if (GetString(root, "parent_tool_use_id") is not null
-            || !root.TryGetProperty("event", out var ev) || GetString(ev, "type") != "content_block_delta"
+        if (!root.TryGetProperty("event", out var ev) || GetString(ev, "type") != "content_block_delta"
             || !ev.TryGetProperty("delta", out var delta) || GetString(delta, "type") != "text_delta"
             || GetString(delta, "text") is not { Length: > 0 } text)
             return [];
-        return [new AssistantTextDeltaEvent(text)];
+        return [GetString(root, "parent_tool_use_id") is { } parent
+            ? new SubAgentDeltaEvent(parent, text) : new AssistantTextDeltaEvent(text)];
     }
 
     private static List<AgentEvent> ParseAssistant(JsonElement root)
@@ -91,11 +119,13 @@ public static class ClaudeCodeStreamParser
             switch (GetString(block, "type"))
             {
                 case "text" when GetString(block, "text") is { Length: > 0 } text:
-                    events.Add(error is null ? new AssistantTextEvent(text) : new AgentErrorEvent(text, error));
+                    events.Add(parent is not null ? new SubAgentTextEvent(parent, text, Error: error)
+                        : error is null ? new AssistantTextEvent(text) : new AgentErrorEvent(text, error));
                     break;
                 // Réflexion exposée par la CLI (souvent résumée, parfois vide ou masquée) ; celle des sous-agents reste à eux.
-                case "thinking" when parent is null && GetString(block, "thinking") is { } thinking && !string.IsNullOrWhiteSpace(thinking):
-                    events.Add(new ThinkingEvent(thinking.Trim()));
+                case "thinking" when GetString(block, "thinking") is { } thinking && !string.IsNullOrWhiteSpace(thinking):
+                    events.Add(parent is null ? new ThinkingEvent(thinking.Trim())
+                        : new SubAgentTextEvent(parent, thinking.Trim(), IsThinking: true));
                     break;
                 case "tool_use":
                     var input = block.TryGetProperty("input", out var i) ? i : default;
@@ -111,12 +141,17 @@ public static class ClaudeCodeStreamParser
     private static List<AgentEvent> ParseUser(JsonElement root)
     {
         var events = new List<AgentEvent>();
-        if (!root.TryGetProperty("message", out var message) || !message.TryGetProperty("content", out var content)
-            || content.ValueKind != JsonValueKind.Array)
+        var parent = GetString(root, "parent_tool_use_id");
+        if (!root.TryGetProperty("message", out var message) || !message.TryGetProperty("content", out var content))
             return events;
+        if (parent is not null && content.ValueKind == JsonValueKind.String && content.GetString() is { Length: > 0 } request)
+            events.Add(new SubAgentTextEvent(parent, request, IsRequest: true));
+        if (content.ValueKind != JsonValueKind.Array) return events;
 
         foreach (var block in content.EnumerateArray())
         {
+            if (parent is not null && GetString(block, "type") == "text" && GetString(block, "text") is { Length: > 0 } instruction)
+                events.Add(new SubAgentTextEvent(parent, instruction, IsRequest: true));
             if (GetString(block, "type") != "tool_result")
                 continue;
             var isError = block.TryGetProperty("is_error", out var e) && e.ValueKind == JsonValueKind.True;
@@ -126,7 +161,7 @@ public static class ClaudeCodeStreamParser
             var text = block.TryGetProperty("content", out var c) ? FlattenContent(c) : string.Empty;
             events.Add(new ToolResultEvent(GetString(block, "tool_use_id") ?? string.Empty, Truncate(text, MaxToolResultLength), isError)
             {
-                ParentToolUseId = GetString(root, "parent_tool_use_id"),
+                ParentToolUseId = parent,
                 ExitCode = exitCode,
             });
         }

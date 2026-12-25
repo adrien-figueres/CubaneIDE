@@ -71,7 +71,7 @@ public class AgentPlanTests
     }
 
     [Fact]
-    public void ClaudeParser_ReadsMainAgentThinking_AndIgnoresEmptyOrSubAgentThinking()
+    public void ClaudeParser_SeparatesSubAgentThinking_AndIgnoresEmptyThinking()
     {
         var events = ClaudeCodeStreamParser.Parse(
             """{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"  Je vérifie d'abord les tests.\nPuis le code. ","signature":"x"},{"type":"text","text":"Bonjour"}]}}""").ToList();
@@ -80,8 +80,8 @@ public class AgentPlanTests
 
         Assert.Empty(ClaudeCodeStreamParser.Parse(
             """{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"","signature":"x"},{"type":"redacted_thinking","data":"…"}]}}"""));
-        Assert.Empty(ClaudeCodeStreamParser.Parse(
-            """{"type":"assistant","parent_tool_use_id":"A","message":{"content":[{"type":"thinking","thinking":"sous-agent"}]}}"""));
+        Assert.True(Assert.IsType<SubAgentTextEvent>(Assert.Single(ClaudeCodeStreamParser.Parse(
+            """{"type":"assistant","parent_tool_use_id":"A","message":{"content":[{"type":"thinking","thinking":"sous-agent"}]}}"""))).IsThinking);
     }
 
     [Fact]

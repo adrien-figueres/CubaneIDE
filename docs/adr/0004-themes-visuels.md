@@ -71,3 +71,21 @@ Une brosse de séparation plus contrastée, dérivée des couleurs de texte et d
 ## Évolution du 15 décembre 2026
 
 Les palettes Cubane sombre et clair passent au bleu nuit avec accent menthe et au blanc bleuté avec accent pétrole. Identifiants et préférences sont conservés. Le décor vectoriel suit le pointeur par translation amortie, suspendue avec le mouvement de fond. La barre de titre regroupe les menus sous une entrée commune pour loger les commandes de navigation, avec libellés sur les grandes fenêtres.
+
+## Évolution du 20 décembre 2026
+
+Pour adoucir les deux thèmes Cubane, les palettes existantes associent prune et abricot en sombre, crème et terre cuite en clair. Le dessin du cube reprend les couleurs du thème actif. Les collines de ces deux palettes sont dessinées par le contrôle de fond existant uniquement à l’accueil, lorsque la hauteur le permet. Elles suivent les mêmes règles de suspension et de réduction du mouvement. Le fil conserve un fond discret pour la lecture. Les autres palettes conservent leurs couleurs et leurs courbes.
+
+## Évolution du 23 décembre 2026 — Fêtes de fin d’année
+
+Chaque année du 20 décembre au 1ᵉʳ janvier inclus, `HolidayTheme.Resolve` renvoie `Holidays` sans remplacer `Theme`, y compris pour le suivi du système. La fenêtre réévalue le choix à l’ouverture, à la réactivation et à minuit local. Le menu affiche l’année civile courante même quand la palette reste inchangée le 1ᵉʳ janvier.
+
+Un choix différent pendant les fêtes enregistre dans `SkippedHolidaySeason` l’année du mois de décembre qui ouvre la saison. Ainsi le choix manuel reste actif le 1ᵉʳ janvier et l’automatisme reprend en décembre suivant. Resélectionner le thème de fêtes réactive le calendrier en préservant le dernier choix. En dehors de cette période, la sélection est permanente. L’ancien réglage `AutomaticHolidayTheme2026` désactivé suspend uniquement la saison de décembre 2026.
+
+Si une ancienne configuration contient seulement `Holidays2026` sans indicateur de calendrier, la palette précédente est inconnue. La migration retient alors le thème sombre par défaut. La préférence de mouvement reste indépendante.
+
+Le bonnet de la mascotte suit le changement de thème à chaud. Le paysage et les feux d’artifice se limitent à l’accueil lorsque la place le permet. Le cadre commun du fil et des documents dessine son contour après le contenu, avec le même rayon que le masque et sans intercepter les clics. L’en-tête et le décor ne recouvrent plus les angles.
+
+`ConversationBackdrop` crée deux plans de neige à la première sélection du thème. Le compositeur déplace chaque motif répétitif en boucle. Les flocons restent derrière les commandes et leur opacité diminue dans le fil. Le mouvement suit le réglage existant, la visibilité de la conversation et l’activité de la fenêtre. Aucune minuterie supplémentaire n’est nécessaire.
+
+Le scénario `powershell -NoProfile -ExecutionPolicy Bypass -File tools\Invoke-HiddenDesktop.ps1 dotnet run --project tools/WorkboardSmoke holidays` teste le menu, la suspension, la reprise et la persistance avec une configuration temporaire. Il enregistre les captures Windows dans `artifacts/fetes-2026-*.png`.

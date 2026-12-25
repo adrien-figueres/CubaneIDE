@@ -7,8 +7,6 @@
              x:Class="Cubane.App.Views.AgentPanelView"
              x:DataType="vm:AgentPanelViewModel">
   <UserControl.Resources>
-    <StreamGeometry x:Key="IconAttachment">M21 11.5l-8.3 8.3a5 5 0 0 1-7.1-7.1L14.2 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L16 6.8</StreamGeometry>
-    <StreamGeometry x:Key="IconPicture">M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M3 16l5-5 5 5 3-3 5 5 M15 7h.01</StreamGeometry>
     <StreamGeometry x:Key="IconStopTurn">M6 6h12v12H6z</StreamGeometry>
     <StreamGeometry x:Key="IconDropdown">M6 9l6 6 6-6</StreamGeometry>
     <DataTemplate x:Key="CodeActionRow" x:DataType="vm:CodeActivityRowViewModel">
@@ -24,6 +22,27 @@
     </DataTemplate>
   </UserControl.Resources>
   <UserControl.Styles>
+    <Style Selector="StackPanel.threadinput, Border.threadinput">
+      <Setter Property="Margin" Value="12,6,12,16" />
+    </Style>
+    <Style Selector="StackPanel.threadinput.home">
+      <Setter Property="MaxWidth" Value="780" />
+      <Setter Property="Margin" Value="20,6,20,16" />
+    </Style>
+    <Style Selector="Border.threadheader">
+      <Setter Property="Background" Value="{DynamicResource CubanePanelBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="22,13,16,12" />
+    </Style>
+    <Style Selector="Border.threadheader.home">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="20,12,16,4" />
+    </Style>
+    <Style Selector="Border.threadheader.home WrapPanel.singlefolder">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
     <Style Selector="TextBlock.codewarning">
       <Setter Property="Foreground" Value="{DynamicResource CubaneWarningTextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -67,10 +86,12 @@
       <Setter Property="LineHeight" Value="22" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <Style Selector="Border.bubble, Border.assistantbubble">
+      <Setter Property="Padding" Value="12,14" />
+    </Style>
     <!-- Demande de l'utilisateur : bulle arrondie à droite -->
     <Style Selector="Border.bubble">
       <Setter Property="CornerRadius" Value="{DynamicResource CubaneBubbleCornerRadius}" />
-      <Setter Property="Padding" Value="18,14" />
       <Setter Property="Background" Value="{DynamicResource CubaneBubbleBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
       <Setter Property="BorderThickness" Value="{DynamicResource CubaneBubbleOutline}" />
@@ -81,12 +102,10 @@
     </Style>
     <Style Selector="Border.assistantbubble">
       <Setter Property="CornerRadius" Value="5,16,16,16" />
-      <Setter Property="Padding" Value="18,14" />
       <Setter Property="Background" Value="{DynamicResource CubaneAssistantBubbleBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource CubaneAssistantBubbleBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="Margin" Value="0,0,6,0" />
     </Style>
     <!-- Note de travail : texte de l'agent pendant ses recherches, en retrait et atténué sous la réponse finale. -->
     <Style Selector="StackPanel.interimnote">
@@ -148,6 +167,12 @@
     <Style Selector="Border.composer:focus-within">
       <Setter Property="BorderBrush" Value="{DynamicResource CubaneComposerFocusBrush}" />
     </Style>
+    <Style Selector="TextBox#PromptBox">
+      <Setter Property="PlaceholderText" Value="Écrire un message…" />
+    </Style>
+    <Style Selector="TextBox#PromptBox.home">
+      <Setter Property="PlaceholderText" Value="Une idée, une question, un bug à résoudre…" />
+    </Style>
     <Style Selector="TextBox.composer, TextBox.composer:pointerover, TextBox.composer:focus">
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Background" Value="Transparent" />
@@ -191,7 +216,7 @@
       <Setter Property="Width" Value="38" />
       <Setter Property="Height" Value="38" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="CornerRadius" Value="19" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="FontWeight" Value="Bold" />
@@ -209,17 +234,15 @@
       <Setter Property="Opacity" Value="0.45" />
     </Style>
     <Style Selector="Button.suggestion">
-      <Setter Property="Background" Value="{DynamicResource CubaneCardBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="HorizontalContentAlignment" Value="Left" />
-      <Setter Property="Padding" Value="14,11" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Padding" Value="6,8" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="ToolTip.Tip" Value="Préparer un brouillon à compléter avant l’envoi" />
       <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
-      <Setter Property="Margin" Value="4,4" />
-    </Style>
-    <Style Selector="Button.suggestion Path">
-      <Setter Property="Stroke" Value="{DynamicResource CubaneCompletionBrush}" />
+      <Setter Property="Margin" Value="4,2" />
     </Style>
     <Style Selector="Button.suggestion TextBlock">
       <Setter Property="TextWrapping" Value="Wrap" />
@@ -300,12 +323,27 @@
   </UserControl.Styles>
 
   <Panel Background="{DynamicResource CubaneConversationBrush}" ClipToBounds="True">
-    <views:ConversationBackdrop x:Name="AmbientBackdrop"
+    <views:ConversationBackdrop x:Name="AmbientBackdrop" IsWelcome="{Binding HasNoMessages}"
         AnimationEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsConversationBackgroundAnimated}" />
   <DockPanel>
+    <Border DockPanel.Dock="Top" IsVisible="{Binding IsViewingSubAgent}" Padding="16,10"
+            Background="{DynamicResource CubanePanelBrush}" BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="0,0,0,1">
+      <StackPanel Spacing="4">
+        <Button Classes="quiet" Command="{Binding ReturnToParentCommand}" HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Left" AutomationProperties.Name="Retour à la conversation parente">
+          <Grid ColumnDefinitions="Auto,*">
+            <views:VectorIcon Symbol="›" RenderTransform="rotate(180deg)" Width="12" Height="12" Margin="0,0,6,0" />
+            <TextBlock Grid.Column="1" Text="{Binding SessionHeader, StringFormat='Retour à {0}'}" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </Button>
+        <TextBlock Text="{Binding ViewedSubAgent.Title}" FontSize="17" FontWeight="SemiBold" MaxLines="2"
+                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ViewedSubAgent.Title}" />
+        <TextBlock Classes="muted" FontSize="12" Text="{Binding ViewedSubAgent.Meta}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
     <!-- En-tête : titre, accès aux documents et un seul menu « ⋯ » pour les actions sur la conversation.
          La liste des conversations reste dans la barre latérale (pas de sélecteur en double ici). -->
-    <Border DockPanel.Dock="Top" Background="{DynamicResource CubanePanelBrush}" BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="0,0,0,1" Padding="22,13,16,12">
+    <Border DockPanel.Dock="Top" IsVisible="{Binding !IsViewingSubAgent}" Classes="threadheader" Classes.home="{Binding HasNoMessages}">
       <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto">
         <TextBlock VerticalAlignment="Center" FontSize="19" FontWeight="SemiBold"
                    TextTrimming="CharacterEllipsis">
@@ -323,7 +361,7 @@
           </TextBlock.Text>
         </TextBlock>
         <!-- Projet (ou « Hors projet ») et dossiers associés à la conversation -->
-        <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,4,0,0" IsVisible="{Binding HasFolder}">
+        <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,4,0,0" Classes.singlefolder="{Binding !HasAdditionalFolders}">
           <TextBlock Classes="muted" VerticalAlignment="Center" FontSize="12" Margin="0,0,8,0" IsVisible="{Binding IsStandalone}"
                      Text="{Binding ProjectName}">
             <ToolTip.Tip>
@@ -374,36 +412,50 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </WrapPanel>
-        <Button x:Name="DocumentsButton" Grid.Column="1" Classes="chip" Margin="8,0,0,0" IsVisible="False" Click="OnDocumentsClick"
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+          <Button Classes="quiet" IsVisible="{Binding HasNoMessages}" MinHeight="30" Padding="8,4"
+                  AutomationProperties.Name="Informations du compte" ToolTip.Tip="Informations du compte">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Image Classes="relief" Source="{DynamicResource ReliefAccount}" />
+              <TextBlock Text="Compte" VerticalAlignment="Center" FontSize="13" />
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout>
+                <TextBlock Classes="small muted" Text="{Binding UsageNotice}" MaxWidth="400" />
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        <Button x:Name="DocumentsButton" Classes="chip" Margin="8,0,0,0" IsVisible="False" Click="OnDocumentsClick"
                 ToolTip.Tip="Documents et rapports trouvés dans les dossiers de la conversation"
                 AutomationProperties.Name="Documents de la conversation">
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <Path Classes="icon small" Data="{StaticResource IconFiles}" VerticalAlignment="Center" />
+            <Image Classes="relief" Source="{DynamicResource ReliefFiles}" />
             <TextBlock x:Name="DocumentsLabel" Text="Documents" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
-        <Button Grid.Column="2" Classes="chip" Margin="4,0,0,0" Padding="8,2" FontSize="16"
+        </StackPanel>
+        <Button Grid.Column="2" Classes="chip" Margin="4,0,0,0" Padding="8,2" VerticalContentAlignment="Center" FontSize="16"
                 ToolTip.Tip="Actions sur la conversation" AutomationProperties.Name="Actions sur la conversation"><views:VectorIcon Symbol="⋯" />
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
               <MenuItem Header="Nouvelle conversation" Command="{Binding NewSessionCommand}" IsVisible="{Binding HasFolder}">
-                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCompose}" /></MenuItem.Icon>
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCompose}" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem Header="Renommer…" Command="{Binding RenameSessionCommand}" IsVisible="{Binding HasFolder}" />
               <MenuItem Header="Associer un dossier…" Command="{Binding AddFolderCommand}" IsVisible="{Binding HasFolder}"
                         ToolTip.Tip="{Binding AddFolderToolTip}">
-                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderLink}" /></MenuItem.Icon>
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolderLink}" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem Header="Exporter…" Command="{Binding ExportSessionCommand}" IsVisible="{Binding HasFolder}"
                         ToolTip.Tip="Exporter les échanges de cette conversation (Markdown, texte ou JSON)">
-                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExport}" /></MenuItem.Icon>
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefExport}" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem Header="Supprimer…" Command="{Binding DeleteSessionCommand}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding HasFolder}">
-                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefTrash}" /></MenuItem.Icon>
               </MenuItem>
               <Separator IsVisible="{Binding HasFolder}" />
               <MenuItem Header="Paramètres des agents…" Click="OnAgentSettingsClick">
-                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSettings}" /></MenuItem.Icon>
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSettings}" /></MenuItem.Icon>
               </MenuItem>
             </MenuFlyout>
           </Button.Flyout>
@@ -451,8 +503,8 @@
 
     <!-- Rangée 0 : fil (ou titre d'accueil) ; rangée 1 : saisie ; rangée 2 : suggestions (session vide) ou mention d'usage -->
     <Grid x:Name="ConversationGrid" RowDefinitions="*,Auto,*">
-      <ScrollViewer x:Name="MessagesScroll" Padding="20,16" IsVisible="{Binding !HasNoMessages}">
-        <ItemsControl ItemsSource="{Binding Messages}" MaxWidth="780" HorizontalAlignment="Stretch">
+      <ScrollViewer x:Name="MessagesScroll" Padding="12,16" IsVisible="{Binding !HasNoMessages}">
+        <ItemsControl ItemsSource="{Binding DisplayedMessages}" HorizontalAlignment="Stretch">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
               <VirtualizingStackPanel />
@@ -550,7 +602,7 @@
               <views:MessageTemplate.Request>
                 <DataTemplate x:DataType="vm:AgentMessageViewModel">
                   <!-- Demande de l'utilisateur : bulle à droite ; auteur, heure et « Copier » discrets en dessous -->
-                  <StackPanel HorizontalAlignment="Right" Margin="42,12,0,16" Spacing="3">
+                  <StackPanel HorizontalAlignment="Right" Margin="0,12,0,16" Spacing="3">
                     <ItemsControl ItemsSource="{Binding Files}" IsVisible="{Binding HasFiles}" HorizontalAlignment="Right">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="agents:AgentFileAttachment">
@@ -607,9 +659,9 @@
                       <TextBlock Classes="footer" Text="Note de travail" FontWeight="SemiBold" />
                       <TextBlock Classes="footer" Text="{Binding Time}" />
                     </StackPanel>
-                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="2,0,6,0" IsVisible="{Binding IsFinalAnswer}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="2,0,0,0" IsVisible="{Binding IsFinalAnswer}">
                       <Border Background="{DynamicResource CubaneCurrentThreadBrush}" Width="30" Height="30" CornerRadius="10">
-                        <Path Classes="icon" Data="{StaticResource IconSparkle}" Stroke="{DynamicResource CubaneCompletionBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Image Classes="relief" Source="{DynamicResource ReliefSparkle}" />
                       </Border>
                       <TextBlock Grid.Column="1" Text="{Binding Header}" FontSize="15" VerticalAlignment="Center" FontWeight="SemiBold" Margin="10,0" TextTrimming="CharacterEllipsis" />
                       <TextBlock Grid.Column="2" Classes="footer" Text="{Binding Time}" />
@@ -688,21 +740,47 @@
 
       <!-- Accueil d'une session vide. Dans un ScrollViewer : quand la place manque (fenêtre basse), il défile
            au lieu de déborder sous le choix du projet et la saisie. -->
-      <ScrollViewer IsVisible="{Binding HasNoMessages}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="24,20,24,24" Spacing="10">
-        <Viewbox Width="52" Height="56" Margin="0,0,0,6">
-          <Canvas Width="48" Height="54">
-            <Path Data="M24 2L46 14 24 26 2 14Z" Fill="{DynamicResource CubaneCompletionBrush}" />
-            <Path Data="M2 18L22 29V52L2 40Z" Fill="{DynamicResource CubaneCompletionBrush}" Opacity=".55" />
-            <Path Data="M46 18L26 29V52L46 40Z" Fill="{DynamicResource CubaneCompletionBrush}" Opacity=".8" />
+      <ScrollViewer x:Name="WelcomeScroll" IsVisible="{Binding HasNoMessages}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="16,8,16,18" Spacing="12">
+        <!-- Le cube de Cubane, avec une petite pousse sur la face du dessus. -->
+        <Viewbox x:Name="WelcomeCube" Width="96" Height="84" IsHitTestVisible="False">
+          <Canvas Width="96" Height="84">
+            <Ellipse Canvas.Left="21" Canvas.Top="74" Width="54" Height="7" Fill="{DynamicResource CubaneTextBrush}" Opacity=".1" />
+            <Path Fill="{DynamicResource CubaneCubeFace}" Data="M17 33 Q17 28 23 26 L58 19 Q62 18 66 21 L77 29 Q80 31 80 36 L80 60 Q80 64 76 67 L65 74 Q62 76 57 75 L23 69 Q17 68 17 62 Z" />
+            <Path Fill="White" Opacity=".33" Data="M18 29 Q19 27 23 26 L58 19 Q62 18 66 21 L77 29 Q78 30 79 31 L61 38 Q59 39 55 38 Z" />
+            <Path Fill="Black" Opacity=".16" Data="M61 38 L79 31 Q80 33 80 36 L80 60 Q80 64 76 67 L65 74 Q63 75 60 75 Z" />
+            <Path IsVisible="{DynamicResource CubaneSproutVisible}" Fill="{DynamicResource CubaneSectionFace}" Data="M46 29 Q45 20 39 18 Q29 18 27 7 Q41 6 46 19 Q48 4 65 3 Q64 17 52 19 Q48 21 49 29 Z" />
+            <Canvas IsVisible="{DynamicResource CubaneHolidayVisible}" Width="96" Height="42">
+              <Path Fill="#D64948" Data="M18 29 Q23 6 40 3 Q56 0 74 13 L72 18 Q62 13 57 16 L65 27 Z" />
+              <Path Fill="#A82F3A" Data="M46 22 Q49 12 58 11 L55 14 Q63 12 73 15 L72 18 Q62 14 59 17 L65 27 Z" />
+              <Path Fill="{DynamicResource CubaneTextBrush}" Data="M17 25 Q39 17 62 20 C69 20 69 31 63 31 Q42 28 20 35 C13 37 11 27 17 25 Z" />
+              <Ellipse Canvas.Left="67" Canvas.Top="10" Width="12" Height="12" Fill="{DynamicResource CubaneTextBrush}" />
+            </Canvas>
+            <Path Stroke="{DynamicResource CubaneAccentTextBrush}" StrokeThickness="4" StrokeLineCap="Round" Data="M29 47 L29 50 M49 50 L49 53" />
+            <Path Stroke="{DynamicResource CubaneAccentTextBrush}" StrokeThickness="2.4" StrokeLineCap="Round" Data="M35 54 Q38 60 43 55" />
+            <Path Stroke="{DynamicResource CubaneAccentBrush}" StrokeThickness="2.5" StrokeLineCap="Round" Data="M7 25 L11 29 M5 36 L9 36 M81 22 L85 17 M86 28 L91 27" />
           </Canvas>
         </Viewbox>
-        <TextBlock x:Name="WelcomeTitle" Text="Que voulez-vous créer ?" FontSize="31" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+        <TextBlock x:Name="WelcomeTitle" Text="On crée quoi aujourd’hui ?" FontSize="29" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
       </StackPanel>
       </ScrollViewer>
 
       <!-- Saisie -->
-      <StackPanel Grid.Row="1" MaxWidth="780" Margin="20,6,20,16" Spacing="6">
+      <Border Grid.Row="1" Classes="composer threadinput" IsVisible="{Binding ShowSubAgentComposer}">
+        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+          <TextBox x:Name="SubAgentPromptBox" Grid.ColumnSpan="2" Classes="composer" Text="{Binding SubAgentPrompt}"
+                   AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="180" FontSize="15" Padding="2,2"
+                   IsReadOnly="{Binding !CanWriteToSubAgent}" PlaceholderText="Écrire à ce sous-agent…"
+                   AutomationProperties.Name="Message au sous-agent" />
+          <TextBlock Grid.Row="1" Classes="muted" Text="{Binding SubAgentStatus}" FontSize="12" TextWrapping="Wrap"
+                     Margin="2,6,10,0" VerticalAlignment="Center" />
+          <Button Grid.Row="1" Grid.Column="1" Classes="send accent" Command="{Binding SendSubAgentCommand}"
+                  ToolTip.Tip="Envoyer au sous-agent (Ctrl+Entrée)" AutomationProperties.Name="Envoyer au sous-agent">
+            <Path Classes="icon" Data="{StaticResource IconArrowUp}" Width="20" Height="20" />
+          </Button>
+        </Grid>
+      </Border>
+      <StackPanel Grid.Row="1" Classes="threadinput" Classes.home="{Binding HasNoMessages}" Spacing="6" IsVisible="{Binding !IsViewingSubAgent}">
         <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" MinHeight="2" />
         <!-- Suivi des sous-agents, de la liste de tâches et des commandes en arrière-plan de la session affichée ; replié par défaut -->
         <Border DataContext="{Binding Work}" x:DataType="vm:AgentWorkViewModel" IsVisible="{Binding HasWork}"
@@ -846,19 +924,19 @@
             <TextBlock Text="Ajout des fichiers…" IsVisible="{Binding IsImportingFiles}" Classes="small muted" Margin="0,0,0,6" />
             <TextBox x:Name="PromptBox" Grid.Row="1" Classes="composer" Text="{Binding Prompt}" AcceptsReturn="True" TextWrapping="Wrap"
                      MinHeight="64" MaxHeight="260" FontSize="15" Padding="2,2"
-                     PlaceholderText="Décrivez ce que vous souhaitez faire…"
+                     Classes.home="{Binding HasNoMessages}"
                      AutomationProperties.Name="Message à l'agent" />
             <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
               <WrapPanel VerticalAlignment="Center" Margin="0,0,8,0">
               <Button x:Name="AttachmentMenu" Classes="chip" ToolTip.Tip="{Binding AttachmentToolTip}" AutomationProperties.Name="Pièces jointes">
-                <Path Classes="icon small" Data="{StaticResource IconAttachment}" Width="18" Height="18" />
+                <Image Classes="relief" Source="{DynamicResource ReliefAttachment}" />
                 <Button.Flyout>
                   <MenuFlyout>
                     <MenuItem Header="Fichier…" Command="{Binding AttachFilesCommand}">
-                      <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFiles}" /></MenuItem.Icon>
+                      <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFiles}" /></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="Image…" Command="{Binding AttachImagesCommand}" IsEnabled="{Binding SupportsImages}" ToolTip.Tip="{Binding ImageButtonToolTip}">
-                      <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPicture}" /></MenuItem.Icon>
+                      <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefPicture}" /></MenuItem.Icon>
                     </MenuItem>
                     <Separator />
                     <MenuItem Header="Inclure le fichier ouvert" ToggleType="CheckBox" IsChecked="{Binding IncludeActiveFile, Mode=TwoWay}"
@@ -941,48 +1019,37 @@
 
       <!-- Suggestions d'une session vide -->
       <ScrollViewer Grid.Row="2" IsVisible="{Binding HasNoMessages}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel MaxWidth="780" Margin="20,0,20,12" VerticalAlignment="Top">
-        <UniformGrid x:Name="SuggestionsGrid" Columns="1" Margin="-4,0">
-        <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="plan" AutomationProperties.Name="Commencer par un plan">
-          <Grid ColumnDefinitions="Auto,*">
-            <Path Classes="icon small" Data="{StaticResource IconPlan}" Margin="0,3,12,0" VerticalAlignment="Top" />
-            <StackPanel Grid.Column="1" Spacing="3">
-              <TextBlock Text="Commencer par un plan" />
-            </StackPanel>
-          </Grid>
-        </Button>
-        <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="debug" AutomationProperties.Name="Déboguer un problème">
-          <Grid ColumnDefinitions="Auto,*">
-            <Path Classes="icon small" Data="{StaticResource IconBug}" Margin="0,3,12,0" VerticalAlignment="Top" />
-            <StackPanel Grid.Column="1" Spacing="3">
-              <TextBlock Text="Déboguer un problème" />
-            </StackPanel>
-          </Grid>
-        </Button>
-        <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="explain" AutomationProperties.Name="Expliquer ce projet">
-          <Grid ColumnDefinitions="Auto,*">
-            <Path Classes="icon small" Data="{StaticResource IconFiles}" Margin="0,3,12,0" VerticalAlignment="Top" />
-            <StackPanel Grid.Column="1" Spacing="3">
-              <TextBlock Text="Explorer le projet" />
-            </StackPanel>
-          </Grid>
-        </Button>
-        <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="tests" AutomationProperties.Name="Écrire des tests">
-          <Grid ColumnDefinitions="Auto,*">
-            <Path Classes="icon small" Data="{StaticResource IconCheck}" Margin="0,3,12,0" VerticalAlignment="Top" />
-            <StackPanel Grid.Column="1" Spacing="3">
-              <TextBlock Text="Écrire des tests" />
-            </StackPanel>
-          </Grid>
-        </Button>
+      <StackPanel MaxWidth="780" Margin="20,0" VerticalAlignment="Top">
+        <UniformGrid x:Name="SuggestionsGrid" IsVisible="{Binding IsPromptEmpty}" Columns="1" Margin="-4,0">
+          <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="plan" AutomationProperties.Name="Faire un plan">
+            <Grid ColumnDefinitions="Auto,*">
+              <Image Classes="relief" Source="{DynamicResource ReliefPlan}" Margin="0,0,9,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="Faire un plan" />
+            </Grid>
+          </Button>
+          <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="debug" AutomationProperties.Name="Corriger un bug">
+            <Grid ColumnDefinitions="Auto,*">
+              <Image Classes="relief" Source="{DynamicResource ReliefBug}" Margin="0,0,9,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="Corriger un bug" />
+            </Grid>
+          </Button>
+          <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="explain" AutomationProperties.Name="Explorer le projet">
+            <Grid ColumnDefinitions="Auto,*">
+              <Image Classes="relief" Source="{DynamicResource ReliefFiles}" Margin="0,0,9,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="Explorer le projet" />
+            </Grid>
+          </Button>
+          <Button Classes="suggestion" Command="{Binding UseSuggestionCommand}" CommandParameter="tests" AutomationProperties.Name="Écrire des tests">
+            <Grid ColumnDefinitions="Auto,*">
+              <Image Classes="relief" Source="{DynamicResource ReliefCheck}" Margin="0,0,9,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="Écrire des tests" />
+            </Grid>
+          </Button>
         </UniformGrid>
-        <Button Classes="quiet" Content="Compte" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="0,6">
-          <Button.Flyout>
-            <Flyout>
-              <TextBlock Classes="small muted" FontSize="12" Text="{Binding UsageNotice}" MaxWidth="400" />
-            </Flyout>
-          </Button.Flyout>
-        </Button>
+        <Panel IsVisible="{Binding !IsPromptEmpty}" Margin="0,6">
+          <TextBlock Classes="small muted" IsVisible="{Binding CanSend}" HorizontalAlignment="Center"
+                     Text="Ctrl+Entrée pour envoyer" />
+        </Panel>
       </StackPanel>
       </ScrollViewer>
     </Grid>

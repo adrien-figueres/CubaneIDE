@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using Cubane.App.Services;
 using Cubane.App.ViewModels;
 using Cubane.App.Views;
+using Cubane.Core.Appearance;
 using Cubane.Core.Settings;
 
 namespace Cubane.App;
@@ -42,7 +43,7 @@ public partial class App : Application
                     var settings = await loadingSettings;
                     if (cancelled)
                         return;
-                    settings.Theme = ApplyTheme(settings.Theme);
+                    ApplyTheme(HolidayTheme.Resolve(settings, DateOnly.FromDateTime(DateTime.Today)));
                     splash.SetStatus("Préparation de votre espace…");
                     window = new MainWindow { ShowActivated = false };
                     var dialogs = new DialogService(window);
@@ -71,6 +72,8 @@ public partial class App : Application
                 handedOver = true;
                 splash.Close();
                 window?.Activate();
+                try { if (window is not null) await window.StartCloudAsync(); }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { if (vm is not null) vm.StatusMessage = $"CubaneCloud indisponible : {ex.Message}"; }
             };
         }
 

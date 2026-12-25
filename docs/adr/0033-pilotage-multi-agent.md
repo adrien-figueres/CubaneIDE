@@ -21,7 +21,7 @@ Le récapitulatif quotidien/hebdomadaire existant est conservé et ouvert en fen
 
 ## Identité et limites
 
-Les thèmes et leurs tokens sont conservés : hiérarchie typographique, une action principale, lignes sobres, couleur accompagnée de libellés, détails et réglages par divulgation progressive. Les directives originales sont dans agent.MD, référencé depuis AGENTS.md. Aucun paquet supplémentaire.
+Les thèmes et leurs tokens sont conservés : hiérarchie typographique, une action principale, lignes sobres, couleur accompagnée de libellés, détails et réglages par divulgation progressive. Aucun paquet supplémentaire.
 
 Aujourd’hui est une vue des conversations ayant eu une activité ce jour ; le détail de chaque tour et les périodes antérieures restent dans le récapitulatif. Les activités hors Cubane, les historiques supprimés ou désactivés ne peuvent pas être reconstitués. Le tableau n’est pas un ordonnanceur et ne crée pas d’isolation des fichiers entre agents. Le partage code/conversation reste disponible depuis les commandes existantes. Validation native Linux non effectuée.
 

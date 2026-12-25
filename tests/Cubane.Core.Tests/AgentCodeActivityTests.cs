@@ -140,6 +140,39 @@ public class AgentCodeActivityTests
     }
 
     [Fact]
+    public async Task OverlongWorkspaceCapture_StartsTheAgentWithoutFileTracking()
+    {
+        using var dir = new TempDirectory();
+        var file = dir.File("a.cs"); File.WriteAllText(file, "avant");
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        release.SetResult();
+        var session = AgentSession.Create(new HoldingProvider(release.Task, file), dir.Path, null, new WorkspaceActivity(), true);
+        session.CaptureBudget = TimeSpan.Zero; // relevé jugé trop long d'emblée
+        await session.RunTurnAsync(new ProviderDetection { Installed = true }, "modifier", null, null, []).WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Contains(session.Record.Events, e => e is AgentNoticeEvent n && n.Message.StartsWith("Suivi des fichiers désactivé", StringComparison.Ordinal));
+        Assert.Contains(session.Record.Events, e => e is TurnCompletedEvent);
+        Assert.DoesNotContain(session.Record.Events, e => e is FilesChangedEvent);
+        Assert.False(session.IsBusy);
+    }
+
+    [Fact]
+    public async Task CancelDuringWorkspaceCapture_EndsTheTurnWithoutStartingTheAgent()
+    {
+        using var dir = new TempDirectory();
+        var file = dir.File("a.cs"); File.WriteAllText(file, "avant");
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var session = AgentSession.Create(new HoldingProvider(release.Task, file), dir.Path, null, new WorkspaceActivity(), true);
+        session.CaptureBudget = TimeSpan.FromMinutes(5);
+        // Arrêt demandé dès que le tour est marqué occupé, donc avant ou pendant le relevé.
+        session.BusyChanged += () => { if (session.IsBusy) session.Cancel(); };
+        await session.RunTurnAsync(new ProviderDetection { Installed = true }, "modifier", null, null, []).WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Contains(session.Record.Events, e => e is AgentNoticeEvent { Message: "Tour interrompu à votre demande." });
+        Assert.DoesNotContain(session.Record.Events, e => e is ToolCallEvent);
+        Assert.Equal("avant", File.ReadAllText(file));
+        Assert.False(session.IsBusy);
+    }
+
+    [Fact]
     public async Task SilentRunningProviderStillEmitsVerifiedDiskChangeBeforeTurnEnds()
     {
         using var dir = new TempDirectory();

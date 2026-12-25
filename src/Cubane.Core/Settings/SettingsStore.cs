@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Cubane.Core.Appearance;
 using Cubane.Core.Files;
 
 namespace Cubane.Core.Settings;
@@ -81,6 +82,12 @@ public sealed class SettingsStore
 
     private static AppSettings Migrate(AppSettings settings)
     {
+        // La toute première version ne conservait pas la palette précédant « Fêtes 2026 ».
+        if (string.Equals(settings.Theme?.Trim(), ThemeCatalog.LegacyHolidaysId, StringComparison.OrdinalIgnoreCase))
+            settings.Theme = settings.AutomaticHolidayTheme2026 is null ? ThemeCatalog.DarkId : ThemeCatalog.HolidaysId;
+        if (settings.AutomaticHolidayTheme2026 == false)
+            settings.SkippedHolidaySeason ??= 2026;
+        settings.AutomaticHolidayTheme2026 = null;
         // Version 1 : format initial. Les migrations futures s'ajoutent ici, version par version.
         settings.RecentFolders ??= [];
         settings.OpenFiles ??= [];

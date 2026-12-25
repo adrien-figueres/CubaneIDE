@@ -1,0 +1,20 @@
+services:
+  cubane-remote:
+    build:
+      context: ../..
+      dockerfile: src/Cubane.Remote/Dockerfile
+    environment:
+      Remote__Devices__0__Id: local
+      Remote__Devices__0__Name: ${CUBANE_DEVICE_NAME:-Poste Cubane}
+      Remote__Devices__0__Profile: /profiles/local
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - type: bind
+        source: ${CUBANE_PROFILE:?Indiquez le chemin du profil Cubane dans CUBANE_PROFILE}
+        target: /profiles/local
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    restart: unless-stopped

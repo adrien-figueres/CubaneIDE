@@ -7,63 +7,63 @@
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="CubaneDiffAddedBrush" Color="#86EFAC" />
           <SolidColorBrush x:Key="CubaneDiffAddedBackgroundBrush" Color="#203A29" />
-          <SolidColorBrush x:Key="CubanePanelBrush" Color="#111D30" />
+          <SolidColorBrush x:Key="CubanePanelBrush" Color="#292630" />
           <SolidColorBrush x:Key="CubaneProjectGroupBrush" Color="#151517" />
           <SolidColorBrush x:Key="CubaneSeparatorBrush" Color="#747479" />
-          <SolidColorBrush x:Key="CubaneEditorBrush" Color="#0D1423" />
-          <SolidColorBrush x:Key="CubaneWindowBrush" Color="#0D1423" />
-          <SolidColorBrush x:Key="CubaneConversationBrush" Color="#0D1423" />
-          <SolidColorBrush x:Key="CubaneCardBrush" Color="#0D1423" />
-          <SolidColorBrush x:Key="CubaneBubbleBrush" Color="#19283E" />
-          <SolidColorBrush x:Key="CubaneBorderBrush" Color="#2A3A51" />
-          <SolidColorBrush x:Key="CubaneStatusBrush" Color="#19283F" />
-          <SolidColorBrush x:Key="CubaneMutedBrush" Color="#ACBDD3" />
+          <SolidColorBrush x:Key="CubaneEditorBrush" Color="#201E26" />
+          <SolidColorBrush x:Key="CubaneWindowBrush" Color="#201E26" />
+          <SolidColorBrush x:Key="CubaneConversationBrush" Color="#201E26" />
+          <SolidColorBrush x:Key="CubaneCardBrush" Color="#201E26" />
+          <SolidColorBrush x:Key="CubaneBubbleBrush" Color="#36323E" />
+          <SolidColorBrush x:Key="CubaneBorderBrush" Color="#4B4653" />
+          <SolidColorBrush x:Key="CubaneStatusBrush" Color="#37323E" />
+          <SolidColorBrush x:Key="CubaneMutedBrush" Color="#C9C0C9" />
           <SolidColorBrush x:Key="CubaneWarningBrush" Color="#5C4413" />
           <SolidColorBrush x:Key="CubaneWarningTextBrush" Color="#F2C579" />
-          <SolidColorBrush x:Key="CubaneAccentBrush" Color="#68E5C5" />
-          <SolidColorBrush x:Key="CubaneRailBrush" Color="#080F1D" />
-          <SolidColorBrush x:Key="CubaneSelectedBrush" Color="#243D53" />
-          <SolidColorBrush x:Key="CubaneIconBrush" Color="#ADC1DC" />
-          <SolidColorBrush x:Key="CubaneIconActiveBrush" Color="#E8F4FF" />
+          <SolidColorBrush x:Key="CubaneAccentBrush" Color="#FFBA82" />
+          <SolidColorBrush x:Key="CubaneRailBrush" Color="#19181F" />
+          <SolidColorBrush x:Key="CubaneSelectedBrush" Color="#554345" />
+          <SolidColorBrush x:Key="CubaneIconBrush" Color="#D0C4CB" />
+          <SolidColorBrush x:Key="CubaneIconActiveBrush" Color="#FFF6ED" />
           <SolidColorBrush x:Key="CubaneProjectIconBrush" Color="#E4B75F" />
           <SolidColorBrush x:Key="CubaneSectionIconBrush" Color="#75C4AE" />
-          <SolidColorBrush x:Key="CubaneInputBrush" Color="#19283E" />
-          <SolidColorBrush x:Key="CubanePopupBrush" Color="#162439" />
-          <SolidColorBrush x:Key="CubaneHoverBrush" Color="#243D53" />
-          <SolidColorBrush x:Key="CubaneTextBrush" Color="#F0F5FF" />
-          <SolidColorBrush x:Key="CubaneAccentTextBrush" Color="#06231F" />
-          <SolidColorBrush x:Key="CubaneErrorBrush" Color="#FF8797" />
+          <SolidColorBrush x:Key="CubaneInputBrush" Color="#36323E" />
+          <SolidColorBrush x:Key="CubanePopupBrush" Color="#312E39" />
+          <SolidColorBrush x:Key="CubaneHoverBrush" Color="#554345" />
+          <SolidColorBrush x:Key="CubaneTextBrush" Color="#FBF4EF" />
+          <SolidColorBrush x:Key="CubaneAccentTextBrush" Color="#352013" />
+          <SolidColorBrush x:Key="CubaneErrorBrush" Color="#FF90AB" />
           <SolidColorBrush x:Key="CubaneErrorBackgroundBrush" Color="#22E06C6C" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="CubaneDiffAddedBrush" Color="#166534" />
           <SolidColorBrush x:Key="CubaneDiffAddedBackgroundBrush" Color="#E3F5E8" />
-          <SolidColorBrush x:Key="CubanePanelBrush" Color="#E7EFF8" />
+          <SolidColorBrush x:Key="CubanePanelBrush" Color="#F3EDE4" />
           <SolidColorBrush x:Key="CubaneProjectGroupBrush" Color="#E4E2DC" />
           <SolidColorBrush x:Key="CubaneSeparatorBrush" Color="#7F807B" />
-          <SolidColorBrush x:Key="CubaneEditorBrush" Color="#F3F7FC" />
-          <SolidColorBrush x:Key="CubaneWindowBrush" Color="#F3F7FC" />
-          <SolidColorBrush x:Key="CubaneConversationBrush" Color="#F3F7FC" />
-          <SolidColorBrush x:Key="CubaneCardBrush" Color="#F3F7FC" />
+          <SolidColorBrush x:Key="CubaneEditorBrush" Color="#FBF7F0" />
+          <SolidColorBrush x:Key="CubaneWindowBrush" Color="#FBF7F0" />
+          <SolidColorBrush x:Key="CubaneConversationBrush" Color="#FBF7F0" />
+          <SolidColorBrush x:Key="CubaneCardBrush" Color="#FBF7F0" />
           <SolidColorBrush x:Key="CubaneBubbleBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="CubaneBorderBrush" Color="#C4D3E5" />
-          <SolidColorBrush x:Key="CubaneStatusBrush" Color="#E0EBF6" />
-          <SolidColorBrush x:Key="CubaneMutedBrush" Color="#495D75" />
+          <SolidColorBrush x:Key="CubaneBorderBrush" Color="#DDD2C5" />
+          <SolidColorBrush x:Key="CubaneStatusBrush" Color="#F0E7DC" />
+          <SolidColorBrush x:Key="CubaneMutedBrush" Color="#695953" />
           <SolidColorBrush x:Key="CubaneWarningBrush" Color="#FCEBC0" />
           <SolidColorBrush x:Key="CubaneWarningTextBrush" Color="#704900" />
-          <SolidColorBrush x:Key="CubaneAccentBrush" Color="#006F67" />
-          <SolidColorBrush x:Key="CubaneRailBrush" Color="#DFE9F5" />
-          <SolidColorBrush x:Key="CubaneSelectedBrush" Color="#C7DEEB" />
-          <SolidColorBrush x:Key="CubaneIconBrush" Color="#415E7D" />
-          <SolidColorBrush x:Key="CubaneIconActiveBrush" Color="#142A46" />
+          <SolidColorBrush x:Key="CubaneAccentBrush" Color="#99411C" />
+          <SolidColorBrush x:Key="CubaneRailBrush" Color="#EDE6DC" />
+          <SolidColorBrush x:Key="CubaneSelectedBrush" Color="#F2DACA" />
+          <SolidColorBrush x:Key="CubaneIconBrush" Color="#6B554C" />
+          <SolidColorBrush x:Key="CubaneIconActiveBrush" Color="#412D25" />
           <SolidColorBrush x:Key="CubaneProjectIconBrush" Color="#8A570E" />
           <SolidColorBrush x:Key="CubaneSectionIconBrush" Color="#246D58" />
           <SolidColorBrush x:Key="CubaneInputBrush" Color="#FFFFFF" />
           <SolidColorBrush x:Key="CubanePopupBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="CubaneHoverBrush" Color="#C7DEEB" />
-          <SolidColorBrush x:Key="CubaneTextBrush" Color="#13253D" />
+          <SolidColorBrush x:Key="CubaneHoverBrush" Color="#F2DACA" />
+          <SolidColorBrush x:Key="CubaneTextBrush" Color="#352C2A" />
           <SolidColorBrush x:Key="CubaneAccentTextBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="CubaneErrorBrush" Color="#B3261E" />
+          <SolidColorBrush x:Key="CubaneErrorBrush" Color="#AC1949" />
           <SolidColorBrush x:Key="CubaneErrorBackgroundBrush" Color="#22B3261E" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
@@ -216,6 +216,20 @@
     <Setter Property="Width" Value="15" />
     <Setter Property="Height" Value="15" />
     <Setter Property="Stroke" Value="{DynamicResource CubaneIconBrush}" />
+  </Style>
+  <Style Selector="Image.relief">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="Path.icon.projecticon.defaultglyph">
+    <Setter Property="Fill" Value="{DynamicResource CubaneProjectFace}" />
+    <Setter Property="StrokeThickness" Value="1" />
+  </Style>
+  <Style Selector="Path.icon.sectionicon.defaultglyph">
+    <Setter Property="Fill" Value="{DynamicResource CubaneSectionFace}" />
+    <Setter Property="StrokeThickness" Value="1" />
   </Style>
   <Style Selector="Path.icon.projecticon">
     <Setter Property="Stroke" Value="{DynamicResource CubaneProjectIconBrush}" />
@@ -408,6 +422,15 @@
   <Style Selector="Border.sectionheading.subsection Border.sectioncount">
     <Setter Property="Background" Value="Transparent" />
   </Style>
+  <Style Selector="Image.treeChevron">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Source" Value="{DynamicResource ReliefTreeRight}" />
+  </Style>
+  <Style Selector="Image.treeChevron.expanded">
+    <Setter Property="Source" Value="{DynamicResource ReliefTreeDown}" />
+  </Style>
   <Style Selector="Button.treeaction">
     <Setter Property="Width" Value="24" />
     <Setter Property="Height" Value="28" />
@@ -492,11 +515,12 @@
   </Style>
   <!-- Badge texte des menus (encodages) : abréviation encadrée, de la taille d'une icône -->
   <Style Selector="Border.menubadge">
+    <Setter Property="Background" Value="{DynamicResource CubaneInputBrush}" />
     <Setter Property="MinWidth" Value="18" />
     <Setter Property="Height" Value="15" />
     <Setter Property="Padding" Value="1,0" />
     <Setter Property="CornerRadius" Value="3" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
     <Setter Property="BorderBrush" Value="{DynamicResource CubaneIconBrush}" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -508,8 +532,21 @@
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
-  <Style Selector="MenuItem Path.icon">
-    <Setter Property="Stroke" Value="{DynamicResource CubaneIconBrush}" />
+  <Style Selector="Image.menuRelief">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Image.folderAction">
+    <Setter Property="Source" Value="{DynamicResource ReliefFolderLink}" />
+  </Style>
+  <Style Selector="Image.folderAction.remove">
+    <Setter Property="Source" Value="{DynamicResource ReliefFolderRemove}" />
+  </Style>
+  <Style Selector="MenuItem:disabled Image.menuRelief">
+    <Setter Property="Opacity" Value=".48" />
   </Style>
   <Style Selector="ToolTip">
     <Setter Property="CornerRadius" Value="{DynamicResource CubaneControlCornerRadius}" />
@@ -618,8 +655,17 @@
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
-  <Style Selector="Button.cubaneCaption Path">
-    <Setter Property="Stroke" Value="{DynamicResource CubaneIconBrush}" />
+  <Style Selector="Button.cubaneMinimize Image">
+    <Setter Property="Source" Value="{DynamicResource ReliefMinimize}" />
+  </Style>
+  <Style Selector="Button.cubaneMaximize Image">
+    <Setter Property="Source" Value="{DynamicResource ReliefMaximize}" />
+  </Style>
+  <Style Selector="Button.cubaneMaximize.restore Image">
+    <Setter Property="Source" Value="{DynamicResource ReliefRestore}" />
+  </Style>
+  <Style Selector="Button.cubaneClose Image">
+    <Setter Property="Source" Value="{DynamicResource ReliefWindowClose}" />
   </Style>
   <Style Selector="Button.cubaneCaption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
@@ -633,20 +679,18 @@
   <Style Selector="Button.cubaneClose:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="#A82415" />
   </Style>
-  <Style Selector="Button.cubaneClose:pointerover Path, Button.cubaneClose:pressed Path">
-    <Setter Property="Stroke" Value="White" />
+  <Style Selector="Button.cubaneClose:pointerover Image, Button.cubaneClose:pressed Image">
+    <Setter Property="Source" Value="{DynamicResource ReliefWindowCloseHover}" />
   </Style>
   <!-- Menu principal intégré à la barre de titre : même fond que la barre -->
   <Style Selector="Menu.titlebar">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Padding" Value="4" />
-    <Setter Property="Height" Value="38" />
+    <Setter Property="Padding" Value="4,0" />
   </Style>
   <Style Selector="Menu.titlebar > MenuItem">
     <Setter Property="Padding" Value="10,0" />
-    <Setter Property="Height" Value="30" />
-    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Height" Value="36" />
     <Setter Property="FontSize" Value="12.5" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />

@@ -82,6 +82,19 @@ public static class ThemeCatalog
     public const string ArgileId = "Argile";
     public const string ParcheminId = "Parchemin";
     public const string AuroraId = "Aurora";
+    public const string HolidaysId = "Holidays";
+    internal const string LegacyHolidaysId = "Holidays2026";
+
+    public static ThemeDefinition Holidays { get; } = new(
+        HolidaysId, "Fêtes", "Noël et Nouvel An sous la neige, vert sapin et or champagne.", ThemeBase.Dark,
+        new ThemePalette
+        {
+            Editor = "#0D2329", Panel = "#142F34", Rail = "#0B1D21", Status = "#203B40", Input = "#1C393D", Popup = "#183338",
+            Border = "#3C595B", Selection = "#375451", Accent = "#F5CB82", AccentText = "#30220F",
+            Text = "#F6F7EF", Muted = "#B7CDCA", Icon = "#BDD3CF", IconActive = "#FFF6DF",
+            Warning = "#51401D", WarningText = "#FFDC96", Error = "#FF98A2",
+        },
+        new ThemeShape { ControlRadius = 9, OverlayRadius = 14, RowRadius = 8, BubbleRadius = 16 });
 
     public static ThemeDefinition Aurora { get; } = new(
         AuroraId, "Aurore — Verre", "Verre fumé, reflets jade et lumière douce sur des surfaces satinées.", ThemeBase.Dark,
@@ -95,24 +108,24 @@ public static class ThemeCatalog
         new ThemeShape { ControlRadius = 8, OverlayRadius = 12, RowRadius = 8, BubbleRadius = 16 });
 
     public static ThemeDefinition CubaneDark { get; } = new(
-        DarkId, "Cubane sombre", "Bleu nuit, surfaces encre et accent menthe.", ThemeBase.Dark,
+        DarkId, "Cubane sombre", "Encre prune et touches d’abricot.", ThemeBase.Dark,
         new ThemePalette
         {
-            Editor = "#0D1423", Panel = "#111D30", Rail = "#080F1D", Status = "#19283F", Input = "#19283E", Popup = "#162439",
-            Border = "#2A3A51", Selection = "#243D53", Accent = "#68E5C5", AccentText = "#06231F",
-            Text = "#F0F5FF", Muted = "#ACBDD3", Icon = "#ADC1DC", IconActive = "#E8F4FF",
-            Warning = "#5C4413", WarningText = "#F2C579", Error = "#FF8797",
+            Editor = "#201E26", Panel = "#292630", Rail = "#19181F", Status = "#37323E", Input = "#36323E", Popup = "#312E39",
+            Border = "#4B4653", Selection = "#554345", Accent = "#FFBA82", AccentText = "#352013",
+            Text = "#FBF4EF", Muted = "#C9C0C9", Icon = "#D0C4CB", IconActive = "#FFF6ED",
+            Warning = "#5C4413", WarningText = "#F2C579", Error = "#FF90AB",
         },
         new ThemeShape { ControlRadius = 9, OverlayRadius = 14, RowRadius = 8, BubbleRadius = 16 });
 
     public static ThemeDefinition CubaneLight { get; } = new(
-        LightId, "Cubane clair", "Blanc porcelaine, panneaux bleutés et accent pétrole.", ThemeBase.Light,
+        LightId, "Cubane clair", "Papier crème et touches de terre cuite.", ThemeBase.Light,
         new ThemePalette
         {
-            Editor = "#F3F7FC", Panel = "#E7EFF8", Rail = "#DFE9F5", Status = "#E0EBF6", Input = "#FFFFFF", Popup = "#FFFFFF",
-            Border = "#C4D3E5", Selection = "#C7DEEB", Accent = "#006F67", AccentText = "#FFFFFF",
-            Text = "#13253D", Muted = "#495D75", Icon = "#415E7D", IconActive = "#142A46",
-            Warning = "#FCEBC0", WarningText = "#704900", Error = "#B3261E",
+            Editor = "#FBF7F0", Panel = "#F3EDE4", Rail = "#EDE6DC", Status = "#F0E7DC", Input = "#FFFFFF", Popup = "#FFFFFF",
+            Border = "#DDD2C5", Selection = "#F2DACA", Accent = "#99411C", AccentText = "#FFFFFF",
+            Text = "#352C2A", Muted = "#695953", Icon = "#6B554C", IconActive = "#412D25",
+            Warning = "#FCEBC0", WarningText = "#704900", Error = "#AC1949",
         },
         new ThemeShape { ControlRadius = 9, OverlayRadius = 14, RowRadius = 8, BubbleRadius = 16 });
 
@@ -161,7 +174,7 @@ public static class ThemeCatalog
         new ThemeShape { ControlRadius = 8, OverlayRadius = 10, RowRadius = 8, BubbleRadius = 12 });
 
     /// <summary>Thèmes concrets, dans l'ordre des menus.</summary>
-    public static IReadOnlyList<ThemeDefinition> All { get; } = [CubaneDark, CubaneLight, Aurora, Graphite, Porcelaine, Argile, Parchemin];
+    public static IReadOnlyList<ThemeDefinition> All { get; } = [CubaneDark, CubaneLight, Holidays, Aurora, Graphite, Porcelaine, Argile, Parchemin];
 
     /// <summary>Choix proposés à l'utilisateur : thèmes concrets puis « Suivre le système ».</summary>
     public static IReadOnlyList<(string Id, string Name)> Choices { get; } =
@@ -170,6 +183,7 @@ public static class ThemeCatalog
     // Valeurs anciennes ou saisies à la main tolérées dans settings.json.
     private static readonly Dictionary<string, string> Aliases = new(StringComparer.OrdinalIgnoreCase)
     {
+        [LegacyHolidaysId] = HolidaysId,
         ["Sombre"] = DarkId,
         ["Cubane"] = DarkId,
         ["Clair"] = LightId,

@@ -47,6 +47,8 @@ public partial class AgentWorkItemViewModel : ObservableObject
     public bool HasMeta => Meta.Length > 0;
     public string? LastAction => IsRunning ? Item.LastAction : null;
     public bool HasLastAction => LastAction is not null;
+    [ObservableProperty] private bool _isViewed;
+    public bool IsSubAgent => Item.Kind == AgentWorkKind.SubAgent;
 
     private DateTimeOffset _now = DateTimeOffset.Now;
 

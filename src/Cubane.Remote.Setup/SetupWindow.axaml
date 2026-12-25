@@ -1,0 +1,268 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cubane.Remote.Setup"
+        x:Class="Cubane.Remote.Setup.SetupWindow" x:DataType="vm:SetupViewModel" x:Name="Root"
+        Title="Installation de CubaneCloud" Icon="/Assets/cubane-app-icon.png"
+        Width="1060" Height="720" CanResize="False" WindowStartupLocation="CenterScreen"
+        WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Inter, Noto Sans, sans-serif" FontSize="15" Foreground="#FBF4EF">
+  <Window.Styles>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="36" /><Setter Property="FontWeight" Value="Bold" /><Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.text">
+      <Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Foreground" Value="#E3D8DF" /><Setter Property="LineHeight" Value="23" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Foreground" Value="#CFC2CB" /><Setter Property="FontSize" Value="13.5" />
+    </Style>
+    <Style Selector="TextBlock.label"><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Margin" Value="0,8,0,0" /></Style>
+    <Style Selector="StackPanel.page"><Setter Property="Spacing" Value="9" /></Style>
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="13" /><Setter Property="Padding" Value="15,11" /><Setter Property="MinHeight" Value="44" />
+      <Setter Property="Background" Value="#2A1B25" /><Setter Property="BorderBrush" Value="#8A7083" />
+      <Setter Property="PlaceholderForeground" Value="#B3A2AD" />
+    </Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="Button.action">
+      <Setter Property="CornerRadius" Value="24" /><Setter Property="Padding" Value="26,13" /><Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="#66506B" /><Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Button.action:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#7A617F" /><Setter Property="Foreground" Value="#FFFFFF" /></Style>
+    <Style Selector="Button.primary"><Setter Property="Background" Value="#FFBA82" /><Setter Property="Foreground" Value="#2B1812" /></Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#FFCCA3" /><Setter Property="Foreground" Value="#2B1812" /></Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter"><Setter Property="Background" Value="#8A6250" /><Setter Property="Foreground" Value="#E9D3C6" /></Style>
+    <Style Selector="Button.small">
+      <Setter Property="CornerRadius" Value="12" /><Setter Property="MinHeight" Value="44" /><Setter Property="Padding" Value="14,8" /><Setter Property="Background" Value="#554058" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button:focus-visible"><Setter Property="BorderBrush" Value="#FFFFFF" /><Setter Property="BorderThickness" Value="2" /></Style>
+    <Style Selector="RadioButton.choice">
+      <Setter Property="Margin" Value="0,3" /><Setter Property="Padding" Value="10,4" /><Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Border.dot"><Setter Property="Background" Value="#5B4552" /></Style>
+    <Style Selector="Border.dot.current"><Setter Property="Background" Value="#FFBA82" /></Style>
+    <Style Selector="Border.dot.done"><Setter Property="Background" Value="#4F5C5A" /></Style>
+    <Style Selector="StackPanel.names TextBlock"><Setter Property="Foreground" Value="#BFB0BA" /></Style>
+    <Style Selector="StackPanel.names.reached TextBlock"><Setter Property="Foreground" Value="#FBF4EF" /></Style>
+    <Style Selector="Border.link"><Setter Property="Background" Value="#6B5663" /></Style>
+    <Style Selector="Border.link.done"><Setter Property="Background" Value="#95D3BF" /></Style>
+  </Window.Styles>
+
+  <Border CornerRadius="28" ClipToBounds="True" BorderBrush="#5A4354" BorderThickness="1">
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#55304A" /><GradientStop Offset="0.45" Color="#38243A" /><GradientStop Offset="1" Color="#3B2333" />
+      </LinearGradientBrush>
+    </Border.Background>
+    <Panel>
+      <Border>
+        <Border.Background>
+          <RadialGradientBrush Center="100%,82%" GradientOrigin="100%,82%" RadiusX="42%" RadiusY="60%">
+            <GradientStop Offset="0" Color="#CC7A3A2C" /><GradientStop Offset="1" Color="#007A3A2C" />
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
+      <Border>
+        <Border.Background>
+          <RadialGradientBrush Center="48%,105%" GradientOrigin="48%,105%" RadiusX="38%" RadiusY="50%">
+            <GradientStop Offset="0" Color="#CC523A80" /><GradientStop Offset="1" Color="#00523A80" />
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
+
+      <Grid ColumnDefinitions="312,*">
+        <Border Background="#40180F1A" PointerPressed="Drag">
+          <DockPanel Margin="32,32,16,20">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="13" Margin="0,0,0,26">
+              <Image Source="/Assets/cubane-app-icon.png" Width="44" Height="44" />
+              <StackPanel>
+                <TextBlock Text="CubaneCloud" FontSize="21" FontWeight="Bold" />
+                <TextBlock Text="Installation du serveur" FontSize="13.5" Foreground="#E3D8DF" />
+              </StackPanel>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Steps}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StepItem">
+                  <Grid ColumnDefinitions="40,16,*" RowDefinitions="40,22" AutomationProperties.Name="{Binding Description}">
+                    <Border Classes="dot" Classes.current="{Binding IsCurrent}" Classes.done="{Binding IsDone}" CornerRadius="20">
+                      <Panel>
+                        <TextBlock Text="{Binding Number}" IsVisible="{Binding !IsDone}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{Binding IsCurrent, Converter={x:Static vm:SetupWindow.NumberBrush}}" />
+                        <Path IsVisible="{Binding IsDone}" Data="M 1 8 L 7 14 L 18 2" Stroke="#95D3BF" StrokeThickness="2.6" StrokeLineCap="Round" StrokeJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Panel>
+                    </Border>
+                    <StackPanel Grid.Column="2" Grid.RowSpan="2" Classes="names" Classes.reached="{Binding IsDone}" IsVisible="{Binding !IsCurrent}" Margin="0,-1,0,0">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" /><TextBlock Text="{Binding Subtitle}" FontSize="13" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Grid.RowSpan="2" Classes="names reached" IsVisible="{Binding IsCurrent}" Margin="0,-1,0,0">
+                      <TextBlock Text="{Binding Title}" FontWeight="Bold" /><TextBlock Text="{Binding Subtitle}" FontSize="13" />
+                    </StackPanel>
+                    <Border Grid.Row="1" Classes="link" Classes.done="{Binding IsDone}" IsVisible="{Binding HasNext}" Width="3" Height="11" CornerRadius="1.5" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="58,*,Auto">
+          <Border Background="Transparent" PointerPressed="Drag" />
+          <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,18,20,0" Width="40" Height="40" CornerRadius="20" Background="Transparent"
+                  AutomationProperties.Name="Fermer" ToolTip.Tip="Fermer" IsEnabled="{Binding CanClose}" Click="CloseClick">
+            <Path Data="M 0 0 L 13 13 M 13 0 L 0 13" Stroke="#FFFFFF" StrokeThickness="2" StrokeLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Button>
+
+          <ScrollViewer Grid.Row="1" Margin="56,0,24,0">
+            <StackPanel Spacing="12" Margin="0,0,32,12">
+              <TextBlock Classes="title" Text="{Binding Title}" AutomationProperties.HeadingLevel="1" />
+
+              <StackPanel Classes="page" IsVisible="{Binding IsWelcome}">
+                <TextBlock Classes="text" IsVisible="{Binding IsNew}" Text="CubaneCloud relie les PC de vos utilisateurs : contrôle des agents à distance, comptes et appareils gérés au même endroit." />
+                <TextBlock Classes="text" IsVisible="{Binding IsNew}" Text="Il est gratuit et facultatif. Les conversations restent sur les PC, sauf si leur utilisateur demande une copie." />
+                <TextBlock Classes="text" IsVisible="{Binding IsUpdate}" Text="{Binding InstalledText}" />
+                <Button Classes="action" IsVisible="{Binding IsUpdate}" Content="Désinstaller…" Command="{Binding AskUninstallCommand}" Margin="0,14,0,0" />
+              </StackPanel>
+
+              <StackPanel Classes="page" IsVisible="{Binding IsMode}">
+                <TextBlock Classes="text" IsVisible="{Binding CanChooseMode}" Text="Le service Windows convient dans la plupart des cas." />
+                <TextBlock Classes="text" IsVisible="{Binding !CanChooseMode}" Text="Pour changer de mode, désinstallez d'abord CubaneCloud." />
+                <RadioButton Classes="choice" GroupName="mode" IsChecked="{Binding !UseDocker}" IsEnabled="{Binding CanChooseMode}">
+                  <StackPanel>
+                    <TextBlock Text="Service Windows" FontWeight="SemiBold" />
+                    <TextBlock Classes="hint" Text="Démarre avec le PC, même sans session ouverte. Rien d'autre à installer." />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton Classes="choice" GroupName="mode" IsChecked="{Binding UseDocker}" IsEnabled="{Binding CanChooseMode}">
+                  <StackPanel>
+                    <TextBlock Text="Conteneur Docker" FontWeight="SemiBold" />
+                    <TextBlock Classes="hint" Text="Demande Docker Desktop, démarré, et une connexion Internet pour créer l'image." />
+                  </StackPanel>
+                </RadioButton>
+              </StackPanel>
+
+              <StackPanel Classes="page" IsVisible="{Binding IsAccess}">
+                <TextBlock Classes="text" Text="D'où peut-on joindre ce serveur ?" />
+                <RadioButton Classes="choice" GroupName="access" IsChecked="{Binding Network}">
+                  <StackPanel>
+                    <TextBlock Text="Depuis d'autres appareils" FontWeight="SemiBold" />
+                    <TextBlock Classes="hint" Text="PC, téléphones et tablettes du réseau local, ou par Internet avec un nom de domaine. Toujours en HTTPS." />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton Classes="choice" GroupName="access" IsChecked="{Binding !Network}">
+                  <StackPanel>
+                    <TextBlock Text="Depuis ce PC seulement" FontWeight="SemiBold" />
+                    <TextBlock Classes="hint" Text="Aucun autre appareil ne peut se connecter." />
+                  </StackPanel>
+                </RadioButton>
+                <StackPanel Classes="page" IsVisible="{Binding Network}">
+                  <TextBlock Classes="label" Text="Nom de domaine (facultatif)" />
+                  <TextBox Text="{Binding Domain}" PlaceholderText="cubane.exemple.fr" Width="360" HorizontalAlignment="Left" AutomationProperties.Name="Nom de domaine" />
+                  <TextBlock Classes="hint" Text="Par Internet, faites pointer ce nom vers votre réseau, redirigez le port sur votre box et utilisez un certificat reconnu. Un VPN reste plus sûr : ce serveur peut lancer des agents. Ce choix se modifie en relançant cet assistant." />
+                </StackPanel>
+              </StackPanel>
+
+              <StackPanel Classes="page" IsVisible="{Binding IsPort}">
+                <TextBlock Classes="text" Text="Vos appareils joindront ce PC par ce port. 8765 convient, sauf s'il est déjà pris." />
+                <TextBlock Classes="label" Text="Port" />
+                <TextBox Text="{Binding PortText}" Width="150" MaxLength="5" HorizontalAlignment="Left" AutomationProperties.Name="Port" />
+              </StackPanel>
+
+              <StackPanel Classes="page" IsVisible="{Binding IsSecurity}">
+                <TextBlock Classes="text" IsVisible="{Binding IsLocal}" Text="Rien à régler : les échanges ne quittent pas ce PC, aucun certificat n'est nécessaire." />
+                <StackPanel Classes="page" IsVisible="{Binding Network}">
+                  <TextBlock Classes="text" Text="Les échanges avec vos appareils sont chiffrés. Il faut un certificat." />
+                  <RadioButton Classes="choice" GroupName="certificate" IsChecked="{Binding KeepCertificate}" IsVisible="{Binding CanKeepCertificate}" Content="Conserver le certificat actuel" />
+                  <RadioButton Classes="choice" GroupName="certificate" x:Name="NewCertificate">
+                    <StackPanel>
+                      <TextBlock Text="Créer un certificat" FontWeight="SemiBold" />
+                      <TextBlock Classes="hint" Text="Le navigateur affichera un avertissement à la première visite de chaque appareil." />
+                    </StackPanel>
+                  </RadioButton>
+                  <RadioButton Classes="choice" GroupName="certificate" IsChecked="{Binding OwnCertificate}">
+                    <StackPanel>
+                      <TextBlock Text="Utiliser mon certificat" FontWeight="SemiBold" />
+                      <TextBlock Classes="hint" Text="Fichier PFX, ou PEM avec sa clé." />
+                    </StackPanel>
+                  </RadioButton>
+                  <Grid IsVisible="{Binding OwnCertificate}" ColumnDefinitions="*,8,Auto" RowDefinitions="Auto,8,Auto,8,Auto">
+                    <TextBox Text="{Binding CertificatePath}" PlaceholderText="Certificat (.pfx, .pem, .crt)" AutomationProperties.Name="Certificat" />
+                    <Button Grid.Column="2" Classes="small" Content="Parcourir…" Tag="certificate" Click="BrowseCertificate" />
+                    <TextBox Grid.Row="2" Text="{Binding CertificateKeyPath}" PlaceholderText="Clé, pour un certificat PEM" AutomationProperties.Name="Clé du certificat" />
+                    <Button Grid.Row="2" Grid.Column="2" Classes="small" Content="Parcourir…" Tag="key" Click="BrowseCertificate" />
+                    <TextBox Grid.Row="4" Text="{Binding CertificatePassword}" PasswordChar="•" PlaceholderText="Mot de passe du certificat, s'il en a un" AutomationProperties.Name="Mot de passe du certificat" />
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+
+              <StackPanel Classes="page" IsVisible="{Binding IsAdmin}">
+                <TextBlock Classes="text" Text="Ce compte gère les utilisateurs et les appareils. Vous créerez les autres comptes ensuite, dans le navigateur." />
+                <TextBlock Classes="label" Text="Nom d'utilisateur" />
+                <TextBox Text="{Binding AdminUser}" Width="360" HorizontalAlignment="Left" AutomationProperties.Name="Nom d'utilisateur" />
+                <TextBlock Classes="label" Text="Mot de passe" />
+                <TextBox Text="{Binding AdminPassword}" PasswordChar="•" Width="360" HorizontalAlignment="Left" AutomationProperties.Name="Mot de passe" />
+                <TextBlock Classes="hint" Text="{Binding PasswordHint}" />
+                <TextBlock Classes="label" Text="Confirmer le mot de passe" />
+                <TextBox Text="{Binding AdminPasswordAgain}" PasswordChar="•" Width="360" HorizontalAlignment="Left" AutomationProperties.Name="Confirmer le mot de passe" />
+              </StackPanel>
+
+              <StackPanel Classes="page" IsVisible="{Binding IsInstall}">
+                <TextBlock Classes="text" Text="{Binding Summary}" LineHeight="27" />
+                <TextBlock Classes="hint" IsVisible="{Binding Network}" Text="Le pare-feu de Windows sera ouvert pour les réseaux privés seulement, jamais sur un Wi-Fi public." />
+              </StackPanel>
+
+              <StackPanel Classes="page" IsVisible="{Binding IsDone}">
+                <TextBlock Classes="text" Text="Le serveur démarrera avec le PC. Ouvrez l'une de ces adresses pour créer les utilisateurs, puis connectez chaque PC depuis Cubane Desktop :" />
+                <ItemsControl ItemsSource="{Binding Urls}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4">
+                        <Button Classes="small" Content="Ouvrir" Tag="{Binding}" Click="OpenUrl" AutomationProperties.HelpText="{Binding}" />
+                        <SelectableTextBlock Text="{Binding}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Classes="page" IsVisible="{Binding HasFingerprint}">
+                  <TextBlock Classes="label" Text="Empreinte SHA-256 du certificat" />
+                  <SelectableTextBlock Text="{Binding Fingerprint}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12.5" TextWrapping="Wrap" />
+                  <TextBlock Classes="hint" Text="Notez-la : Cubane Desktop et le navigateur demanderont de la comparer à la première connexion." />
+                </StackPanel>
+                <TextBlock IsVisible="{Binding HasWarning}" Text="{Binding Warning}" Foreground="#FFBA82" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <StackPanel Classes="page" IsVisible="{Binding ShowUninstallChoice}">
+                <TextBlock Classes="text" Text="Le serveur sera arrêté et retiré. Les conversations restent sur les PC." />
+                <CheckBox IsChecked="{Binding DeleteData}" Content="Supprimer aussi les comptes, les copies de conversations et les réglages" />
+                <TextBlock Classes="hint" Text="{Binding KeptData}" />
+              </StackPanel>
+              <TextBlock Classes="text" IsVisible="{Binding IsUninstalled}" Text="CubaneCloud a été retiré de ce PC." />
+
+              <StackPanel Spacing="6" IsVisible="{Binding IsBusy}">
+                <ItemsControl ItemsSource="{Binding Progress}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Margin="0,2" /></DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ProgressBar IsIndeterminate="True" Foreground="#FFBA82" Margin="0,6,0,0" />
+                <TextBlock Classes="hint" Text="{Binding LogLine}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <SelectableTextBlock IsVisible="{Binding HasError}" Text="{Binding Error}" Foreground="#FF9E94" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Assertive" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="56,14,44,36">
+            <Button Classes="action" Content="Retour" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
+            <Button Classes="action" Content="Annuler" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
+            <Button Grid.Column="2" Classes="action primary" Content="{Binding ContinueText}" Command="{Binding ContinueCommand}" IsVisible="{Binding ShowContinue}" IsDefault="True" />
+            <Button Grid.Column="2" Classes="action primary" Content="Désinstaller" Command="{Binding UninstallCommand}" IsVisible="{Binding ShowUninstallChoice}" />
+            <Button Grid.Column="2" Classes="action primary" Content="Fermer" Click="CloseClick" IsVisible="{Binding IsUninstalled}" />
+          </Grid>
+        </Grid>
+      </Grid>
+    </Panel>
+  </Border>
+</Window>

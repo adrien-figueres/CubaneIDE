@@ -91,7 +91,10 @@ public partial class AgentMessageViewModel : ObservableObject
     /// </summary>
     public bool IsConversation => Kind is AgentMessageKind.User or AgentMessageKind.Assistant;
     public bool ShowHeader => !IsConversation && !IsQuietSummary && !IsActivity;
-    public string Footer => $"{Header} · {Time}";
+    public Guid? SubAgentMessageId { get; init; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Footer))]
+    private string? _delivery;
+    public string Footer => Delivery is null ? $"{Header} · {Time}" : $"{Header} · {Time} · {Delivery}";
     public string? Hint { get; init; }
     public string AccessibleName => IsInterim ? $"Note de travail de {Header}, {Time}" : IsConversation ? $"{Header}, {Time}" : Header;
 

@@ -12,10 +12,16 @@ public sealed class AppSettings
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
     // Interface
-    public string Theme { get; set; } = "Dark"; // Dark | Light | System
+    public string Theme { get; set; } = "Dark";
+    /// <summary>Année du mois de décembre pour lequel un thème manuel a été choisi.</summary>
+    public int? SkippedHolidaySeason { get; set; }
+    /// <summary>Ancien réglage lu uniquement lors de la migration.</summary>
+    public bool? AutomaticHolidayTheme2026 { get; set; }
     public string Language { get; set; } = "fr";
     /// <summary>Mode incognito : noms de projets, sections et conversations masqués à l'affichage (Ctrl+Maj+I).</summary>
     public bool IncognitoMode { get; set; }
+    /// <summary>La connexion à CubaneCloud a été proposée au premier lancement ; elle reste accessible par le menu.</summary>
+    public bool CloudPromptShown { get; set; }
     public bool ConversationBackgroundAnimationEnabled { get; set; } = true;
 
     // Éditeur

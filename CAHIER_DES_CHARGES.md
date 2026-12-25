@@ -207,7 +207,41 @@ Ces critères décrivent la cible globale ; ils seront déclinés en tests et cr
   - *aperçu web par le moteur du système (WebView2 sous Windows, WebKitGTK sous Linux) ;*
   - *simulateurs iOS, autres émulateurs et débogage (DAP) non traités.*
 
-## 8. Consignes de collaboration pour les IA et contributeurs
+## 8. Consignes de collaboration
+
+*Demande du 24/12/2026 : Cubane Remote devient CubaneCloud, serveur central de l’environnement Cubane. Mot de passe administrateur saisi à l’installation ; backoffice de gestion des utilisateurs et des appareils ; connexion de Cubane Desktop avec un compte utilisateur ; chaque utilisateur retrouve ses appareils et leurs conversations. Accès local ou par Internet, modifiable à tout moment. Agents exécutés sur les PC par défaut, sur le serveur ou au choix selon le réglage de l’administrateur, toujours affiché à l’utilisateur. Copie des conversations sur le serveur désactivée par défaut et activable par l’utilisateur. Voir ADR 0036.*
+
+*Précision du 24/12/2026 : CubaneCloud est facultatif. Cubane Desktop reste entièrement utilisable seul et hors ligne. Le serveur apporte le contrôle à distance des agents et la gestion d’une équipe ou d’un espace de coworking : utilisateurs, appareils et limites d’utilisation. Il est gratuit, comme Cubane. Voir ADR 0036.*
+
+*23/12/2026. Cubane Remote s’installe comme service Windows, service Linux (systemd) ou conteneur Docker. Assistant graphique sous Windows, console sous Linux, avec mise à jour, retour arrière et désinstallation. Compte administrateur obligatoire, HTTPS pour l’accès des autres appareils. Voir ADR 0035.*
+
+*23/12/2026. Cubane Remote signale les conversations en cours, permet d’envoyer un message dans une conversation existante et affiche le Markdown des réponses. L’en-tête porte Cubane suivi d’une pastille REMOTE. L’IDE ouvert reste seul à lancer les agents et à écrire l’historique. Voir ADR 0034.*
+
+*Dans la liste des conversations, donner du relief aux signes +, aux chevrons et aux poubelles. Garder les actions de ligne discrètes au repos et bien visibles au survol ou au focus clavier.*
+
+*23/12/2026. Étendre l’activation de « Fêtes » à chaque année, du 20 décembre au 1ᵉʳ janvier inclus. Afficher l’année civile en cours dans le menu et rétablir le thème habituel le 2 janvier. Un choix manuel suspend l’activation uniquement pour la saison en cours.*
+
+*23/12/2026. Activer automatiquement « Fêtes 2026 » pendant les fêtes de fin d’année et restaurer le thème précédent après le Nouvel An. Conserver la priorité des choix manuels. Le contour du fil doit rester continu aux quatre coins, y compris devant le fond de l’en-tête.*
+
+*Étendre le relief aux commandes Réduire, Agrandir, Restaurer et Fermer de la barre de titre, en conservant les zones de clic et les interactions natives.*
+
+*23/12/2026. Pour garder le menu Conversations court, regrouper les tâches planifiées, les skills et les artefacts dans le sous-menu Claude Code.*
+
+*23/12/2026. Le fil et la saisie utilisent toute la largeur disponible, sans plafond, avec 12 pixels de marge de chaque côté. Cette demande remplace la limite de largeur du §3.3.1. Conserver les demandes à droite et les réponses à gauche.*
+
+*23/12/2026. Étendre le relief des icônes au menu principal et à ses sous-menus, en gardant visibles les coches, raccourcis et couleurs des thèmes.*
+
+*23/12/2026. Ajouter un effet de neige et un thème pour Noël et le Nouvel An. Le thème « Fêtes 2026 » se choisit dans Affichage. Préserver la préférence actuelle et respecter la réduction des animations. Réserver le paysage à l’accueil et atténuer la neige derrière les échanges.*
+
+*23/12/2026. Donner plus de relief aux icônes de Cubane. Conserver leur lisibilité en petit format, les couleurs des projets et sections et les choix personnalisés.*
+
+*20/12/2026. La liste des conversations se fond dans la fenêtre et prolonge la barre d’outils sans trait de séparation. Seul le panneau du chat garde un cadre arrondi, avec une marge en haut.*
+
+*Demande du 20/12/2026. Rendre Cubane plus accueillant et moins bureautique. L’accueil reste centré, avec des raccourcis qui préparent un message sans l’envoyer ni remplacer un brouillon. Conserver les préférences de thème, le réglage de mouvement, les dossiers associés et les commandes de conversation.*
+
+*16/12/2026. Dans la navigation, afficher l’état des conversations et des sous-agents dans une pastille avec un libellé et une couleur par état. « En cours » garde la même couleur aux deux niveaux.*
+
+*Demande du 16/12/2026. Afficher les sous-agents directement sous leur conversation d’origine dans la navigation. Un clic ouvre dans le fil central toute la conversation du sous-agent disponible en temps réel, avec retour au parent et conservation du brouillon. Pour le dernier tour des conversations chargées, présenter la consigne, les messages, les outils et les résultats attribuables à ce sous-agent.*
 
 *Demande du 15/12/2026. Moderniser l’ensemble de Cubane, y compris sans décor animé. Revoir la navigation principale, les thèmes clair et sombre, la typographie, les projets, la hiérarchie du fil, la saisie et la lecture des documents. Le mouvement lié à la souris suit les préférences d’animation. Accélérer l’ouverture des conversations, conserver le défilement continu et colorer les extraits de code.*
 
@@ -253,7 +287,7 @@ Quand le dernier tour se termine avec succès, un point à droite reprend la cou
 
 *Révision du 09/12/2026, après les essais du tableau et des cartes : retirer « Travail en parallèle » et le rail d’icônes. La navigation permanente à gauche affiche les conversations par projet et section. Une nouvelle tâche conserve cette liste ; les outils annexes s’affichent au centre depuis les menus. Conserver les rappels, historiques, sections, accès aux documents et protections d’écriture. En partage, placer le fil au centre et le code à droite, avec la liste de conversations toujours à gauche. Cette révision remplace le placement de l’ADR 0021 ainsi que la décision d’un tableau d’accueil et celle du masquage de la liste en plein espace. Voir la révision finale de l’ADR 0033.*
 
-*Évolution demandée le 09/12/2026 : privilégier le pilotage multi-agent à la présentation d’un éditeur de code. Tableau en plein espace (À lire, En cours, Aujourd’hui), ouverture de conversation sans panneaux annexes, rappels internes configurables en minutes/heures pour les réponses non lues, lecture mémorisée entre lancements. Réutiliser les historiques quotidiens et hebdomadaires, les ouvrir en fenêtre maximisée, faciliter la lecture et la modification des instructions Markdown. Détails techniques du fil repliés, aucun état de réussite inventé ni notification système intrusive. Conserver les thèmes existants et les protections d’écriture. Les directives strictes de conception sont dans `agent.MD`, à lire avec `AGENTS.md`. Voir ADR 0033.*
+*Évolution demandée le 09/12/2026 : privilégier le pilotage multi-agent à la présentation d’un éditeur de code. Tableau en plein espace (À lire, En cours, Aujourd’hui), ouverture de conversation sans panneaux annexes, rappels internes configurables en minutes/heures pour les réponses non lues, lecture mémorisée entre lancements. Réutiliser les historiques quotidiens et hebdomadaires, les ouvrir en fenêtre maximisée, faciliter la lecture et la modification des instructions Markdown. Détails techniques du fil repliés, aucun état de réussite inventé ni notification système intrusive. Conserver les thèmes existants et les protections d’écriture. Voir ADR 0033.*
 
 *Simplification demandée le 07/12/2026 : interface jugée trop complexe. Suppression de la barre d’onglets Conversation | Documents : bouton « Documents » dans l’en-tête de conversation, visible seulement s’il y a des documents, et retour par « ← Conversation » ; vue Documents en liste lisible (nom, dossier, ancienneté) avec Source et Ouvrir dans l’éditeur, sans bouton Actualiser ni texte technique. En-tête de conversation réduit au titre, aux dossiers et à un menu « ⋯ » (le sélecteur de sessions, doublon de la barre latérale, est retiré). Choix du projet seulement sur une conversation vide ; aide Ctrl+Entrée dans la saisie et mention d’usage dans l’info-bulle du fournisseur. Barre « Boîte à outils » et bouton Code en double retirés (Boîte à outils dans Affichage et l’espace de code vide ; code en plein espace dans Affichage). Voir l’évolution du 07/12/2026 de l’ADR 0031.*
 
@@ -298,6 +332,8 @@ Quand le dernier tour se termine avec succès, un point à droite reprend la cou
 *Évolution demandée le 15/12/2026 : un volet « Agents » s'affiche automatiquement à droite quand au moins deux agents travaillent en même temps (conversations en cours, sous-agents) ; un clic sur un agent montre sa consigne, sa tâche et ses dernières actions. La zone de saisie propose des raccourcis vers les fichiers d'instructions (CLAUDE.md, AGENTS.md, GEMINI.md…) du dossier de travail selon l'agent choisi. Voir l'évolution du 15/12/2026 de l'ADR 0033.*
 
 *Évolution demandée le 15/12/2026 : la partie code se ferme d'elle-même quand son dernier onglet est fermé (sauf terminal, aperçu ou boîte à outils affichés) ; la bascule Lire / Modifier du Markdown devient un bouton segmenté à deux pictogrammes (œil, crayon).*
+
+*Correctif du 16/12/2026 : le relevé des fichiers fait avant chaque tour est interruptible et limité (10 s avant, 30 s après) ; un dossier très volumineux ne bloque plus le lancement de l'agent ni le bouton d'arrêt, le suivi des fichiers étant alors désactivé pour ce tour avec une note.*
 *Évolution demandée le 28/11/2026 : le bouton Code de la barre de gauche affiche le code sur tout l’espace central, à la place de la conversation ; un second clic revient à la conversation. Le bouton Code en haut à droite et Ctrl+E conservent le partage conversation à gauche, code à droite ; depuis le code agrandi, ils rétablissent cette vue partagée. Rejoindre une conversation la rend visible et la largeur du code en vue partagée est conservée.*
 *Évolution demandée le 28/11/2026 : dans les commandes du projet, chaque commande affiche un court descriptif visible sous son nom, adapté aux commandes détectées et personnalisable avec le champ facultatif « description » de .cubane/commands.json.*
 *Évolution demandée le 28/11/2026 : l’activité des agents apparaît en notification en haut à gauche (compteur des agents en cours). Un clic déroule les activités des conversations chargées ; chaque carte permet de rejoindre directement la conversation. Ctrl+Maj+Y ouvre aussi ce menu.*

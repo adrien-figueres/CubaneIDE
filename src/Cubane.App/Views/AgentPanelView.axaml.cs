@@ -13,13 +13,26 @@ public partial class AgentPanelView : UserControl
     public AgentPanelView()
     {
         InitializeComponent();
-        SuggestionsGrid.SizeChanged += (_, e) => SuggestionsGrid.Columns = e.NewSize.Width >= 520 ? 2 : 1;
-        SizeChanged += (_, e) => WelcomeTitle.FontSize = e.NewSize.Width < 460 ? 23 : 31;
+        SuggestionsGrid.SizeChanged += (_, e) => SuggestionsGrid.Columns = e.NewSize.Width switch
+        {
+            >= 680 => 4,
+            >= 340 => 2,
+            _ => 1,
+        };
+        SizeChanged += (_, e) => WelcomeTitle.FontSize = e.NewSize.Width < 460 ? 23 : 29;
+        // Garder le titre et la commande d’envoi accessibles dans les fenêtres basses.
+        WelcomeScroll.SizeChanged += (_, e) =>
+        {
+            WelcomeCube.IsVisible = e.NewSize.Height >= 120;
+            WelcomeCube.Height = Math.Clamp(e.NewSize.Height - 84, 36, 84);
+        };
+        ConversationGrid.SizeChanged += (_, e) => PromptBox.MaxHeight = Math.Clamp(e.NewSize.Height / 3, 64, 260);
         AddHandler(PointerMovedEvent, (_, e) => AmbientBackdrop.FollowPointer(e.GetPosition(AmbientBackdrop)),
             Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         PointerExited += (_, _) => AmbientBackdrop.FollowPointer(null);
         // Phase « tunnel » : la zone de saisie multiligne traiterait sinon Ctrl+Entrée comme un retour à la ligne.
         PromptBox.AddHandler(KeyDownEvent, OnPromptKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        SubAgentPromptBox.AddHandler(KeyDownEvent, OnPromptKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         // Images jointes (ADR 0017) : collage d'une capture ou de fichiers, glisser-déposer sur la saisie.
         PromptBox.PastingFromClipboard += OnPromptPasting;
         // Aussi quand la zone de texte a déjà traité l'événement (elle accepte le texte glissé, pas les fichiers).
@@ -134,7 +147,7 @@ public partial class AgentPanelView : UserControl
             _vm.MessagesAppended += OnMessagesAppended;
             _vm.PropertyChanged += OnVmPropertyChanged;
         }
-        _knownMessages = _vm?.Messages.Count ?? 0;
+        _knownMessages = _vm?.DisplayedMessages.Count ?? 0;
         _follow.JumpToLatest();
         UpdateLayoutForMessages();
         UpdateJumpButton();
@@ -147,7 +160,12 @@ public partial class AgentPanelView : UserControl
         else if (e.PropertyName == nameof(AgentPanelViewModel.Prompt) && _vm?.PromptFocusRequested == true)
         {
             _vm.PromptFocusRequested = false;
-            FocusPrompt();
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_vm != sender || !_vm.HasNoMessages) return;
+                PromptBox.Focus();
+                PromptBox.CaretIndex = PromptBox.Text?.Length ?? 0;
+            }, DispatcherPriority.Input);
         }
     }
 
@@ -164,7 +182,7 @@ public partial class AgentPanelView : UserControl
 
     private void OnMessagesAppended(bool force)
     {
-        var count = _vm?.Messages.Count ?? 0;
+        var count = _vm?.DisplayedMessages.Count ?? 0;
         var added = Math.Max(0, count - _knownMessages);
         _knownMessages = count;
         if (_follow.OnAppended(added, force))
@@ -258,7 +276,8 @@ public partial class AgentPanelView : UserControl
     {
         if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
-            _vm?.SendCommand.Execute(null);
+            if (sender == SubAgentPromptBox) _vm?.SendSubAgentCommand.Execute(null);
+            else _vm?.SendCommand.Execute(null);
             e.Handled = true;
         }
     }

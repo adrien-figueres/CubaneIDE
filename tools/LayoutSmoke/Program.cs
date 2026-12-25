@@ -2,6 +2,8 @@
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Cubane.Core.Agents;
 using Cubane.App;
 using Cubane.App.Services;
 using Cubane.App.ViewModels;
@@ -58,6 +60,36 @@ internal static class Program
                 Check(editor.IsVisible && agents.IsVisible && Grid.GetColumn(agents) == 3, "Ouverture de code en partage");
             }
             var project = Path.Combine(config, "project");
+            var group = new ProjectItemViewModel(project, true) { IsExpanded = true };
+            var work = new AgentWorkViewModel();
+            var task = new AgentWorkItem("1", AgentWorkKind.SubAgent, "Analyse", null, AgentWorkState.Running);
+            work.Update(new([task], [], []));
+            group.Sessions.Add(new(group, "a", "Revue du projet", DateTimeOffset.Now, true, true, providerId: "codex") { Work = work });
+            group.Sessions.Add(new(group, "b", "Documentation", DateTimeOffset.Now, false, providerId: "claude-code"));
+            vm.Projects.Add(group);
+            Layout(1440);
+            group.Sessions[1].IsUnread = true;
+            vm.IsCodePanelVisible = false;
+            foreach (var (theme, width) in new[] { ("Dark", 1440), ("Light", 760) })
+            {
+                App.ApplyTheme(theme);
+                foreach (var state in new[] { AgentWorkState.Running, AgentWorkState.Completed, AgentWorkState.Failed })
+                {
+                    work.Update(new([task with { State = state }], [], []));
+                    Layout(width);
+                    var chips = window.GetVisualDescendants().OfType<Border>()
+                        .Where(b => b.Classes.Contains("workstatus") && b.IsEffectivelyVisible).ToArray();
+                    using var preview = new RenderTargetBitmap(new PixelSize(310, 590));
+                    preview.Render(window);
+                    Directory.CreateDirectory("artifacts");
+                    preview.Save($"artifacts/status-{theme}-{state}.png", PngBitmapEncoderOptions.Default);
+                    Check(chips.Length == 3, $"Pastilles visibles {theme} : {chips.Length}");
+                    Check(chips.Select(b => b.Background?.ToString()).Distinct().Count() == (state == AgentWorkState.Running ? 2 : 3),
+                        $"Couleurs par état {theme} {state}");
+                }
+            }
+            vm.Projects.Remove(group);
+            App.ApplyTheme("Dark");
             Directory.CreateDirectory(Path.Combine(project, "app", "src", "main", "java", "com", "example"));
             File.WriteAllText(Path.Combine(project, "app", "build.gradle.kts"), "");
             var root = new FileNodeViewModel(AndroidProjectTree.Root(project), null) { IsExpanded = true };

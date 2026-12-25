@@ -84,15 +84,69 @@ public partial class ProjectCommandsViewModel : ObservableObject
     partial void OnDetectedUrlChanged(string? value) => OnPropertyChanged(nameof(HasDetectedUrl));
     partial void OnScriptsWarningChanged(string? value) => OnPropertyChanged(nameof(HasScriptsWarning));
 
-    /// <summary>Change de dossier de projet ; les commandes en cours continuent.</summary>
-    public void SetRoot(string? root)
+    private int _refreshVersion;
+    private bool _stale;
+
+    /// <summary>
+    /// Change de dossier de projet ; les commandes en cours continuent. L'analyse du dossier (scripts, commandes
+    /// détectées) peut parcourir des dizaines de milliers d'entrées : sans <paramref name="load"/>, elle attend
+    /// l'affichage de la vue Commandes (<see cref="EnsureLoaded"/>) au lieu de ralentir l'ouverture d'une conversation.
+    /// </summary>
+    public void SetRoot(string? root, bool load = true)
     {
         _root = root;
-        Refresh();
+        if (load)
+        {
+            Refresh();
+            return;
+        }
+        _stale = root is not null;
+        ++_refreshVersion; // une analyse de l'ancien dossier encore en cours est ignorée
+        Apply(root, [], null, null, []);
+    }
+
+    /// <summary>Analyse le dossier si elle a été reportée par <see cref="SetRoot"/>.</summary>
+    public void EnsureLoaded()
+    {
+        if (_stale)
+            Refresh();
     }
 
     [RelayCommand]
-    public void Refresh()
+    public void Refresh() => _ = RefreshAsync();
+
+    /// <summary>Analyse le dossier en arrière-plan ; seule la dernière demande est appliquée.</summary>
+    public async Task RefreshAsync()
+    {
+        _stale = false;
+        var version = ++_refreshVersion;
+        var root = _root;
+        if (root is null)
+        {
+            Apply(null, [], null, null, []);
+            return;
+        }
+        var (scriptSet, set) = await Task.Run(() =>
+        {
+            var scripts = ProjectScripts.Scan(root);
+            ProjectCommandSet commands;
+            try
+            {
+                commands = ProjectCommands.Load(root);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                commands = new ProjectCommandSet([], ex.Message, false);
+            }
+            return (scripts, commands);
+        });
+        if (version != _refreshVersion)
+            return;
+        Apply(root, scriptSet.Scripts, scriptSet.Warning, set.ConfigError, set.Commands, set.HasConfigFile);
+    }
+
+    private void Apply(string? root, IReadOnlyList<ProjectScript> scripts, string? scriptsWarning, string? configError,
+        IReadOnlyList<ProjectCommand> commands, bool hasConfigFile = false)
     {
         var running = Groups.SelectMany(g => g.Items).Where(i => i.IsRunning).ToList();
         Groups.Clear();
@@ -100,21 +154,12 @@ public partial class ProjectCommandsViewModel : ObservableObject
         ScriptsWarning = null;
         ConfigError = null;
         HasConfigFile = false;
-        if (_root is not null)
+        if (root is not null)
         {
-            var scriptSet = ProjectScripts.Scan(_root);
-            foreach (var script in scriptSet.Scripts)
+            foreach (var script in scripts)
                 Scripts.Add(script);
-            ScriptsWarning = scriptSet.Warning;
-            ProjectCommandSet set;
-            try
-            {
-                set = ProjectCommands.Load(_root);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                set = new ProjectCommandSet([], ex.Message, false);
-            }
+            ScriptsWarning = scriptsWarning;
+            var set = new ProjectCommandSet(commands, configError, hasConfigFile);
             ConfigError = set.ConfigError;
             HasConfigFile = set.HasConfigFile;
             foreach (var (group, title) in new[]

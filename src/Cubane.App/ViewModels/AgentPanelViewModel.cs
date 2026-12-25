@@ -100,6 +100,8 @@ public partial class AgentPanelViewModel : ObservableObject
     private readonly Action _saveSettings;
     private readonly AgentHistoryStore _historyStore;
     private readonly string _configDirectory;
+    /// <summary>Limite d'utilisation du serveur CubaneCloud, s'il y en a un.</summary>
+    public Cubane.Core.Cloud.CloudQuotaBook Quota { get; }
     private readonly Dictionary<string, AgentMessageViewModel> _toolMessages = new(StringComparer.Ordinal);
     private bool _dangerousModeConfirmed;
     private bool _loadingSession;
@@ -121,7 +123,10 @@ public partial class AgentPanelViewModel : ObservableObject
 
     [ObservableProperty] private ProviderItemViewModel? _selectedProvider;
     [ObservableProperty] private AgentSessionItem? _selectedSessionItem;
-    [ObservableProperty] private string _prompt = string.Empty;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsPromptEmpty))]
+    [NotifyCanExecuteChangedFor(nameof(UseSuggestionCommand))]
+    private string _prompt = string.Empty;
+    public bool IsPromptEmpty => string.IsNullOrEmpty(Prompt);
     [ObservableProperty] private PermissionModeInfo? _selectedPermissionMode;
     [ObservableProperty] private string? _allowedTools;
     [ObservableProperty]
@@ -139,6 +144,7 @@ public partial class AgentPanelViewModel : ObservableObject
         _saveSettings = saveSettings;
         _historyStore = new AgentHistoryStore(AgentHistoryStore.DefaultDirectory(configDirectory));
         _configDirectory = configDirectory;
+        Quota = new(configDirectory);
         _imageImporter = new ImageAttachmentImporter(_historyStore.Attachments);
         _allowedTools = settings.AgentAllowedTools;
 
@@ -185,7 +191,7 @@ public partial class AgentPanelViewModel : ObservableObject
     public bool HasFolder => WorkingDirectory is not null;
     public bool HasNoFolder => WorkingDirectory is null;
     // Pendant un tour, l'envoi reste possible : le message est mis en file et part à la fin du tour.
-    public bool CanSend => !IsImportingFiles && HasFolder && SelectedProvider?.IsReady == true;
+    public bool CanSend => !IsViewingSubAgent && !IsImportingFiles && HasFolder && SelectedProvider?.IsReady == true;
 
     /// <summary>Messages de la session affichée qui attendent la fin du tour en cours.</summary>
     public ObservableCollection<QueuedTurn> QueuedMessages { get; } = [];
@@ -449,7 +455,8 @@ public partial class AgentPanelViewModel : ObservableObject
     public string UsageNotice => SelectedProvider?.Provider.UsageNotice ?? string.Empty;
     public string InstallHint => SelectedProvider?.Provider.InstallHint ?? string.Empty;
     public string? PermissionDescription => SelectedPermissionMode?.Description;
-    public string SessionHeader => CurrentSession?.Record.Title ?? "Nouvelle session";
+    public string SessionHeader => HasNoMessages && CurrentSession?.Record.Title is null or "Nouvelle session"
+        ? string.Empty : CurrentSession?.Record.Title ?? "Nouvelle session";
     public string? ParentConversationLabel { get; private set; }
     /// <summary>Titre de la conversation parente, à masquer en mode incognito.</summary>
     public string? ParentConversationTitle { get; private set; }
@@ -459,15 +466,16 @@ public partial class AgentPanelViewModel : ObservableObject
     public bool PromptFocusRequested { get; set; }
 
     /// <summary>Suggestion de l'accueil : pré-remplit la saisie (jamais envoyée automatiquement).</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsPromptEmpty))]
     private void UseSuggestion(string? kind)
     {
+        if (!IsPromptEmpty) return;
         var text = kind switch
         {
-            "plan" => "Avant d'écrire du code, propose un plan détaillé pour : ",
-            "debug" => "Trouve la cause de ce problème et corrige-le : ",
-            "explain" => "Explique l'architecture de ce projet : modules principaux, points d'entrée, comment compiler et tester.",
-            "tests" => "Écris des tests pour : ",
+            "plan" => "Aide-moi à préparer un plan avant de coder. Voici mon idée : ",
+            "debug" => "Trouve la cause de ce bug et aide-moi à le corriger : ",
+            "explain" => "Fais-moi découvrir ce projet. Par où commencer pour comprendre le code, le compiler et le tester ?",
+            "tests" => "Écris des tests pour ",
             _ => string.Empty,
         };
         if (kind == "plan" && PermissionModes.FirstOrDefault(m => m.Id == "plan") is { } planMode)
@@ -552,6 +560,7 @@ public partial class AgentPanelViewModel : ObservableObject
 
     /// <summary>Dossier du projet (sauf hors projet) puis dossiers associés de la conversation affichée.</summary>
     public ObservableCollection<ConversationFolderItem> Folders { get; } = [];
+    public bool HasAdditionalFolders => Folders.Count > (IsStandalone ? 0 : 1);
     public bool HasAssociatedFolders => CurrentSession?.Record.ExtraDirectories.Count > 0;
 
     /// <summary>Dossier de travail, à masquer en mode incognito dans l'info-bulle du projet.</summary>
@@ -586,6 +595,7 @@ public partial class AgentPanelViewModel : ObservableObject
                     Folders.Add(new ConversationFolderItem(folder, IsPrimary: false, FromProject: true));
         }
         OnPropertyChanged(nameof(IsStandalone));
+        OnPropertyChanged(nameof(HasAdditionalFolders));
         OnPropertyChanged(nameof(HasAssociatedFolders));
         OnPropertyChanged(nameof(ProjectName));
         OnPropertyChanged(nameof(ProjectToolTip));
@@ -828,6 +838,7 @@ public partial class AgentPanelViewModel : ObservableObject
 
     public async void OpenSession(string id)
     {
+        ReturnToParent();
         var version = ++_sessionOpenVersion;
         if (id == CurrentSession?.Record.Id)
             return;
@@ -839,6 +850,12 @@ public partial class AgentPanelViewModel : ObservableObject
         using var operation = Loading.Begin("Ouverture de la conversation…");
         var record = await Task.Run(() => _historyStore.Load(id));
         if (version != _sessionOpenVersion) return;
+        // Cubane Remote a pu lancer un tour dans cette conversation pendant sa lecture.
+        if (_live.TryGetValue(id, out live))
+        {
+            AttachSession(live);
+            return;
+        }
         var provider = Providers.FirstOrDefault(p => p.Provider.Id == record?.ProviderId);
         if (record is null || provider is null)
         {
@@ -939,7 +956,7 @@ public partial class AgentPanelViewModel : ObservableObject
     }
 
     private AgentSession NewSession(IAgentProvider provider, AgentSessionRecord record) =>
-        new(provider, record, _settings.AgentHistoryEnabled ? _historyStore : null, Activity, _settings.AgentTrackFileChanges);
+        new(provider, record, _settings.AgentHistoryEnabled ? _historyStore : null, Activity, _settings.AgentTrackFileChanges) { Quota = Quota };
 
     // ───────────── Détection ─────────────
 
@@ -949,6 +966,7 @@ public partial class AgentPanelViewModel : ObservableObject
         {
             try { _historyStore.Prune(Math.Max(0, _settings.AgentHistoryMaxSessions)); } catch (IOException) { }
         }
+        StartRemote();
         await DetectAllAsync();
     }
 
@@ -1469,8 +1487,34 @@ public partial class AgentPanelViewModel : ObservableObject
         OnPropertyChanged(nameof(HasParentConversation));
     }
 
+    /// <summary>Garde une session en mémoire et suit son activité, qu'elle soit affichée ou non.</summary>
+    private void TrackSession(AgentSession session)
+    {
+        if (!_live.TryAdd(session.Record.Id, session))
+            return;
+        session.RetentionReleased += () => ForgetIfIdle(session);
+        session.BusyChanged += () => OnSessionBusyChanged(session);
+        session.QueueChanged += () =>
+        {
+            if (session == CurrentSession)
+                RefreshQueuedMessages();
+        };
+        session.Saved += () => OnSessionSaved(session);
+        session.EventAdded += e =>
+        {
+            if (e is UsageLimitEvent limit)
+            {
+                UsageLimitReported?.Invoke(session.Provider.Id, limit);
+                return;
+            }
+            if (e is not AssistantTextDeltaEvent and not AssistantTextEvent and not ThinkingEvent and not SubAgentDeltaEvent and not SubAgentTextEvent)
+                ScheduleWorkRefresh();
+        };
+    }
+
     private void AttachSession(AgentSession? session)
     {
+        ReturnToParent();
         ++_sessionOpenVersion;
         var previous = CurrentSession;
         if (previous is not null)
@@ -1484,27 +1528,8 @@ public partial class AgentPanelViewModel : ObservableObject
                 _draftImages.Remove(previous.Record.Id);
             ForgetIfIdle(previous, keepCurrent: false);
         }
-        if (session is not null && _live.TryAdd(session.Record.Id, session))
-        {
-            session.RetentionReleased += () => ForgetIfIdle(session);
-            session.BusyChanged += () => OnSessionBusyChanged(session);
-            session.QueueChanged += () =>
-            {
-                if (session == CurrentSession)
-                    RefreshQueuedMessages();
-            };
-            session.Saved += () => OnSessionSaved(session);
-            session.EventAdded += e =>
-            {
-                if (e is UsageLimitEvent limit)
-                {
-                    UsageLimitReported?.Invoke(session.Provider.Id, limit);
-                    return;
-                }
-                if (e is not AssistantTextDeltaEvent and not AssistantTextEvent and not ThinkingEvent)
-                    ScheduleWorkRefresh();
-            };
-        }
+        if (session is not null)
+            TrackSession(session);
 
         _loadingSession = true;
         try
@@ -1670,6 +1695,7 @@ public partial class AgentPanelViewModel : ObservableObject
         while (WorkSessions.Count > shown.Count)
             WorkSessions.RemoveAt(WorkSessions.Count - 1);
         Roster.OpenSession ??= id => OpenSession(id);
+        Roster.OpenSubAgent ??= OpenSubAgentThread;
         Roster.Update(_live.Values
             .Select(session =>
             {
@@ -1683,6 +1709,7 @@ public partial class AgentPanelViewModel : ObservableObject
             .OrderByDescending(s => s.SessionId == current?.Record.Id)
             .ToList());
         OnPropertyChanged(nameof(HasNoWorkSessions));
+        RefreshSubAgentComposer();
         OnPropertyChanged(nameof(RunningSubAgents));
         OnPropertyChanged(nameof(RunningText));
 
@@ -1767,7 +1794,18 @@ public partial class AgentPanelViewModel : ObservableObject
 
     private void OnEventAdded(AgentEvent e)
     {
+        if (e is UserPromptEvent) ReturnToParent();
         AppendEvent(e);
+        if (_childThread is not null)
+        {
+            if (_childThread.Project(e) is { } child)
+            {
+                AppendChildMessage(child);
+                MessagesAppended?.Invoke(false);
+            }
+            return;
+        }
+        if (e is SubAgentDeltaEvent or SubAgentTextEvent or SubAgentInputEvent or SubAgentRunEvent) return;
         // Le volet « En réflexion… » naît avec la demande, après le passage de la session à l'état occupé.
         if (e is UserPromptEvent)
             UpdateActivityTimer();
@@ -1778,6 +1816,7 @@ public partial class AgentPanelViewModel : ObservableObject
 
     private void AppendEvent(AgentEvent e, int? historyIndex = null)
     {
+        if (e is SubAgentDeltaEvent or SubAgentTextEvent or SubAgentInputEvent or SubAgentRunEvent) return;
         if (e is TurnVerificationEvent verified)
         {
             if (historyIndex.HasValue) return;
@@ -1807,7 +1846,8 @@ public partial class AgentPanelViewModel : ObservableObject
             target.Body = _stream.Complete(full.Text);
             return;
         }
-        EndStream();
+        if (e is not (ToolCallEvent { ParentToolUseId: not null } or ToolResultEvent { ParentToolUseId: not null }))
+            EndStream();
         // Plan de l'agent (liste de tâches) : affiché sous l'activité du tour où il est écrit ou mis à jour.
         if (_plan.Apply(e) && _activity is not null)
             _activity.SetPlan(_plan.Todos);
@@ -2005,6 +2045,12 @@ public partial class AgentPanelViewModel : ObservableObject
         if (IsImportingFiles || (text.Length == 0 && PendingImages.Count == 0 && PendingFiles.Count == 0) || !CanSend || CurrentSession is not { } session || SelectedProvider is not { Detection: { } detection } providerItem
             || WorkingDirectory is null)
             return;
+        // Avant de vider la saisie : le message reste prêt à partir plus tard.
+        if (Quota.Refusal() is { } refusal)
+        {
+            await _dialogs.ShowMessageAsync("Limite d'utilisation atteinte", refusal);
+            return;
+        }
         var folder = session.Record.WorkingDirectory;
         // Dossier principal et dossiers associés existants (ceux qui ont disparu seront signalés dans le fil).
         var projectFolders = ProjectFoldersOf(session.Record);

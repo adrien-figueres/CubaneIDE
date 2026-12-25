@@ -60,10 +60,11 @@ public partial class ProjectItemViewModel : ObservableObject
     /// <summary>Icône choisie (<see cref="Cubane.Core.Appearance.ItemIcons"/>) ; null : dossier (ou bulle pour « Hors projet »).</summary>
     public string? Icon { get; init; }
     public Avalonia.Media.Geometry? IconGlyph => ItemIconPresenter.Glyph(Icon, IsStandalone ? "IconChat" : "IconFolder");
+    public bool UsesDefaultGlyph => Cubane.Core.Appearance.ItemIcons.FindGlyph(Icon) is null;
     public string? IconEmoji => Cubane.Core.Appearance.ItemIcons.EmojiOf(Icon);
     public bool HasIconGlyph => true;
     public bool HasIconEmoji => IconEmoji is not null;
-    public string Chevron => IsExpanded || IsFiltering ? "⌄" : "›";
+    public bool IsEffectivelyExpanded => IsExpanded || IsFiltering;
     public bool HasRunning => Sessions.Any(s => s.IsRunning);
     public bool HasUnread => Sessions.Any(s => s.IsUnread);
     public ObservableCollection<ProjectSessionItemViewModel> Sessions { get; } = [];
@@ -79,7 +80,7 @@ public partial class ProjectItemViewModel : ObservableObject
         : VisibleSessions.Count > 0;
     private bool IsFiltering => _query.Length > 0 || _filter != "all";
     public bool ShowSessions => DisplayedRows.Count > 0;
-    public IReadOnlyList<object> DisplayedRows => IsExpanded || IsFiltering ? VisibleRows : [];
+    public IReadOnlyList<object> DisplayedRows => IsEffectivelyExpanded ? VisibleRows : [];
     public bool ShowEmpty => !IsFiltering && IsExpanded && Sessions.Count == 0 && Sections.Count == 0;
 
     /// <summary>Clé du projet pour ses sections (<see cref="Cubane.Core.Agents.ConversationSectionStore"/>).</summary>
@@ -197,7 +198,7 @@ public partial class ProjectItemViewModel : ObservableObject
         OnPropertyChanged(nameof(SessionCountText));
         OnPropertyChanged(nameof(NavigationCountText));
         OnPropertyChanged(nameof(SessionCountLabel));
-        OnPropertyChanged(nameof(Chevron));
+        OnPropertyChanged(nameof(IsEffectivelyExpanded));
         OnPropertyChanged(nameof(ToggleExpandedHeader));
     }
     /// <summary>Menu contextuel : un projet déjà ouvert dans l'éditeur n'a pas besoin d'y être rouvert.</summary>
@@ -217,6 +218,7 @@ public partial class ProjectSessionItemViewModel(ProjectItemViewModel project, s
 {
     [ObservableProperty] private bool _isExpanded = true;
     [ObservableProperty] private bool _isSelectedForDeletion;
+    [ObservableProperty] private AgentWorkViewModel? _work;
     /// <summary>Section de la conversation principale (les enfants suivent leur conversation principale) ; null sans section.</summary>
     public SectionItemViewModel? Section { get; set; }
     /// <summary>Seules les conversations principales se rangent dans une section ; leurs enfants les suivent.</summary>
@@ -253,7 +255,6 @@ public partial class ProjectSessionItemViewModel(ProjectItemViewModel project, s
     public string? ProviderSessionId { get; } = providerSessionId;
     public bool HasProviderSessionId => !string.IsNullOrEmpty(ProviderSessionId);
     public string CopyProviderSessionIdHeader => $"Copier l'identifiant de reprise {(string.IsNullOrEmpty(ProviderLabel) ? "CLI" : ProviderLabel)}";
-    public string Chevron => IsExpanded ? "⌄" : "›";
     public string Age { get; } = isRunning ? "En cours" : FormatAge(updated);
     public string ProviderLabel { get; } = providerId switch { "claude-code" => "Claude Code", "codex" => "Codex", "gemini" => "Gemini", _ => providerId };
     public string Metadata => IsRunning ? "En cours" : IsUnread ? $"À lire · {Age}" : string.IsNullOrEmpty(ProviderLabel) ? Age : $"{ProviderLabel} · {Age}";
@@ -304,7 +305,6 @@ public partial class ProjectSessionItemViewModel(ProjectItemViewModel project, s
     public IReadOnlyList<FolderMenuEntry> FolderMenu { get; set; } = [];
     public string FolderMenuHeader => AssociatedFolderCount == 0 ? "Dossiers associés" : $"Dossiers associés ({AssociatedFolderCount})";
     public string AccessibleName => $"{Title}, {(ParentId is null ? "conversation principale" : "conversation enfant")}, {(IsActive ? "ouverte, " : "")}{(IsCompleted ? CompletionLabel + ", " + Age : Metadata)}";
-    partial void OnIsExpandedChanged(bool value) => OnPropertyChanged(nameof(Chevron));
     [RelayCommand] private void ToggleExpanded() { if (HasChildren) IsExpanded = !IsExpanded; }
 
     private static string FormatAge(DateTimeOffset updated)
@@ -354,6 +354,7 @@ public partial class SectionItemViewModel(ProjectItemViewModel project, string i
     /// <summary>Icône choisie (<see cref="Cubane.Core.Appearance.ItemIcons"/>) ; null : icône de section par défaut.</summary>
     public string? Icon { get; init; }
     public Avalonia.Media.Geometry? IconGlyph => ItemIconPresenter.Glyph(Icon, null, DefaultIconData);
+    public bool UsesDefaultGlyph => Cubane.Core.Appearance.ItemIcons.FindGlyph(Icon) is null;
     public string? IconEmoji => Cubane.Core.Appearance.ItemIcons.EmojiOf(Icon);
     public bool HasIconGlyph => true;
     public bool HasIconEmoji => IconEmoji is not null;
@@ -362,7 +363,6 @@ public partial class SectionItemViewModel(ProjectItemViewModel project, string i
     /// <summary>Conversations de la section et de toutes ses sous-sections.</summary>
     public int TotalSessionCount { get; set; }
     public string CountText => TotalSessionCount.ToString();
-    public string Chevron => IsCollapsed ? "›" : "⌄";
     public bool CanMoveUp { get; init; }
     public bool CanMoveDown { get; init; }
     public bool CanAddSubsection { get; init; }
@@ -379,7 +379,6 @@ public partial class SectionItemViewModel(ProjectItemViewModel project, string i
 
     partial void OnIsCollapsedChanged(bool value)
     {
-        OnPropertyChanged(nameof(Chevron));
         OnPropertyChanged(nameof(ToggleHeader));
         OnPropertyChanged(nameof(AccessibleName));
         Project.NotifyPresentation();
@@ -434,16 +433,15 @@ public static class ItemIconPresenter
 /// <param name="IconKey">Clé de l'icône (« IconFolderLink »…) ; null : aucune.</param>
 public sealed record FolderMenuEntry(string Header, System.Windows.Input.ICommand? Command = null, string? ToolTip = null, string? IconKey = null)
 {
-    public Avalonia.Media.Geometry? Icon => MenuIcons.Find(IconKey);
-    public bool HasIcon => Icon is not null;
+    public bool IsRemoval => IconKey == "IconFolderRemove";
+    public bool HasIcon => IconKey is not null;
 }
 
 /// <summary>Élément du sous-menu « Ranger dans une section » (« - » : séparateur).</summary>
 public sealed record SectionMenuEntry(string Header, System.Windows.Input.ICommand? Command = null, bool IsChecked = false)
 {
     /// <summary>Les choix de section portent leur coche ; seule « Nouvelle section… » a une icône.</summary>
-    public Avalonia.Media.Geometry? Icon => Header == "Nouvelle section…" ? MenuIcons.Find("IconPlus") : null;
-    public bool HasIcon => Icon is not null;
+    public bool HasIcon => Header == "Nouvelle section…";
     /// <summary>Choix exclusif (coche) pour les sections et « Sans section » ; simple commande pour « Nouvelle section… ».</summary>
     public Avalonia.Controls.MenuItemToggleType ToggleType =>
         Command is not null && Header != "Nouvelle section…" ? Avalonia.Controls.MenuItemToggleType.Radio : Avalonia.Controls.MenuItemToggleType.None;

@@ -1,0 +1,115 @@
+# Tag v<version> : tests, installeur Windows, archive Linux, puis release GitHub.
+# Lancement manuel : mêmes étapes, sans publication. Voir docs/publier-une-version.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  verifier:
+    name: Version et tests
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Vérifier la version et le journal
+        id: version
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Le tag $GITHUB_REF_NAME ne correspond pas à la version $version de Directory.Build.props."
+            exit 1
+          fi
+          awk -v titre="## $version" '{ sub(/\r$/, "") } /^## /{ dedans = ($0 == titre); next } dedans' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::Section « ## $version » absente ou vide dans CHANGELOG.md."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test --nologo
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes.md
+
+  windows:
+    name: Installeur Windows
+    needs: verifier
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Fabriquer l'installeur
+        shell: powershell
+        run: |
+          tools\Build-Installer.ps1
+          # Inno Setup nomme le fichier avec quatre nombres (0.2.0.0) : reprendre la version du tag.
+          Get-Item dist\installeur\Cubane-Setup-*.exe |
+            Rename-Item -NewName "Cubane-Setup-${{ needs.verifier.outputs.version }}.exe"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/installeur/Cubane-Setup-*.exe
+          if-no-files-found: error
+
+  linux:
+    name: Archive Linux
+    needs: verifier
+    runs-on: ubuntu-latest
+    env:
+      NOM: cubane-${{ needs.verifier.outputs.version }}-linux-x64
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Fabriquer l'archive
+        run: |
+          dotnet publish src/Cubane.App --configuration Release --runtime linux-x64 --self-contained true \
+            --property:DebugType=none --output "dist/$NOM" --nologo
+          tar -czf "$NOM.tar.gz" -C dist "$NOM"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: cubane-*.tar.gz
+          if-no-files-found: error
+
+  publier:
+    name: Publier la release
+    if: github.ref_type == 'tag'
+    needs: [verifier, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: fichiers
+          merge-multiple: true
+      - name: Créer la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.verifier.outputs.version }}
+        run: |
+          cd fichiers
+          sha256sum Cubane-Setup-* cubane-* > SHA256SUMS.txt
+          options=()
+          case "$VERSION" in *-*) options+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" Cubane-Setup-* cubane-* SHA256SUMS.txt \
+            --verify-tag --title "Cubane $VERSION" --notes-file notes.md "${options[@]}"

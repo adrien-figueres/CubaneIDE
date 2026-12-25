@@ -34,6 +34,14 @@ public sealed class ClaudeProjectDirectory
     public string ChildPath(string parent, string name)
     {
         ValidatePath(parent);
+        CheckName(name);
+        var path = Path.GetFullPath(Path.Combine(parent, name));
+        ValidatePath(path);
+        return path;
+    }
+
+    internal static void CheckName(string name)
+    {
         if (FileSystemOperations.ValidateName(name) is { } error) throw new InvalidOperationException(error);
         // Ces noms sont également refusés sous Linux afin de rester portables vers Windows.
         var stem = name.Split('.')[0];
@@ -42,9 +50,6 @@ public sealed class ClaudeProjectDirectory
             || stem.Equals("NUL", StringComparison.OrdinalIgnoreCase)
             || (stem.Length == 4 && (stem.StartsWith("COM", StringComparison.OrdinalIgnoreCase) || stem.StartsWith("LPT", StringComparison.OrdinalIgnoreCase)) && stem[3] is >= '1' and <= '9'))
             throw new InvalidOperationException("Ce nom n’est pas compatible avec Windows et Linux.");
-        var path = Path.GetFullPath(Path.Combine(parent, name));
-        ValidatePath(path);
-        return path;
     }
 
     public ClaudeDirectoryListing List(string directory)

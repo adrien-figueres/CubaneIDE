@@ -74,6 +74,7 @@ public sealed record ProviderDetection
 /// <summary>Demande d'exécution d'un tour (un message de l'utilisateur et la réponse de l'agent).</summary>
 public sealed record AgentTurnRequest
 {
+    internal ClaudeCode.ClaudeSubAgentInbox? SubAgentInbox { get; init; }
     public required string WorkingDirectory { get; init; }
     /// <summary>Dossiers accessibles en plus du dossier de travail (« --add-dir »), existants et sans doublon.</summary>
     public IReadOnlyList<string> AdditionalDirectories { get; init; } = [];
@@ -96,6 +97,9 @@ public sealed record PermissionDenial(string ToolName, string Input);
 [JsonDerivedType(typeof(UserPromptEvent), "user")]
 [JsonDerivedType(typeof(SessionStartedEvent), "session")]
 [JsonDerivedType(typeof(AssistantTextEvent), "text")]
+[JsonDerivedType(typeof(SubAgentTextEvent), "subagent_text")]
+[JsonDerivedType(typeof(SubAgentInputEvent), "subagent_input")]
+[JsonDerivedType(typeof(SubAgentRunEvent), "subagent_run")]
 [JsonDerivedType(typeof(ToolCallEvent), "tool_call")]
 [JsonDerivedType(typeof(ToolResultEvent), "tool_result")]
 [JsonDerivedType(typeof(TurnCompletedEvent), "turn")]
@@ -124,6 +128,12 @@ public sealed record SessionStartedEvent(string SessionId, string? Model, string
 
 public sealed record AssistantTextEvent(string Text) : AgentEvent;
 
+// Séparé de la réponse principale pour ne pas modifier les résumés et le suivi du tour.
+public sealed record SubAgentTextEvent(string ParentToolUseId, string Text, bool IsThinking = false, string? Error = null, bool IsRequest = false) : AgentEvent;
+public sealed record SubAgentDeltaEvent(string ParentToolUseId, string Text) : AgentEvent;
+public sealed record SubAgentInputEvent(string ParentToolUseId, string Text, Guid MessageId, bool? Sent = null) : AgentEvent;
+public sealed record SubAgentRunEvent(string CallId, AgentWorkState State, string? Report = null) : AgentEvent;
+
 /// <summary>
 /// Texte de réflexion que la CLI expose pour l'agent principal (bloc « thinking » de Claude Code, « reasoning » de
 /// Codex). Selon le modèle, il s'agit souvent d'un résumé, et il peut être absent : Cubane affiche ce qui est fourni,
@@ -145,6 +155,9 @@ public sealed record ToolCallEvent(string Id, string Name, string Summary, strin
 
 public sealed record ToolResultEvent(string ToolCallId, string Content, bool IsError) : AgentEvent
 {
+    [JsonIgnore]
+    public bool IsSubAgentLaunch => !IsError && ParentToolUseId is null &&
+        Content.StartsWith("Async agent launched successfully", StringComparison.Ordinal);
     public int? ExitCode { get; init; }
     public IReadOnlyList<AgentCodeAction>? CodeActions { get; init; }
     /// <summary>Appel du sous-agent auquel appartient ce résultat (null pour l'agent principal).</summary>

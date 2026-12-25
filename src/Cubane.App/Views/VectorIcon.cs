@@ -43,7 +43,8 @@ public sealed class VectorIcon : UserControl
         Width = Height = 16;
         IsHitTestVisible = false;
         VerticalAlignment = VerticalAlignment.Center;
-        _path = new Path { Stretch = Stretch.Uniform, StrokeThickness = 1.7, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round };
+        _path = new Path { Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center,
+            StrokeThickness = 1.7, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round };
         _path.Bind(Path.StrokeProperty, this.GetObservable(ForegroundProperty));
         Content = _path;
         Update();

@@ -68,6 +68,7 @@ public partial class AgentRosterViewModel : ObservableObject
 
     /// <summary>Ouvre la conversation d'un agent (fourni par le panneau des agents).</summary>
     public Action<string>? OpenSession { get; set; }
+    public Action<string, string>? OpenSubAgent { get; set; }
 
     /// <summary>Description d'une session vivante, transmise par le panneau des agents.</summary>
     public sealed record Source(string SessionId, string Title, string Context, string ProviderName, string ProviderColor,
@@ -151,7 +152,16 @@ public partial class AgentRosterViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Select(AgentRosterItemViewModel? item) => Selected = ReferenceEquals(item, Selected) ? null : item;
+    private void Select(AgentRosterItemViewModel? item)
+    {
+        if (item is { IsSubAgent: true })
+        {
+            Selected = null;
+            OpenSubAgent?.Invoke(item.SessionId, item.Id[(item.SessionId.Length + 1)..]);
+            return;
+        }
+        Selected = ReferenceEquals(item, Selected) ? null : item;
+    }
 
     /// <summary>Ferme le volet ; il revient seul si un agent de plus se met à travailler.</summary>
     [RelayCommand]

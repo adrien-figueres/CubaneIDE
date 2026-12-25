@@ -24,6 +24,8 @@ public sealed partial class ClaudeCodeProvider(Func<string?>? configuredExecutab
     /// images en mode « -p » (blocs « image » en base64, ADR 0017).
     /// </summary>
     public const string FeatureStreamJsonInput = "input-stream-json";
+    public const string FeatureSubAgentInput = "subagent-input";
+    public const string FeatureSubAgentText = "forward-subagent-text";
 
     /// <summary>
     /// Consigne qui invite l'agent à tenir sa liste d'étapes avec les outils prévus, pour que Cubane l'affiche comme un
@@ -108,6 +110,10 @@ public sealed partial class ClaudeCodeProvider(Func<string?>? configuredExecutab
 
         var modes = ParsePermissionModes(helpText);
         var features = new HashSet<string>(StringComparer.Ordinal);
+        if (helpText.Contains("--settings ", StringComparison.Ordinal))
+            features.Add(FeatureSubAgentInput);
+        if (helpText.Contains("--forward-subagent-text", StringComparison.Ordinal))
+            features.Add(FeatureSubAgentText);
         if (helpText.Contains("--permission-prompts", StringComparison.Ordinal))
             features.Add(FeaturePermissionPrompts);
         else
@@ -274,8 +280,9 @@ public sealed partial class ClaudeCodeProvider(Func<string?>? configuredExecutab
                         break;
 
                     lineCount++;
-                    foreach (var e in ClaudeCodeStreamParser.Parse(lines.Current))
+                    foreach (var e in ClaudeCodeStreamParser.Parse(lines.Current, request.SubAgentInbox))
                     {
+                        request.SubAgentInbox?.Observe(e);
                         if (e is TurnCompletedEvent)
                             sawResult = true;
                         yield return e;
@@ -385,6 +392,10 @@ public sealed partial class ClaudeCodeProvider(Func<string?>? configuredExecutab
     internal static List<string> BuildArguments(AgentTurnRequest request, ProviderDetection detection, bool thinkingSummaries = false)
     {
         var args = new List<string> { "-p", "--output-format", "stream-json", "--verbose" };
+        if (request.SubAgentInbox is { } inbox)
+            args.AddRange(["--settings", inbox.Settings]);
+        if (detection.Features.Contains(FeatureSubAgentText))
+            args.Add("--forward-subagent-text");
         if (UsesStreamJsonInput(request, detection))
             args.AddRange(["--input-format", "stream-json"]);
         if (!string.IsNullOrWhiteSpace(request.PermissionMode))

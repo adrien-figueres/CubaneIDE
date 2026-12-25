@@ -14,12 +14,57 @@
         Width="1280" Height="800" MinWidth="640" MinHeight="500">
 
   <Window.Resources>
-    <StreamGeometry x:Key="IconPlay">M7 4.5v15l12-7.5z</StreamGeometry>
     <StreamGeometry x:Key="IconPhone">M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5z M10.5 18.5h3</StreamGeometry>
-    <StreamGeometry x:Key="IconGlobe">M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M3 12h18 M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9 M12 3c-2.5 2.5-3.5 5.5-3.5 9s1 6.5 3.5 9</StreamGeometry>
   </Window.Resources>
 
   <Window.Styles>
+    <Style Selector="TextBox#ConversationSearch /template/ TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Window.compact Panel.rosterhost">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Button.subagentlink.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneCurrentThreadBrush}" />
+    </Style>
+    <Style Selector="Border.workstatus">
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="5,0" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource CubaneStatusBrush}" />
+    </Style>
+    <Style Selector="Border.workstatus > TextBlock">
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="LineHeight" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <Style Selector="Border.workstatus.running">
+      <Setter Property="Background" Value="{DynamicResource CubaneRunningStatusBrush}" />
+    </Style>
+    <Style Selector="Border.workstatus.running > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneRunningStatusTextBrush}" />
+    </Style>
+    <Style Selector="Border.workstatus.unread">
+      <Setter Property="Background" Value="{DynamicResource CubaneWarningBrush}" />
+    </Style>
+    <Style Selector="Border.workstatus.unread > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneWarningTextBrush}" />
+    </Style>
+    <Style Selector="Border.workstatus.done">
+      <Setter Property="Background" Value="{DynamicResource CubaneDoneStatusBrush}" />
+    </Style>
+    <Style Selector="Border.workstatus.done > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneDoneStatusTextBrush}" />
+    </Style>
+    <Style Selector="Border.workstatus.failed">
+      <Setter Property="Background" Value="{DynamicResource CubaneFailedStatusBrush}" />
+    </Style>
+    <Style Selector="Border.workstatus.failed > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CubaneFailedStatusTextBrush}" />
+    </Style>
     <!-- Infobulles des éléments de menu à droite du menu : en dessous (par défaut), elles masquaient l'élément suivant. -->
     <Style Selector="MenuItem">
       <Setter Property="ToolTip.Placement" Value="Right" />
@@ -82,102 +127,116 @@
           BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="{DynamicResource CubaneBubbleOutline}">
   <DockPanel>
     <!-- Barre de titre Cubane (remplace la barre native) avec le menu principal -->
-    <views:CubaneTitleBar DockPanel.Dock="Top" Height="56">
+    <views:CubaneTitleBar DockPanel.Dock="Top" Height="56" BorderThickness="0">
       <views:CubaneTitleBar.LeadingContent>
         <StackPanel Orientation="Horizontal" Spacing="4">
         <Menu Classes="titlebar">
           <MenuItem AutomationProperties.Name="Menu principal" ToolTip.Tip="Menu principal">
             <MenuItem.Header>
-              <Path Classes="icon" Data="M3 5H21M3 12H21M3 19H21" />
+              <Image Classes="relief" Source="{DynamicResource ReliefMenu}" />
             </MenuItem.Header>
           <MenuItem Header="_Fichier">
+            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolder}" /></MenuItem.Icon>
             <MenuItem Header="Ouvrir un _dossier…" InputGesture="Ctrl+Shift+O" Command="{Binding OpenFolderCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderOpen}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolder}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="_Ouvrir des fichiers…" InputGesture="Ctrl+O" Command="{Binding OpenFilesCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFiles}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFiles}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem x:Name="RecentMenu" Header="Dossiers _récents">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconClock}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefClock}" /></MenuItem.Icon>
             </MenuItem>
             <Separator />
             <MenuItem Header="_Nouveau fichier" InputGesture="Ctrl+N" Command="{Binding NewUntitledCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFilePlus}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFilePlus}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Nouveau fichier dans le dossier…" Command="{Binding NewFileCommand}" CommandParameter="{x:Null}" IsEnabled="{Binding HasFolder}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFilePlus}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFilePlus}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Nouveau dossier…" Command="{Binding NewFolderCommand}" CommandParameter="{x:Null}" IsEnabled="{Binding HasFolder}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderLink}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolderLink}" /></MenuItem.Icon>
             </MenuItem>
             <Separator />
             <MenuItem Header="_Enregistrer" InputGesture="Ctrl+S" Command="{Binding SaveCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSave}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSave}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Enregistrer _sous…" InputGesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSaveAs}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSaveAs}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Enregistrer _tout" InputGesture="Ctrl+Alt+S" Command="{Binding SaveAllCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSaveAll}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSaveAll}" /></MenuItem.Icon>
             </MenuItem>
             <Separator />
             <MenuItem Header="_Fermer l'onglet" InputGesture="Ctrl+W" Command="{Binding CloseActiveDocumentShortcutCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconClose}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefClose}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Fermer le dossier" Command="{Binding CloseFolderCommand}" IsEnabled="{Binding HasFolder}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderRemove}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolderRemove}" /></MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Applications par défaut…" Command="{Binding ConfigureFileAssociationsCommand}" IsVisible="{Binding CanConfigureFileAssociations}" />
+            <MenuItem Header="Applications par défaut…" Command="{Binding ConfigureFileAssociationsCommand}" IsVisible="{Binding CanConfigureFileAssociations}">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSettings}" /></MenuItem.Icon>
+            </MenuItem>
             <Separator IsVisible="{Binding CanConfigureFileAssociations}" />
             <MenuItem Header="_Quitter" Click="OnQuitClick">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExit}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefExit}" /></MenuItem.Icon>
             </MenuItem>
           </MenuItem>
           <MenuItem Header="_Édition">
+            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCompose}" /></MenuItem.Icon>
             <MenuItem Header="_Rechercher…" InputGesture="Ctrl+F" Click="OnFindClick">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSearch}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSearch}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="R_emplacer…" InputGesture="Ctrl+H" Click="OnReplaceClick">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconReplace}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefReplace}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Atteindre un _fichier…" InputGesture="Ctrl+P" Click="OnQuickOpenClick">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFiles}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFiles}" /></MenuItem.Icon>
             </MenuItem>
             <Separator />
             <MenuItem Header="_Compléter" InputGesture="Ctrl+Space" Click="OnCompletionClick"
                       ToolTip.Tip="Propositions du serveur de langage (aussi après « . » selon le langage)">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSparkle}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSparkle}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Aller à la _définition" InputGesture="F12" Click="OnGoToDefinitionClick">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconGoto}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefGoto}" /></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="_Mettre en forme le document" InputGesture="Shift+Alt+F" Click="OnFormatDocumentClick">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFormat}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFormat}" /></MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Références du symbole…" InputGesture="Shift+F12" Click="OnReferencesClick" />
-            <MenuItem Header="Symboles du document…" InputGesture="Ctrl+Alt+O" Click="OnSymbolsClick" />
-            <MenuItem Header="Renommer le symbole…" InputGesture="F2" Click="OnRenameSymbolClick" />
-            <MenuItem Header="Corrections et refactorisations…" InputGesture="Ctrl+." Click="OnCodeActionsClick" />
-            <MenuItem Header="Rechercher dans le projet…" InputGesture="Ctrl+Shift+F" Click="OnProjectSearchClick" />
+            <MenuItem Header="Références du symbole…" InputGesture="Shift+F12" Click="OnReferencesClick">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefBranch}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Symboles du document…" InputGesture="Ctrl+Alt+O" Click="OnSymbolsClick">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefHash}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Renommer le symbole…" InputGesture="F2" Click="OnRenameSymbolClick">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCompose}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Corrections et refactorisations…" InputGesture="Ctrl+." Click="OnCodeActionsClick">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSparkle}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Rechercher dans le projet…" InputGesture="Ctrl+Shift+F" Click="OnProjectSearchClick">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSearch}" /></MenuItem.Icon>
+            </MenuItem>
             <Separator />
             <MenuItem Header="Fins de _ligne">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconReturn}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefReturn}" /></MenuItem.Icon>
               <MenuItem Header="LF (Linux, macOS)" Command="{Binding SetLineEndingCommand}" CommandParameter="Lf"
                         ToolTip.Tip="Saut de ligne seul : passe à la ligne suivante">
-                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconLineFeed}" /></MenuItem.Icon>
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefLineFeed}" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem Header="CRLF (Windows)" Command="{Binding SetLineEndingCommand}" CommandParameter="CrLf"
                         ToolTip.Tip="Retour chariot puis saut de ligne">
-                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconReturn}" /></MenuItem.Icon>
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefReturn}" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem Header="CR (ancien Mac)" Command="{Binding SetLineEndingCommand}" CommandParameter="Cr"
                         ToolTip.Tip="Retour chariot seul : revient en début de ligne">
-                <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCarriageReturn}" /></MenuItem.Icon>
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCarriageReturn}" /></MenuItem.Icon>
               </MenuItem>
             </MenuItem>
             <MenuItem Header="En_codage">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconText}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefText}" /></MenuItem.Icon>
               <MenuItem Header="UTF-8" Command="{Binding SetEncodingCommand}" CommandParameter="Utf8">
                 <MenuItem.Icon><Border Classes="menubadge"><TextBlock Text="8" /></Border></MenuItem.Icon>
               </MenuItem>
@@ -196,55 +255,87 @@
             </MenuItem>
           </MenuItem>
           <MenuItem Header="_Conversations">
-<MenuItem Header="Nouvelle conversation" InputGesture="Ctrl+Shift+N" Command="{Binding ShowQuickPromptCommand}" />
+            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefChat}" /></MenuItem.Icon>
+            <MenuItem Header="Nouvelle conversation" InputGesture="Ctrl+Shift+N" Command="{Binding ShowQuickPromptCommand}">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCompose}" /></MenuItem.Icon>
+            </MenuItem>
 <MenuItem Header="Liste des _conversations" InputGesture="Ctrl+Shift+G" Command="{Binding ShowSideViewCommand}" CommandParameter="agents">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconAgents}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefChat}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="Réponses à _lire" InputGesture="Ctrl+Shift+Y" Command="{Binding ShowAgentActivityCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconActivity}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefActivity}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="Historique · jour / semaine…" InputGesture="Ctrl+Shift+R" Command="{Binding ShowRecapCommand}" CommandParameter="{x:Null}"
                       ToolTip.Tip="Ce qui a été fait avec les agents dans la journée ou la semaine, projet par projet">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPlan}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefPlan}" /></MenuItem.Icon>
             </MenuItem>
-<MenuItem Header="Consommation des agents…" Click="OnUsageClick" />
-<Separator />
+            <MenuItem Header="Consommation des agents…" Click="OnUsageClick">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefUsage}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Claude Code">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSparkle}" /></MenuItem.Icon>
+              <MenuItem Header="Tâches planifiées…" Click="OnClaudeTasksClick">
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefClock}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Skills…" Click="OnClaudeSkillsClick">
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCode}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Artefacts…" Click="OnClaudeArtifactsClick">
+                <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFiles}" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuItem>
           <MenuItem Header="Réglages">
-<MenuItem Header="Rappels des réponses…" Click="OnReminderSettingsClick" />
-<MenuItem Header="Fichiers des agents…" Click="OnAgentFilesClick" />
+            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSettings}" /></MenuItem.Icon>
+            <MenuItem Header="CubaneCloud…" Click="OnCloudClick">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefGlobe}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Rappels des réponses…" Click="OnReminderSettingsClick">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefClock}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Fichiers des agents…" Click="OnAgentFilesClick">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFiles}" /></MenuItem.Icon>
+            </MenuItem>
 <MenuItem Header="Paramètres des a_gents…" Click="OnAgentSettingsClick">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSettings}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSettings}" /></MenuItem.Icon>
             </MenuItem>
           </MenuItem>
 
           </MenuItem>
           <MenuItem Header="_Affichage">
+            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefEye}" /></MenuItem.Icon>
 <MenuItem Header="Afficher le _code à droite" InputGesture="Ctrl+E" Command="{Binding ToggleCodePanelCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCode}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCode}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="Code en _plein espace" Command="{Binding ToggleExpandedCodeCommand}"
                       ToggleType="CheckBox" IsChecked="{Binding IsCodeExpanded, Mode=OneWay}"
-                      ToolTip.Tip="Le code occupe tout l'espace central, à la place de la conversation" />
+                      ToolTip.Tip="Le code occupe tout l'espace central, à la place de la conversation">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefOutput}" /></MenuItem.Icon>
+            </MenuItem>
 <MenuItem Header="_Explorateur" InputGesture="Ctrl+Shift+E" Command="{Binding ShowSideViewCommand}" CommandParameter="explorer">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFiles}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFiles}" /></MenuItem.Icon>
             </MenuItem>
           <MenuItem Header="Aperçu">
+            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefEye}" /></MenuItem.Icon>
 <MenuItem Header="A_perçu web" InputGesture="Ctrl+Shift+V" Command="{Binding TogglePreviewCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconGlobe}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefGlobe}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="Aperçu du fichier actif" Command="{Binding PreviewFileCommand}" CommandParameter="{x:Null}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconEye}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefEye}" /></MenuItem.Icon>
             </MenuItem>
           </MenuItem>
 
 <Separator />
 <MenuItem Header="_Thème">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPalette}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefPalette}" /></MenuItem.Icon>
               <MenuItem Header="Cubane sombre" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Dark}" Command="{Binding SetThemeCommand}" CommandParameter="Dark">
                 <MenuItem.Icon><views:ThemeSwatch ThemeId="Dark" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem Header="Cubane clair" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Light}" Command="{Binding SetThemeCommand}" CommandParameter="Light">
                 <MenuItem.Icon><views:ThemeSwatch ThemeId="Light" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{Binding HolidayThemeName}" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Holidays}" Command="{Binding SetThemeCommand}" CommandParameter="Holidays" ToolTip.Tip="Du 20 décembre au 1ᵉʳ janvier inclus, puis retour au thème habituel">
+                <MenuItem.Icon><views:ThemeSwatch ThemeId="Holidays" /></MenuItem.Icon>
               </MenuItem>
               <MenuItem Header="Aurore — Verre" ToggleType="Radio" GroupName="themeMenu" IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static views:ThemeChoiceConverter.Instance}, ConverterParameter=Aurora}" Command="{Binding SetThemeCommand}" CommandParameter="Aurora" ToolTip.Tip="Verre fumé, reflets jade et lumière douce">
                 <MenuItem.Icon><views:ThemeSwatch ThemeId="Aurora" /></MenuItem.Icon>
@@ -266,56 +357,66 @@
                 <MenuItem.Icon><views:ThemeSwatch ThemeId="System" /></MenuItem.Icon>
               </MenuItem>
             </MenuItem>
-          <MenuItem Header="Fond animé des conversations" ToggleType="CheckBox" IsChecked="{Binding IsConversationBackgroundAnimated, Mode=OneWay}" Command="{Binding ToggleConversationBackgroundCommand}" />
+          <MenuItem Header="Fond animé des conversations" ToggleType="CheckBox" IsChecked="{Binding IsConversationBackgroundAnimated, Mode=OneWay}" Command="{Binding ToggleConversationBackgroundCommand}">
+            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefPicture}" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Header="Texte et lecture">
+            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefText}" /></MenuItem.Icon>
 <MenuItem Header="_Retour à la ligne automatique" InputGesture="Alt+Z" Command="{Binding ToggleWordWrapCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconWrap}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefWrap}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="_Numéros de ligne" Command="{Binding ToggleLineNumbersCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconLineNumbers}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefLineNumbers}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="Agrandir le texte" InputGesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconZoomIn}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefZoomIn}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="Réduire le texte" InputGesture="Ctrl+OemMinus" Command="{Binding ZoomOutCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconZoomOut}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefZoomOut}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="Taille par défaut" InputGesture="Ctrl+D0" Command="{Binding ZoomResetCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconZoomReset}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefZoomReset}" /></MenuItem.Icon>
             </MenuItem>
           </MenuItem>
 
 <MenuItem Header="Mode _incognito" InputGesture="Ctrl+Shift+I" Command="{Binding ToggleIncognitoCommand}"
                       ToggleType="CheckBox" IsChecked="{Binding IsIncognito, Mode=OneWay}"
                       ToolTip.Tip="Remplacer à l'écran les noms des projets, sections, conversations et dossiers par des lettres aléatoires">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefIncognito}" /></MenuItem.Icon>
             </MenuItem>
           </MenuItem>
           <MenuItem Header="_Outils">
+            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefToolbox}" /></MenuItem.Icon>
 <MenuItem Header="_Commandes du projet" InputGesture="Ctrl+Shift+B" Command="{Binding ShowSideViewCommand}" CommandParameter="commands">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPlay}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefPlay}" /></MenuItem.Icon>
             </MenuItem>
-<MenuItem Header="Boîte à outils du projet" Command="{Binding ToggleToolboxCommand}" />
+            <MenuItem Header="Boîte à outils du projet" Command="{Binding ToggleToolboxCommand}">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefToolbox}" /></MenuItem.Icon>
+            </MenuItem>
 <MenuItem Header="_Terminal" InputGesture="Ctrl+J" Command="{Binding ToggleTerminalCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTerminal}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefTerminal}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="_Sortie des commandes" InputGesture="Ctrl+Shift+U" Command="{Binding ShowBottomTabCommand}" CommandParameter="output">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconOutput}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefOutput}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="_Problèmes" InputGesture="Ctrl+Shift+M" Command="{Binding ShowBottomTabCommand}" CommandParameter="problems">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconBug}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefBug}" /></MenuItem.Icon>
             </MenuItem>
 <Separator />
-<MenuItem Header="Git…" Click="OnGitClick" />
+            <MenuItem Header="Git…" Click="OnGitClick">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefGit}" /></MenuItem.Icon>
+            </MenuItem>
 
 
 
 <MenuItem Header="Redémarrer les serveurs de langage" Command="{Binding RestartLanguageServersCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconRefresh}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefRefresh}" /></MenuItem.Icon>
             </MenuItem>
           </MenuItem>
           <MenuItem Header="Ai_de">
+            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefInfo}" /></MenuItem.Icon>
             <MenuItem Header="À _propos de Cubane" Command="{Binding AboutCommand}">
-              <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconInfo}" /></MenuItem.Icon>
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefInfo}" /></MenuItem.Icon>
             </MenuItem>
           </MenuItem>
           </MenuItem>
@@ -324,28 +425,28 @@
           <Button x:Name="ThreadWorkspaceButton" Classes="workspace" Click="OnThreadClick"
                   ToolTip.Tip="Revenir à la conversation" AutomationProperties.Name="Fil">
             <StackPanel Orientation="Horizontal" Spacing="7">
-              <Path Classes="icon small" Data="{StaticResource IconChat}" VerticalAlignment="Center" />
+              <Image Classes="relief" Source="{DynamicResource ReliefChat}" VerticalAlignment="Center" />
               <TextBlock Text="Fil" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button Classes="workspace" Classes.active="{Binding IsExplorerView}" Command="{Binding ShowSideViewCommand}" CommandParameter="explorer"
                   ToolTip.Tip="Explorateur (Ctrl+Maj+E)" AutomationProperties.Name="Fichiers">
             <StackPanel Orientation="Horizontal" Spacing="7">
-              <Path Classes="icon small" Data="{StaticResource IconFolder}" VerticalAlignment="Center" />
+              <Image Classes="relief" Source="{DynamicResource ReliefFolder}" VerticalAlignment="Center" />
               <TextBlock Text="Fichiers" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button x:Name="CodeWorkspaceButton" Classes="workspace" Click="OnWorkspaceCodeClick"
                   ToolTip.Tip="Afficher ou masquer le code (Ctrl+E)" AutomationProperties.Name="Code">
             <StackPanel Orientation="Horizontal" Spacing="7">
-              <Path Classes="icon small" Data="{StaticResource IconCode}" VerticalAlignment="Center" />
+              <Image Classes="relief" Source="{DynamicResource ReliefCode}" VerticalAlignment="Center" />
               <TextBlock Text="Code" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Button x:Name="TerminalWorkspaceButton" Classes="workspace" Click="OnWorkspaceTerminalClick"
                   ToolTip.Tip="Terminal (Ctrl+J)" AutomationProperties.Name="Terminal">
             <StackPanel Orientation="Horizontal" Spacing="7">
-              <Path Classes="icon small" Data="{StaticResource IconTerminal}" VerticalAlignment="Center" />
+              <Image Classes="relief" Source="{DynamicResource ReliefTerminal}" VerticalAlignment="Center" />
               <TextBlock Text="Terminal" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
@@ -356,18 +457,18 @@
           <StackPanel Orientation="Horizontal" Spacing="4">
             <Button Classes="workspace" Background="{DynamicResource CubanePanelBrush}" Click="OnQuickOpenClick" ToolTip.Tip="Rechercher un fichier (Ctrl+P)" AutomationProperties.Name="Rechercher un fichier">
               <StackPanel Orientation="Horizontal" Spacing="10">
-                <Path Classes="icon small" Data="{StaticResource IconSearch}" VerticalAlignment="Center" />
+                <Image Classes="relief" Source="{DynamicResource ReliefSearch}" VerticalAlignment="Center" />
                 <TextBlock Classes="quicklabel" Text="Fichier" />
                 <TextBlock Classes="quicklabel" Text="Ctrl+P" FontSize="11" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <Button Classes="titletool" Command="{Binding ShowQuickPromptCommand}" ToolTip.Tip="Nouvelle session (Ctrl+Maj+N)" AutomationProperties.Name="Nouvelle session">
-              <Path Classes="icon small" Data="{StaticResource IconCompose}" />
+            <Button Classes="titletool" Command="{Binding ShowQuickPromptCommand}" ToolTip.Tip="Nouvelle conversation (Ctrl+Maj+N)" AutomationProperties.Name="Nouvelle conversation">
+              <Image Classes="relief" Source="{DynamicResource ReliefCompose}" />
             </Button>
             <Button Classes="titletool" Classes.selected="{Binding IsIncognito}" Command="{Binding ToggleIncognitoCommand}"
                     ToolTip.Tip="Mode incognito : masquer les noms des projets, sections et conversations (Ctrl+Maj+I)"
                     AutomationProperties.Name="Activer ou désactiver le mode incognito">
-              <Path Classes="icon small" Data="{StaticResource IconEye}" />
+              <Image Classes="relief" Source="{DynamicResource ReliefEye}" />
             </Button>
           </StackPanel>
         </Border>
@@ -389,6 +490,8 @@
           <ProgressBar Width="100" Height="5" MinHeight="5" IsIndeterminate="{Binding Loading.IsBusy}"
                        AutomationProperties.Name="Chargement en cours" />
         </StackPanel>
+        <Button x:Name="CloudStatus" Grid.Column="2" Classes="tabclose" Margin="18,0,0,0" Height="18" FontSize="12" IsVisible="False"
+                Click="OnCloudClick" AutomationProperties.Name="État de la connexion à CubaneCloud" />
         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" Margin="18,0,0,0" IsVisible="{Binding Commands.HasDetectedUrl}">
           <Button Classes="tabclose" Height="18" FontSize="12" Content="{Binding Commands.DetectedUrl, StringFormat='Aperçu : {0}'}"
                   Command="{Binding Commands.OpenDetectedUrlCommand}" ToolTip.Tip="Ouvrir le serveur local détecté dans l'aperçu web"
@@ -419,14 +522,15 @@
     <Panel x:Name="WorkspaceHost" Background="{DynamicResource CubaneRailBrush}">
     <DockPanel>
     <!-- Agents qui travaillent en même temps : volet affiché automatiquement à droite (voir AgentRosterViewModel). -->
-    <views:AgentRosterView DockPanel.Dock="Right" Width="290" DataContext="{Binding Agents.Roster}" IsVisible="{Binding IsVisible}" />
+    <Panel DockPanel.Dock="Right" Classes="rosterhost">
+      <views:AgentRosterView Width="290" DataContext="{Binding Agents.Roster}" IsVisible="{Binding IsVisible}" />
+    </Panel>
     <Grid x:Name="MainGrid" ColumnDefinitions="0,300,4,420,4,*">
       <!-- Panneau latéral -->
       <!-- Navigation permanente des conversations, indépendante des outils centraux. -->
       <Panel x:Name="ConversationsSidebar" Grid.Column="1" ClipToBounds="True">
-      <Border Margin="8,0,4,0" Background="{DynamicResource CubanePanelBrush}" CornerRadius="16" ClipToBounds="True">
       <!-- Conversations : projets séparés, puis arbre de sessions et conversations enfants. -->
-      <DockPanel>
+      <DockPanel Margin="8,0,4,0">
         <StackPanel DockPanel.Dock="Top" Margin="12,16,12,10" Spacing="10">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Orientation="Horizontal" Spacing="9">
@@ -446,15 +550,15 @@
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="40"
                   ToolTip.Tip="Nouvelle conversation (Ctrl+Maj+N)" AutomationProperties.Name="Nouvelle conversation">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <Path Classes="icon small" Data="{StaticResource IconPlus}" Stroke="{DynamicResource CubaneAccentTextBrush}" />
+              <Image Classes="relief" Width="18" Height="18" Source="{DynamicResource ReliefNewConversation}" />
               <TextBlock Text="Nouvelle conversation" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
           <Panel>
-          <TextBox x:Name="ConversationSearch" Padding="32,6,6,6" BorderThickness="0" Background="{DynamicResource CubaneRailBrush}" CornerRadius="8" Text="{Binding ConversationSearchQuery}"
+          <TextBox x:Name="ConversationSearch" Padding="32,6,6,6" BorderThickness="0" Background="{DynamicResource CubanePanelBrush}" CornerRadius="8" Text="{Binding ConversationSearchQuery}"
                    PlaceholderText="Rechercher…" FontSize="13" MinHeight="34"
                    ToolTip.Tip="Rechercher un projet ou une conversation" AutomationProperties.Name="Rechercher un projet ou une conversation" />
-          <Path Classes="icon small" Data="{StaticResource IconSearch}" IsHitTestVisible="False"
+          <Image Classes="relief" Source="{DynamicResource ReliefSearch}" IsHitTestVisible="False"
                 HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0" />
           </Panel>
           <Border Background="{DynamicResource CubaneNavigationBrush}" CornerRadius="8" Padding="3">
@@ -468,7 +572,7 @@
         <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CubaneBorderBrush}" Padding="0,6">
           <Button Classes="navrow" Command="{Binding OpenFolderCommand}" AutomationProperties.Name="Ouvrir un projet">
             <StackPanel Orientation="Horizontal" Spacing="9">
-              <Path Classes="icon small" Data="{StaticResource IconFolderOpen}" />
+              <Image Classes="relief" Source="{DynamicResource ReliefFolder}" />
               <TextBlock Classes="muted" Text="Ouvrir un projet…" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
@@ -490,9 +594,9 @@
         <ScrollViewer x:Name="ConversationsScroll" HorizontalScrollBarVisibility="Disabled">
           <StackPanel>
             <TextBlock Classes="muted" IsVisible="{Binding HasNoProjects}" Margin="14,8" TextWrapping="Wrap" FontSize="12"
-                       Text="Ouvrez un projet pour retrouver ici ses conversations, ou lancez une conversation hors projet." />
+                       Text="Vous pouvez commencer sans projet ou ouvrir un dossier." />
             <TextBlock Classes="muted" IsVisible="{Binding HasNoMatchingConversations}" Margin="14,8" TextWrapping="Wrap" FontSize="12"
-                       Text="Aucune conversation ne correspond à ces critères." />
+                       Text="Aucun résultat. Essayez un autre mot ou changez de filtre." />
             <ItemsControl ItemsSource="{Binding Projects}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ProjectItemViewModel">
@@ -502,48 +606,48 @@
                       <Border.ContextMenu>
                         <ContextMenu AutomationProperties.Name="{Binding Name, StringFormat='Actions pour le projet {0}'}">
                           <MenuItem Header="{Binding NewConversationToolTip}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSessionInProjectCommand}" CommandParameter="{Binding}">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPlus}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefPlus}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="{Binding ToggleExpandedHeader}" Command="{Binding ToggleExpandedCommand}">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCollapse}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCollapse}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="Nouvelle section…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSectionCommand}" CommandParameter="{Binding}"
                                     ToolTip.Tip="Créer une section pour ranger des conversations de ce projet">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSection}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSection}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="Exporter les conversations…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportProjectCommand}" CommandParameter="{Binding}"
                                     ToolTip.Tip="Exporter les échanges de toutes les conversations de ce groupe dans un fichier">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExport}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefExport}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="Récapitulatif des développements…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowRecapCommand}" CommandParameter="{Binding}"
                                     ToolTip.Tip="Ce qui a été fait avec les agents dans ce groupe, jour par jour ou semaine par semaine">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPlan}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefPlan}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="Dossier .claude du projet…" IsVisible="{Binding IsProject}" Click="OnClaudeProjectDirectoryClick"
                                     ToolTip.Tip="Créer le dossier .claude, parcourir ses sous-dossiers et modifier ses fichiers">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderOpen}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolder}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="Préfixe des conversations…" IsVisible="{Binding IsProject}"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SetProjectConversationPrefixCommand}" CommandParameter="{Binding}"
                                     ToolTip.Tip="Préfixe ajouté automatiquement au titre des nouvelles conversations de ce projet">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconHash}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefHash}" /></MenuItem.Icon>
                           </MenuItem>
                           <Separator IsVisible="{Binding IsProject}" />
                           <MenuItem Header="Ouvrir dans l'éditeur" IsVisible="{Binding CanOpenInEditor}"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenProjectCommand}" CommandParameter="{Binding}">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCode}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCode}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="Ouvrir le dossier du projet" IsVisible="{Binding IsProject}"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RevealProjectFolderCommand}" CommandParameter="{Binding}">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderOpen}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolder}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="Copier le chemin" IsVisible="{Binding IsProject}"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyProjectPathCommand}" CommandParameter="{Binding}">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCopy}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCopy}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="{Binding FolderMenuHeader}" IsVisible="{Binding IsProject}" ItemsSource="{Binding FolderMenu}"
                                     ToolTip.Tip="Dossiers accessibles à toutes les conversations de ce projet, en plus de leurs propres dossiers">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderLink}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolderLink}" /></MenuItem.Icon>
                             <MenuItem.ItemContainerTheme>
                               <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:FolderMenuEntry">
                                 <Setter Property="Header" Value="{Binding Header}" />
@@ -551,7 +655,7 @@
                                 <Setter Property="ToolTip.Tip" Value="{Binding ToolTip}" />
                                 <Setter Property="Icon">
                                   <Template>
-                                    <Path Classes="icon small" Data="{Binding Icon}" IsVisible="{Binding HasIcon}" />
+                                    <Image Classes="menuRelief folderAction" Classes.remove="{Binding IsRemoval}" IsVisible="{Binding HasIcon}" />
                                   </Template>
                                 </Setter>
                               </ControlTheme>
@@ -560,16 +664,16 @@
                           <Separator IsVisible="{Binding IsProject}" />
                           <MenuItem Header="Renommer le projet…" IsVisible="{Binding IsProject}"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RenameProjectCommand}" CommandParameter="{Binding}">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCompose}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCompose}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="Changer l'icône…" IsVisible="{Binding IsProject}"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ChangeProjectIconCommand}" CommandParameter="{Binding}"
                                     ToolTip.Tip="Choisir une icône au trait ou un émoji pour ce projet">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPalette}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefPalette}" /></MenuItem.Icon>
                           </MenuItem>
                           <MenuItem Header="Supprimer le projet et ses conversations…" IsVisible="{Binding IsProject}"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteProjectCommand}" CommandParameter="{Binding}">
-                            <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                            <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefTrash}" /></MenuItem.Icon>
                           </MenuItem>
                         </ContextMenu>
                       </Border.ContextMenu>
@@ -583,7 +687,9 @@
                                   AutomationProperties.Name="{Binding Name, StringFormat='Sélectionner les conversations de {0}'}" />
                         <Button Grid.Column="1" Classes="treeaction" Command="{Binding ToggleExpandedCommand}"
                                 AutomationProperties.Name="{Binding Name, StringFormat='Déplier ou replier le projet {0}'}"
-                                ToolTip.Tip="Déplier ou replier les conversations du projet" ><views:VectorIcon Symbol="{Binding Chevron}" Width="12" Height="12" /></Button>
+                                ToolTip.Tip="Déplier ou replier les conversations du projet">
+                          <Image Classes="treeChevron" Classes.expanded="{Binding IsEffectivelyExpanded}" />
+                        </Button>
                         <Button Grid.Column="2" Classes="projectlink"
                                 Command="{Binding ToggleExpandedCommand}"
                                 AutomationProperties.Name="{Binding Name}">
@@ -595,7 +701,7 @@
                             </MultiBinding>
                           </ToolTip.Tip>
                           <Grid ColumnDefinitions="Auto,*">
-                            <Path Classes="icon small projecticon" Data="{Binding IconGlyph}" Margin="0,0,7,0" VerticalAlignment="Center" IsVisible="{Binding HasIconGlyph}" />
+                            <Path Classes="icon small projecticon" Classes.defaultglyph="{Binding UsesDefaultGlyph}" Data="{Binding IconGlyph}" Margin="0,0,7,0" VerticalAlignment="Center" IsVisible="{Binding HasIconGlyph}" />
                             <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
                               <TextBlock.Text>
                                 <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
@@ -624,7 +730,7 @@
                         <Button Grid.Column="4" Classes="treeaction rowaction" Margin="0,0,2,0"
                                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSessionInProjectCommand}" CommandParameter="{Binding}"
                                 ToolTip.Tip="{Binding NewConversationToolTip}" AutomationProperties.Name="{Binding NewConversationToolTip}">
-                          <Path Classes="icon small" Data="{StaticResource IconPlus}" />
+                          <Image Classes="relief" Width="17" Height="17" Source="{DynamicResource ReliefTreePlus}" />
                         </Button>
                       </Grid>
                     </Border>
@@ -643,50 +749,52 @@
                               <Border.ContextMenu>
                                 <ContextMenu AutomationProperties.Name="{Binding Name, StringFormat='Actions pour la section {0}'}">
                                   <MenuItem Header="Nouvelle conversation dans la section" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSessionInSectionCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPlus}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefPlus}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="{Binding ToggleHeader}" Command="{Binding ToggleCommand}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCollapse}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCollapse}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="Nouvelle sous-section…" IsEnabled="{Binding CanAddSubsection}" ToolTip.Tip="{Binding NewSubsectionToolTip}"
                                             Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSubsectionCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSection}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSection}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <Separator />
                                   <MenuItem Header="Renommer…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RenameSectionCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCompose}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCompose}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="Changer l'icône…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ChangeSectionIconCommand}" CommandParameter="{Binding}"
                                             ToolTip.Tip="Choisir une icône au trait ou un émoji">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconPalette}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefPalette}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="Déplacer vers…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveSectionToCommand}" CommandParameter="{Binding}"
                                             ToolTip.Tip="Placer dans une autre section, ou au premier niveau ; sous-sections et conversations suivent">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconMove}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefMove}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="Monter" IsEnabled="{Binding CanMoveUp}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveSectionUpCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconArrowUp}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefArrowUp}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="Descendre" IsEnabled="{Binding CanMoveDown}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveSectionDownCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconArrowDown}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefArrowDown}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="Exporter la section…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportSectionCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExport}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefExport}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <Separator />
                                   <MenuItem Header="Supprimer…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteSectionCommand}" CommandParameter="{Binding}"
                                             ToolTip.Tip="Les conversations de la section sont conservées, sans section">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefTrash}" /></MenuItem.Icon>
                                   </MenuItem>
                                 </ContextMenu>
                               </Border.ContextMenu>
                               <Grid ColumnDefinitions="18,*,Auto">
                                 <Button Classes="treeaction" Width="18" Command="{Binding ToggleCommand}"
-                                        ToolTip.Tip="{Binding ToggleHeader}" AutomationProperties.Name="{Binding AccessibleName}" ><views:VectorIcon Symbol="{Binding Chevron}" Width="12" Height="12" /></Button>
+                                        ToolTip.Tip="{Binding ToggleHeader}" AutomationProperties.Name="{Binding AccessibleName}">
+                                  <Image Classes="treeChevron" Classes.expanded="{Binding !IsCollapsed}" />
+                                </Button>
                                 <Button Grid.Column="1" Classes="conversationlink" Command="{Binding ToggleCommand}" Padding="4,2"
                                         AutomationProperties.Name="{Binding AccessibleName}">
                                   <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Path Classes="icon small sectionicon" Data="{Binding IconGlyph}" VerticalAlignment="Center" IsVisible="{Binding HasIconGlyph}" />
+                                    <Path Classes="icon small sectionicon" Classes.defaultglyph="{Binding UsesDefaultGlyph}" Data="{Binding IconGlyph}" VerticalAlignment="Center" IsVisible="{Binding HasIconGlyph}" />
                                     <TextBlock Classes="sectiontitle" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
                                       <TextBlock.Text>
                                         <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
@@ -704,6 +812,7 @@
                             </Border>
                           </DataTemplate>
                           <DataTemplate DataType="vm:ProjectSessionItemViewModel">
+                            <StackPanel>
                             <Grid ColumnDefinitions="Auto,*" KeyDown="OnConversationKeyDown">
                             <CheckBox Classes="conversationcheck"
                                       IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsConversationSelectionMode}"
@@ -715,29 +824,29 @@
                               <Border.ContextMenu>
                                 <ContextMenu AutomationProperties.Name="{Binding Title, StringFormat='Actions pour {0}'}">
                                   <MenuItem Header="Ouvrir" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenProjectSessionCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconChat}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefChat}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="Nouvelle conversation enfant" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewChildSessionCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconBranch}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefBranch}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <Separator />
                                   <MenuItem Header="Renommer…" InputGesture="F2" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RenameProjectSessionCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCompose}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCompose}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="Copier l'identifiant de la conversation" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopySessionIdCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconHash}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefHash}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="{Binding CopyProviderSessionIdHeader}" IsVisible="{Binding HasProviderSessionId}"
                                             Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CopyProviderSessionIdCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCopy}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCopy}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="Ouvrir le dossier du projet" IsVisible="{Binding Project.IsProject}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RevealProjectFolderCommand}" CommandParameter="{Binding Project}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderOpen}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolder}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <Separator />
                                   <MenuItem Header="{Binding FolderMenuHeader}" ItemsSource="{Binding FolderMenu}"
                                             ToolTip.Tip="Dossiers accessibles à l'agent en plus de son dossier de travail">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderLink}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolderLink}" /></MenuItem.Icon>
                                     <MenuItem.ItemContainerTheme>
                                       <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:FolderMenuEntry">
                                         <Setter Property="Header" Value="{Binding Header}" />
@@ -745,7 +854,7 @@
                                         <Setter Property="ToolTip.Tip" Value="{Binding ToolTip}" />
                                         <Setter Property="Icon">
                                           <Template>
-                                            <Path Classes="icon small" Data="{Binding Icon}" IsVisible="{Binding HasIcon}" />
+                                            <Image Classes="menuRelief folderAction" Classes.remove="{Binding IsRemoval}" IsVisible="{Binding HasIcon}" />
                                           </Template>
                                         </Setter>
                                       </ControlTheme>
@@ -753,7 +862,7 @@
                                   </MenuItem>
                                   <MenuItem Header="Ranger dans une section" IsVisible="{Binding IsRoot}" ItemsSource="{Binding SectionMenu}"
                                             ToolTip.Tip="Ses conversations enfants la suivent">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconSection}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefSection}" /></MenuItem.Icon>
                                     <MenuItem.ItemContainerTheme>
                                       <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:SectionMenuEntry">
                                         <Setter Property="Header" Value="{Binding Header}" />
@@ -762,22 +871,22 @@
                                         <Setter Property="IsChecked" Value="{Binding IsChecked}" />
                                         <Setter Property="Icon">
                                           <Template>
-                                            <Path Classes="icon small" Data="{Binding Icon}" IsVisible="{Binding HasIcon}" />
+                                            <Image Classes="menuRelief" Source="{DynamicResource ReliefPlus}" IsVisible="{Binding HasIcon}" />
                                           </Template>
                                         </Setter>
                                       </ControlTheme>
                                     </MenuItem.ItemContainerTheme>
                                   </MenuItem>
                                   <MenuItem Header="Exporter la conversation…" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportConversationCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExport}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefExport}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <MenuItem Header="Exporter avec ses conversations enfants…" IsVisible="{Binding HasChildren}"
                                             Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportConversationWithChildrenCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconExport}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefExport}" /></MenuItem.Icon>
                                   </MenuItem>
                                   <Separator />
                                   <MenuItem Header="Supprimer…" InputGesture="Delete" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteProjectSessionCommand}" CommandParameter="{Binding}">
-                                    <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                                    <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefTrash}" /></MenuItem.Icon>
                                   </MenuItem>
                                 </ContextMenu>
                               </Border.ContextMenu>
@@ -785,7 +894,9 @@
                                 <Panel Grid.Column="1" Width="18" IsVisible="{Binding HasChildren}">
                                   <Button Classes="treeaction" IsVisible="{Binding HasChildren}" Width="18"
                                           Command="{Binding ToggleExpandedCommand}" ToolTip.Tip="Déplier ou replier les conversations enfants"
-                                          AutomationProperties.Name="{Binding Title, StringFormat='Déplier ou replier les enfants de {0}'}" ><views:VectorIcon Symbol="{Binding Chevron}" Width="12" Height="12" /></Button>
+                                          AutomationProperties.Name="{Binding Title, StringFormat='Déplier ou replier les enfants de {0}'}">
+                                    <Image Classes="treeChevron" Classes.expanded="{Binding IsExpanded}" />
+                                  </Button>
                                 </Panel>
                                 <Button Grid.Column="2" Classes="conversationlink"
                                         Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ActivateConversationRowCommand}" CommandParameter="{Binding}"
@@ -808,7 +919,7 @@
                                           </MultiBinding>
                                         </TextBlock.Text>
                                       </TextBlock>
-                                      <StackPanel Orientation="Horizontal" Spacing="6">
+                                      <WrapPanel ItemSpacing="6" LineSpacing="3">
                                         <Border Classes="agentchip" Background="{Binding ProviderBrush}" IsVisible="{Binding HasProviderLabel}"
                                                 CornerRadius="6" Padding="5,0" VerticalAlignment="Center">
                                           <TextBlock Text="{Binding ProviderLabel}" Foreground="{Binding ProviderTextBrush}" FontSize="10.5" FontWeight="SemiBold" LineHeight="15" />
@@ -817,9 +928,11 @@
                                                 CornerRadius="6" Padding="5,0" VerticalAlignment="Center">
                                           <TextBlock Text="{Binding Age}" Foreground="{Binding AgeTextBrush}" FontSize="10.5" LineHeight="15" />
                                         </Border>
-                                        <TextBlock Classes="muted" Classes.running="{Binding IsRunning}" Text="{Binding StatusLine}" TextTrimming="CharacterEllipsis"
-                                                   FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding HasStatusText}" />
-                                      </StackPanel>
+                                        <Border Classes="workstatus" Classes.running="{Binding IsRunning}" Classes.unread="{Binding !IsRunning}"
+                                                IsVisible="{Binding HasStatusText}">
+                                          <TextBlock Text="{Binding StatusLine}" />
+                                        </Border>
+                                      </WrapPanel>
                                     </StackPanel>
                                   </Grid>
                                 </Button>
@@ -829,7 +942,7 @@
                                 <Button Grid.Column="4" Classes="treeaction rowaction" Width="22" Margin="0,0,2,0" VerticalAlignment="Center"
                                         Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteProjectSessionCommand}" CommandParameter="{Binding}"
                                         ToolTip.Tip="Supprimer la conversation…" AutomationProperties.Name="{Binding Title, StringFormat='Supprimer la conversation {0}'}">
-                                  <Path Classes="icon small" Data="{StaticResource IconTrash}" />
+                                  <Image Classes="relief" Width="16" Height="16" Source="{DynamicResource ReliefTreeTrash}" />
                                 </Button>
                               </Grid>
                             </Border>
@@ -837,6 +950,37 @@
                             <Border Grid.Column="1" Classes="completionframe" Margin="{Binding RowMargin}" IsHitTestVisible="False"
                                     IsVisible="{Binding ShowCompletionFrame}" />
                             </Grid>
+                            <Panel Margin="{Binding RowMargin}" IsVisible="{Binding Work.HasSubAgents, FallbackValue=False}">
+                              <Border Margin="10,0,0,2" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource CubaneBorderBrush}"
+                                      IsVisible="{Binding !IsEnabled, Source={x:Static services:IncognitoMode.Current}}">
+                                <ItemsControl ItemsSource="{Binding Work.SubAgents}">
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AgentWorkItemViewModel">
+                                      <Button Classes="subagentlink" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                              Classes.selected="{Binding IsViewed}"
+                                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Agents.OpenSubAgentCommand}" CommandParameter="{Binding}"
+                                              Padding="8,5" Background="Transparent" BorderThickness="0"
+                                              ToolTip.Tip="{Binding ToolTip}" AutomationProperties.Name="{Binding AccessibleName, StringFormat='Suivre le sous-agent {0}'}">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                          <StackPanel Spacing="1">
+                                            <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" MaxLines="2"
+                                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                                            <Border Classes="workstatus" Classes.running="{Binding IsRunning}" Classes.failed="{Binding IsFailed}"
+                                                    Classes.done="{Binding IsDone}">
+                                              <TextBlock Text="{Binding StateText}" TextWrapping="Wrap" />
+                                            </Border>
+                                            <TextBlock Classes="muted" Text="{Binding LastAction}" IsVisible="{Binding HasLastAction}"
+                                                       FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                          </StackPanel>
+                                          <Image Grid.Column="1" Classes="treeChevron" Margin="4,0,0,0" />
+                                        </Grid>
+                                      </Button>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              </Border>
+                            </Panel>
+                            </StackPanel>
                           </DataTemplate>
                         </ItemsControl.DataTemplates>
                       </ItemsControl>
@@ -850,10 +994,9 @@
           </StackPanel>
         </ScrollViewer>
       </DockPanel>
-      </Border>
       </Panel>
-      <DockPanel x:Name="AuxiliaryWorkspace" Grid.Column="3" Grid.ColumnSpan="3" ZIndex="20" IsVisible="{Binding !IsAgentsView}" Margin="4,0,8,0">
-        <Border Background="{DynamicResource CubaneEditorBrush}" BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="1" CornerRadius="16" ClipToBounds="True" Padding="16">
+      <DockPanel x:Name="AuxiliaryWorkspace" Grid.Column="3" Grid.ColumnSpan="3" ZIndex="20" IsVisible="{Binding !IsAgentsView}" Margin="4,8,8,0">
+        <Border ClipToBounds="True" Padding="16">
         <DockPanel>
         <Button DockPanel.Dock="Top" Command="{Binding ShowSideViewCommand}" CommandParameter="agents" HorizontalAlignment="Left" Classes="workspace" Margin="0,0,0,12" ><StackPanel Orientation="Horizontal" Spacing="6"><views:VectorIcon Symbol="←" /><TextBlock Text="Conversation" VerticalAlignment="Center" /></StackPanel></Button>
         <Panel>
@@ -1007,32 +1150,32 @@
             <TreeView.ContextMenu>
               <ContextMenu>
                 <MenuItem Header="Ouvrir" Command="{Binding OpenNodeCommand}" CommandParameter="{Binding SelectedNode}">
-                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFiles}" /></MenuItem.Icon>
+                  <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFiles}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="Aperçu web" Command="{Binding PreviewFileCommand}" CommandParameter="{Binding SelectedNode}"
                           IsVisible="{Binding SelectedNode.IsHtml, FallbackValue=False}">
-                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconGlobe}" /></MenuItem.Icon>
+                  <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefGlobe}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="Nouveau fichier…" Command="{Binding NewFileCommand}" CommandParameter="{Binding SelectedNode}">
-                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFilePlus}" /></MenuItem.Icon>
+                  <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFilePlus}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="Nouveau dossier…" Command="{Binding NewFolderCommand}" CommandParameter="{Binding SelectedNode}">
-                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconFolderLink}" /></MenuItem.Icon>
+                  <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefFolderLink}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="Renommer…" InputGesture="F2" Command="{Binding RenameCommand}" CommandParameter="{Binding SelectedNode}" IsEnabled="{Binding SelectedNode.CanMutate, FallbackValue=False}">
-                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconCompose}" /></MenuItem.Icon>
+                  <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefCompose}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="Déplacer vers…" Command="{Binding MoveCommand}" CommandParameter="{Binding SelectedNode}" IsEnabled="{Binding SelectedNode.CanMutate, FallbackValue=False}">
-                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconMove}" /></MenuItem.Icon>
+                  <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefMove}" /></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="Supprimer…" InputGesture="Delete" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedNode}" IsEnabled="{Binding SelectedNode.CanMutate, FallbackValue=False}">
-                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                  <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefTrash}" /></MenuItem.Icon>
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="Actualiser" Command="{Binding RefreshExplorerCommand}">
-                  <MenuItem.Icon><Path Classes="icon small" Data="{StaticResource IconRefresh}" /></MenuItem.Icon>
+                  <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefRefresh}" /></MenuItem.Icon>
                 </MenuItem>
               </ContextMenu>
             </TreeView.ContextMenu>
@@ -1079,13 +1222,16 @@
       <!-- Fil au centre, à gauche du code. -->
       <!-- Pas d'onglets : la conversation occupe le panneau ; « Documents » s'ouvre depuis son en-tête
            et « ← Conversation » y revient. -->
-      <Grid x:Name="RightPanel" Grid.Column="3" ClipToBounds="True">
-        <Border Margin="4,0,8,0" CornerRadius="16" ClipToBounds="True" BorderThickness="1" BorderBrush="{DynamicResource CubaneBorderBrush}">
-        <Panel>
-        <views:AgentPanelView x:Name="AgentPanel" DataContext="{Binding Agents}" ClipToBounds="True" />
-        <views:GeneratedDocumentsView x:Name="GeneratedDocumentsPanel" IsVisible="False" />
-        </Panel>
+      <Grid x:Name="RightPanel" Grid.Column="3" Margin="4,8,8,0" ClipToBounds="True">
+        <Border x:Name="ConversationClip" CornerRadius="16" ClipToBounds="True" Padding="1">
+          <Panel>
+            <views:AgentPanelView x:Name="AgentPanel" DataContext="{Binding Agents}" ClipToBounds="True" />
+            <views:GeneratedDocumentsView x:Name="GeneratedDocumentsPanel" IsVisible="False" />
+          </Panel>
         </Border>
+        <!-- Tracer après le contenu pour que le fond de l’en-tête ne recouvre pas les arcs. -->
+        <Border CornerRadius="{Binding #ConversationClip.CornerRadius}" IsHitTestVisible="False"
+                BorderThickness="1" BorderBrush="{DynamicResource CubaneBorderBrush}" />
       </Grid>
 
       <GridSplitter Grid.Column="4" ResizeDirection="Columns" Classes="workspaceDivider"
@@ -1094,9 +1240,9 @@
       <!-- Centre : code (onglets, aperçu web) et panneau du bas. -->
       <Grid x:Name="EditorGrid" Grid.Column="5" RowDefinitions="*,4,220" IsVisible="{Binding IsCodePanelVisible}" ClipToBounds="True">
         <DockPanel>
-        <Grid x:Name="CenterGrid" Margin="4,0,8,0" ColumnDefinitions="*,4,0">
+        <Grid x:Name="CenterGrid" Margin="4,8,8,0" ColumnDefinitions="*,4,0">
         <!-- Rogné : la barre d'onglets ne déborde pas sous l'aperçu web. -->
-        <Border Background="{DynamicResource CubaneEditorBrush}" BorderBrush="{DynamicResource CubaneBorderBrush}" BorderThickness="1" CornerRadius="14" ClipToBounds="True">
+        <Border Background="{DynamicResource CubaneEditorBrush}" ClipToBounds="True">
         <Panel>
           <StackPanel IsVisible="{Binding HasNoDocuments}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Margin="24" MaxWidth="360">
             <Path Classes="icon" Width="28" Height="28" Data="{StaticResource IconFiles}" Stroke="{DynamicResource CubaneMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,4" />

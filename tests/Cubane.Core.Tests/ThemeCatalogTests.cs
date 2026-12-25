@@ -12,6 +12,8 @@ public class ThemeCatalogTests
     [InlineData("dark", "Dark")]
     [InlineData(" LIGHT ", "Light")]
     [InlineData("graphite", "Graphite")]
+    [InlineData(" holidays2026 ", "Holidays")]
+    [InlineData(" holidays ", "Holidays")]
     [InlineData("Argile", "Argile")]
     [InlineData("Sombre", "Dark")]
     [InlineData("Clair", "Light")]
@@ -85,6 +87,20 @@ public class ThemeCatalogTests
         var darkBackground = ThemeCatalog.RelativeLuminance(p.Editor) < 0.2;
         Assert.Equal(theme.Base == ThemeBase.Dark, darkBackground);
         Assert.True(theme.Shape.ControlRadius >= 0 && theme.Shape.BorderThickness >= 0);
+    }
+
+    [Theory]
+    [InlineData(ThemeCatalog.DarkId)]
+    [InlineData(ThemeCatalog.LightId)]
+    [InlineData(ThemeCatalog.HolidaysId)]
+    public void CubaneThemes_KeepComposerAndShortcutsReadable(string id)
+    {
+        var p = ThemeCatalog.Resolve(id, systemIsDark: true).Palette;
+        foreach (var surface in new[] { p.Editor, p.Input, p.Rail })
+        {
+            Assert.True(ThemeCatalog.ContrastRatio(p.Muted, surface) >= 4.5, $"Texte secondaire sur {surface}");
+            Assert.True(ThemeCatalog.ContrastRatio(p.Accent, surface) >= 3, $"Icônes et focus sur {surface}");
+        }
     }
 
     [Theory]

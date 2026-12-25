@@ -34,7 +34,7 @@
 
   <UserControl.DataTemplates>
     <DataTemplate x:DataType="vm:AgentWorkItemViewModel">
-      <Grid ColumnDefinitions="Auto,*" Margin="0,2" ToolTip.Tip="{Binding ToolTip}" Background="Transparent"
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2" ToolTip.Tip="{Binding ToolTip}" Background="Transparent"
             AutomationProperties.Name="{Binding AccessibleName}">
         <views:VectorIcon Classes="workglyph" Classes.running="{Binding ShowAsRunning}" Classes.failed="{Binding IsFailed}" Symbol="{Binding Glyph}" />
         <StackPanel Grid.Column="1" Spacing="1">
@@ -44,6 +44,11 @@
           <TextBlock Classes="muted" Text="{Binding LastAction}" IsVisible="{Binding HasLastAction}" FontSize="11"
                      TextTrimming="CharacterEllipsis" FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" />
         </StackPanel>
+        <Button Grid.Column="2" Classes="treeaction" IsVisible="{Binding IsSubAgent}" ToolTip.Tip="Ouvrir le fil du sous-agent"
+                AutomationProperties.Name="{Binding Title, StringFormat='Ouvrir le fil de {0}'}"
+                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Agents.OpenSubAgentCommand}" CommandParameter="{Binding}">
+          <views:VectorIcon Symbol="›" Width="12" Height="12" />
+        </Button>
       </Grid>
     </DataTemplate>
   </UserControl.DataTemplates>

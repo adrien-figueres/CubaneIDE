@@ -26,7 +26,7 @@ public static class AgentModelCatalog
         new(null, "Par défaut", "Modèle choisi par la CLI selon votre compte et sa configuration.");
 
     public static readonly ModelChoice Custom =
-        new(null, "Autre…", "Identifiant ou alias saisi librement (ex. claude-sonnet-5-5).") { IsCustom = true };
+        new(null, "Autre…", "Identifiant ou alias saisi librement (ex. claude-sonnet-5-6).") { IsCustom = true };
 
     /// <summary>
     /// Alias documentés de Claude Code (<c>claude --model &lt;alias&gt;</c>), puis versions fixes
@@ -38,10 +38,13 @@ public static class AgentModelCatalog
         new("opus", "Opus (dernière version)", "Alias résolu par la CLI : le plus capable de la gamme courante, pour les tâches complexes ; consomme plus vite les limites d'utilisation."),
         new("sonnet", "Sonnet (dernière version)", "Alias résolu par la CLI : équilibre entre qualité et rapidité, adapté au travail courant."),
         new("haiku", "Haiku (dernière version)", "Alias résolu par la CLI : le plus rapide et le plus économe, pour les tâches simples."),
-        Version("claude-fable-5-2", "Fable 5.2", "Le plus capable de tous, pour les tâches les plus exigeantes ; plus lent et plus coûteux. Disponible selon votre abonnement."),
-        Version("claude-opus-5-5", "Opus 5.5", "Version actuelle d'Opus."),
-        Version("claude-sonnet-5-5", "Sonnet 5.5", "Version actuelle de Sonnet."),
+        new("fable", "Fable (dernière version)", "Version choisie par Claude Code selon les droits du compte."),
+        Version("claude-opus-5-6", "Opus 5.6", "Pour les tâches complexes. Claude Code 2.1.354 ou plus récent recommandé."),
+        Version("claude-sonnet-5-6", "Sonnet 5.6", "Pour le travail courant. Claude Code 2.1.354 ou plus récent recommandé."),
+        Version("claude-fable-5-2", "Fable 5.2", "Disponible selon votre abonnement."),
         Version("claude-haiku-5-5", "Haiku 5.5", "Version actuelle de Haiku."),
+        Version("claude-opus-5-5", "Opus 5.5", "Version précédente d'Opus."),
+        Version("claude-sonnet-5-5", "Sonnet 5.5", "Version précédente de Sonnet."),
         Version("claude-opus-5", "Opus 5", "Version précédente d'Opus."),
         Version("claude-sonnet-5", "Sonnet 5", "Version précédente de Sonnet."),
         Version("claude-haiku-4-5", "Haiku 4.5", "Version précédente de Haiku."),

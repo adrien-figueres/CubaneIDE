@@ -1,0 +1,9 @@
+**
+!Directory.Build.props
+!src/
+!src/Cubane.Core/
+!src/Cubane.Core/**
+!src/Cubane.Remote/
+!src/Cubane.Remote/**
+**/bin
+**/obj

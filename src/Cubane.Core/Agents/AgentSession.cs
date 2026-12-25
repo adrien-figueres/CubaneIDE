@@ -1,4 +1,5 @@
 using Cubane.Core.Workspace;
+using Cubane.Core.Agents.ClaudeCode;
 
 namespace Cubane.Core.Agents;
 
@@ -10,6 +11,30 @@ public sealed class AgentSession
 {
     private readonly AgentHistoryStore? _history;
     private CancellationTokenSource? _turnCts;
+    private ClaudeSubAgentInbox? _inbox;
+    public bool SupportsSubAgentInput => _inbox is not null;
+
+    public bool SendToSubAgent(string id, string text)
+    {
+        if (_inbox is null || string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(id) ||
+            !AgentWork.Build(Record.Events, IsBusy).SubAgents.Any(a => a.Id == id && a.IsActive)) return false;
+        var input = new SubAgentInputEvent(id, text.Trim(), Guid.NewGuid());
+        if (!_inbox.Enqueue(input)) return false;
+        Add(input);
+        return true;
+    }
+
+    private void DrainSubAgentInput()
+    {
+        if (_inbox is null) return;
+        foreach (var message in _inbox.Drain())
+        {
+            var index = Record.Events.FindLastIndex(e => e is SubAgentInputEvent m && m.MessageId == message.MessageId);
+            if (index < 0) continue;
+            Record.Events[index] = message;
+            EventAdded?.Invoke(message);
+        }
+    }
     private readonly SemaphoreSlim _saveGate = new(1, 1);
     private int _retainers;
     public bool IsRetained => Volatile.Read(ref _retainers) > 0;
@@ -47,6 +72,8 @@ public sealed class AgentSession
     public AgentSessionRecord Record { get; }
     public bool IsBusy => _turnCts is not null;
     public ChangeRestoreStore RestorePoints { get; }
+    /// <summary>Limite d'utilisation d'un serveur CubaneCloud ; sans effet si ce PC n'y est pas relié.</summary>
+    public Cloud.ITurnQuota? Quota { get; set; }
 
     /// <summary>
     /// Préfixe (déjà développé, voir <see cref="ConversationTitlePrefix"/>) ajouté au titre tiré du premier message.
@@ -87,6 +114,13 @@ public sealed class AgentSession
             Add(new UserPromptEvent(prompt) { TurnId = Guid.NewGuid().ToString("N"), Images = images.Count > 0 ? images : null, Files = files.Count > 0 ? files : null });
             // Enregistré dès l'envoi : la session reste retrouvable si Cubane s'arrête pendant le tour.
             await SaveAsync();
+            // Contrôlé ici aussi : la limite a pu être atteinte pendant que ce message attendait dans la file.
+            if (Quota?.Refusal() is { } refusal)
+            {
+                Add(new AgentErrorEvent(refusal + " Votre message est conservé ici, mais n'a pas été envoyé à l'agent.", "quota"));
+                await SaveAsync();
+                return;
+            }
 
             var (extraFolders, missingFolders) = ConversationFolders.ForTurn(Record, projectFolders);
             if (missingFolders.Count > 0)
@@ -158,12 +192,33 @@ public sealed class AgentSession
             }
 
             activityToken = _activity?.Begin(Record.Id, Record.Title, folders);
-            var before = _trackFileChanges ? await CaptureAsync(folders) : null;
+            ProjectSnapshot?[]? before = null;
+            if (_trackFileChanges)
+            {
+                // Relevé borné et interruptible : un très gros dossier ne doit ni retarder indéfiniment l'agent,
+                // ni rendre le bouton d'arrêt inopérant.
+                try { before = await CaptureAsync(folders, CaptureBudget, _turnCts.Token); }
+                catch (OperationCanceledException) when (_turnCts.IsCancellationRequested)
+                {
+                    Add(new AgentNoticeEvent("Tour interrompu à votre demande."));
+                    await SaveAsync();
+                    return;
+                }
+                catch (OperationCanceledException)
+                {
+                    Add(new AgentNoticeEvent($"Suivi des fichiers désactivé pour ce tour : le relevé du dossier dépasse {CaptureBudget.TotalSeconds:0} s " +
+                                             "(dossier très volumineux). Les modifications ne seront ni listées ni restaurables ; ouvrez plutôt le sous-dossier du projet."));
+                }
+            }
             using var liveFiles = before is not null ? new LiveFileMonitor(folders, before) : null;
             var reportedConflicts = new HashSet<string>(StringComparer.Ordinal);
 
+            var uiContext = SynchronizationContext.Current;
+            if (Provider is ClaudeCodeProvider && detection.Features.Contains(ClaudeCodeProvider.FeatureSubAgentInput))
+                _inbox = ClaudeSubAgentInbox.Start(() => uiContext?.Post(_ => DrainSubAgentInput(), null));
             var request = new AgentTurnRequest
             {
+                SubAgentInbox = _inbox,
                 WorkingDirectory = Record.WorkingDirectory,
                 AdditionalDirectories = extraFolders.Concat(attachmentFolders).Distinct().ToList(),
                 Prompt = transmittedPrompt,
@@ -175,6 +230,7 @@ public sealed class AgentSession
                 Images = sentImages,
             };
 
+            if (Quota?.Started() is { } nearLimit) Add(new AgentNoticeEvent(nearLimit));
             try
             {
                 long? contextTokens = null;
@@ -182,6 +238,8 @@ public sealed class AgentSession
                     liveFiles, reportedConflicts, _turnCts.Token))
                 {
                     var e = raw;
+                    DrainSubAgentInput();
+                    if (e is SubAgentRunEvent) { Add(e); continue; }
                     RegisterCodeTargets(e, folders);
                     if (e is WorkspaceObservedEvent or ConcurrentFileEvent or CodeActionProgressEvent) { Add(e); continue; }
                     if (e is ContextUsageEvent context)
@@ -198,6 +256,30 @@ public sealed class AgentSession
                     }
                     if (e is TurnCompletedEvent { ContextTokens: null } completed && contextTokens is not null)
                         e = completed with { ContextTokens = contextTokens };
+                    if (e is SubAgentDeltaEvent fragment)
+                    {
+                        if (!_subAgentText.TryGetValue(fragment.ParentToolUseId, out var buffer))
+                            _subAgentText[fragment.ParentToolUseId] = buffer = new();
+                        buffer.Append(fragment.Text);
+                        EventAdded?.Invoke(e);
+                        continue;
+                    }
+                    if (e is SubAgentTextEvent child)
+                    {
+                        if (child.IsRequest || child.Error is not null) FlushSubAgentText(child.ParentToolUseId);
+                        else if (!child.IsThinking) _subAgentText.Remove(child.ParentToolUseId);
+                        Add(e);
+                        continue;
+                    }
+                    if (e is ToolCallEvent { ParentToolUseId: { } owner })
+                        FlushSubAgentText(owner);
+                    if (e is ToolResultEvent result)
+                        FlushSubAgentText(result.ToolCallId);
+                    if (e is ToolCallEvent { ParentToolUseId: not null } or ToolResultEvent { ParentToolUseId: not null })
+                    {
+                        Add(e);
+                        continue;
+                    }
                     if (e is AssistantTextDeltaEvent delta)
                     {
                         // Affichage progressif : signalé sans être enregistré, le texte complet suivra.
@@ -217,6 +299,7 @@ public sealed class AgentSession
                         Record.ProviderSessionId = started.SessionId;
                     }
                     Add(e);
+                    if (e is TurnCompletedEvent done && Quota?.Completed(done) is { } nearing) Add(new AgentNoticeEvent(nearing));
                 }
             }
             catch (OperationCanceledException)
@@ -231,12 +314,25 @@ public sealed class AgentSession
             }
             FlushPartialText();
 
+            _inbox?.Dispose();
+            DrainSubAgentInput();
+            _inbox = null;
+            foreach (var id in _subAgentText.Keys.ToArray()) FlushSubAgentText(id);
             liveFiles?.Stop();
             if (liveFiles is not null) foreach (var observed in await liveFiles.DrainAsync(_activity, Record.Id)) Add(observed);
             foreach (var conflict in NewFileConflicts(reportedConflicts)) Add(conflict);
 
             var concurrent = activityToken?.Complete() ?? [];
-            if (before is not null && await CaptureAsync(folders) is { } after)
+            ProjectSnapshot?[]? after = null;
+            if (before is not null)
+            {
+                try { after = await CaptureAsync(folders, AfterCaptureBudget, CancellationToken.None); }
+                catch (OperationCanceledException)
+                {
+                    Add(new AgentNoticeEvent($"Liste des fichiers modifiés indisponible : le relevé final du dossier dépasse {AfterCaptureBudget.TotalSeconds:0} s."));
+                }
+            }
+            if (before is not null && after is not null)
             {
                 var changes = new List<FileChange>();
                 var truncated = false;
@@ -278,6 +374,8 @@ public sealed class AgentSession
         finally
         {
             activityToken?.Dispose();
+            _inbox?.Dispose();
+            _inbox = null;
             _turnCts.Dispose();
             _turnCts = null;
             BusyChanged?.Invoke();
@@ -362,18 +460,35 @@ public sealed class AgentSession
     }
 
     /// <summary>Relevé de chaque dossier (null pour un dossier illisible), dans l'ordre fourni.</summary>
-    private static async Task<ProjectSnapshot?[]> CaptureAsync(IReadOnlyList<string> folders) =>
-        await Task.Run(() => folders.Select(folder =>
+    /// <summary>Durée maximale du relevé des fichiers avant le lancement de l'agent.</summary>
+    public TimeSpan CaptureBudget { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>Durée maximale du relevé final (après le tour), plus large : il conditionne la liste des modifications.</summary>
+    public TimeSpan AfterCaptureBudget { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Relevé des dossiers du tour. Lève <see cref="OperationCanceledException"/> si <paramref name="ct"/> est annulé
+    /// ou si <paramref name="budget"/> est dépassé.
+    /// </summary>
+    internal static async Task<ProjectSnapshot?[]> CaptureAsync(IReadOnlyList<string> folders, TimeSpan budget, CancellationToken ct)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        // CancelAfter(0) passe par un minuteur : le relevé d'un petit dossier pourrait finir avant l'annulation.
+        if (budget == TimeSpan.Zero) limit.Cancel();
+        else limit.CancelAfter(budget);
+        var token = limit.Token;
+        return await Task.Run(() => folders.Select(folder =>
         {
             try
             {
-                return ProjectSnapshot.Capture(folder, captureContent: true);
+                return ProjectSnapshot.Capture(folder, captureContent: true, ct: token);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 return null;
             }
-        }).ToArray()).ConfigureAwait(true);
+        }).ToArray(), token).ConfigureAwait(true);
+    }
 
     /// <summary>Interrompt le tour en cours (arrêt du processus de la CLI) et vide la file d'attente, qui ne sera pas envoyée.</summary>
     public void Cancel()
@@ -457,6 +572,14 @@ public sealed class AgentSession
 
     /// <summary>Texte reçu par morceaux dont la version complète n'est pas encore arrivée.</summary>
     private readonly System.Text.StringBuilder _partialText = new();
+    private readonly Dictionary<string, System.Text.StringBuilder> _subAgentText = new();
+    public string? SubAgentPartialText(string id) => _subAgentText.GetValueOrDefault(id)?.ToString();
+
+    private void FlushSubAgentText(string id)
+    {
+        if (_subAgentText.Remove(id, out var buffer) && buffer.Length > 0)
+            Add(new SubAgentTextEvent(id, buffer.ToString()));
+    }
 
     /// <summary>Texte de la réponse reçu par morceaux depuis le dernier texte complet (vide hors rédaction).</summary>
     public string PartialText => _partialText.ToString();

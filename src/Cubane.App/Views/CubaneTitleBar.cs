@@ -8,7 +8,6 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Svg.Skia;
-using Path = Avalonia.Controls.Shapes.Path;
 using Avalonia.Platform;
 using Cubane.Core.Appearance;
 
@@ -46,7 +45,6 @@ public sealed class CubaneTitleBar : Border
     private readonly Button _minimize;
     private readonly Button _maximize;
     private readonly Button _close;
-    private readonly Path _maximizeGlyph;
     private Window? _window;
 
     public CubaneTitleBar()
@@ -99,10 +97,9 @@ public sealed class CubaneTitleBar : Border
         SizeChanged += (_, e) => _title.IsVisible = LeadingContent is null || e.NewSize.Width >= 780;
         _title[!TextBlock.ForegroundProperty] = _title.GetResourceObservable("CubaneMutedBrush").ToBinding();
 
-        _minimize = CreateCaptionButton(WindowChrome.MinimizeToolTip, Geometry.Parse("M0,5.5 H10"), out _);
-        _maximize = CreateCaptionButton(WindowChrome.MaximizeToolTip(ChromeWindowState.Normal), MaximizeGeometry, out _maximizeGlyph);
-        _close = CreateCaptionButton(WindowChrome.CloseToolTip, Geometry.Parse("M0,0 L10,10 M10,0 L0,10"), out _);
-        _close.Classes.Add("cubaneClose");
+        _minimize = CreateCaptionButton(WindowChrome.MinimizeToolTip, "cubaneMinimize");
+        _maximize = CreateCaptionButton(WindowChrome.MaximizeToolTip(ChromeWindowState.Normal), "cubaneMaximize");
+        _close = CreateCaptionButton(WindowChrome.CloseToolTip, "cubaneClose");
         WindowDecorationProperties.SetElementRole(_minimize, WindowDecorationsElementRole.User);
         // Sous Windows 11, le rôle « bouton agrandir » affiche les dispositions d'ancrage (Snap Layouts) au survol.
         WindowDecorationProperties.SetElementRole(_maximize, WindowDecorationsElementRole.MaximizeButton);
@@ -157,9 +154,6 @@ public sealed class CubaneTitleBar : Border
         get => GetValue(ShowMinimizeButtonProperty);
         set => SetValue(ShowMinimizeButtonProperty, value);
     }
-
-    private static readonly Geometry MaximizeGeometry = Geometry.Parse("M0.5,0.5 H9.5 V9.5 H0.5 Z");
-    private static readonly Geometry RestoreGeometry = Geometry.Parse("M0.5,2.5 H7.5 V9.5 H0.5 Z M2.5,2.5 V0.5 H9.5 V7.5 H7.5");
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -233,7 +227,7 @@ public sealed class CubaneTitleBar : Border
             return;
         var state = CubaneWindowChrome.ToChromeState(_window.WindowState);
         _title.Text = WindowChrome.DisplayTitle(_window.Title);
-        _maximizeGlyph.Data = WindowChrome.IsEnlarged(state) ? RestoreGeometry : MaximizeGeometry;
+        _maximize.Classes.Set("restore", WindowChrome.IsEnlarged(state));
         var tip = WindowChrome.MaximizeToolTip(state);
         ToolTip.SetTip(_maximize, tip);
         AutomationProperties.SetName(_maximize, tip);
@@ -243,24 +237,14 @@ public sealed class CubaneTitleBar : Border
         _icon.Opacity = _appName.Opacity = _title.Opacity = _window.IsActive ? 1 : 0.6;
     }
 
-    private static Button CreateCaptionButton(string toolTip, Geometry glyph, out Path path)
+    private static Button CreateCaptionButton(string toolTip, string styleClass)
     {
-        path = new Path
-        {
-            Data = glyph,
-            StrokeThickness = 1,
-            Width = 10,
-            Height = 10,
-            Stretch = Stretch.None,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
         var button = new Button
         {
-            Content = path,
+            Content = new Image { Width = 18, Height = 18, IsHitTestVisible = false },
+            Classes = { "cubaneCaption", styleClass },
             Focusable = false,
         };
-        button.Classes.Add("cubaneCaption");
         ToolTip.SetTip(button, toolTip);
         AutomationProperties.SetName(button, toolTip);
         return button;
