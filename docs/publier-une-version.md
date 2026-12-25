@@ -3,15 +3,15 @@
 1. Décrivez les nouveautés dans `CHANGELOG.md`, sous un titre `## À venir`. Le script le remplace par le numéro de version.
 2. À la racine du dépôt, lancez `build.cmd` :
 
-| Commande | Exemple depuis `01.000.01` |
+| Commande | Exemple depuis `1.000.01` |
 | --- | --- |
-| `build.cmd` | `01.000.02` |
-| `build.cmd mineure` | `01.001.00` |
-| `build.cmd majeure` | `02.000.00` |
+| `build.cmd` | `1.000.02` |
+| `build.cmd mineure` | `1.001.01` |
+| `build.cmd majeure` | `2.000.01` |
 
 Ajoutez `-SansPublier` pour un essai complet qui s'arrête avant le commit.
 
-Le numéro s'écrit `MM.mmm.BB` : majeure sur 2 chiffres, mineure sur 3, build sur 2. Une version sans tag sur GitHub n'a pas encore été publiée : elle est reprise telle quelle.
+Le numéro s'écrit `M.mmm.BB` : majeure sur 1 chiffre, mineure sur 3, build sur 2. Le build va de 01 à 99 ; après `1.000.99` vient `1.001.01`. La première version garde son tag à l'ancien format, `v01.000.01`. Une version sans tag sur GitHub n'a pas encore été publiée : elle est reprise telle quelle.
 
 ## Ce que fait le script
 
@@ -27,8 +27,10 @@ Prérequis : SDK .NET 10 ou plus récent, WSL (voir `tools\Invoke-InWsl.ps1`), I
 
 ## Contenu de la release
 
-La release contient l'installeur Windows, l'archive Linux x64 et leurs empreintes (`SHA256SUMS.txt`).
+La release contient l'installeur Windows et l'archive Linux x64 de Cubane, l'installeur Windows et les archives Linux x64 et arm64 de CubaneCloud,, leurs empreintes (`SHA256SUMS.txt`) et la description lue par les mises à jour (`version.json`).
+
+Les copies installées lisent cette release pour se mettre à jour ([ADR 0037](adr/0037-mises-a-jour-automatiques.md)). Ne renommez pas ses fichiers. Le dépôt GitHub doit rester public : la demande est anonyme.
 
 - Le workflow s'arrête sans rien publier si le tag ne correspond pas à la version, si la section du journal manque ou si un test échoue.
-- Les paquets de CubaneCloud restent dans `dist\remote` : ils ne sont pas joints à la release.
+- Un paquet manquant arrête la publication.
 - Pour un essai du workflow sans publication : onglet **Actions > Release > Run workflow**. Les fichiers sont joints à l'exécution.

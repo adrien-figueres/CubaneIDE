@@ -1,0 +1,17 @@
+[Unit]
+Description=CubaneCloud
+After=network.target
+
+[Service]
+Type=simple
+User=cubane-remote
+WorkingDirectory=/opt/cubane-remote
+EnvironmentFile=-/etc/cubane-remote.env
+ExecStart=/usr/bin/dotnet /opt/cubane-remote/Cubane.Cloud.dll
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

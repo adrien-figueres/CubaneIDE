@@ -74,6 +74,7 @@ public partial class App : Application
                 window?.Activate();
                 try { if (window is not null) await window.StartCloudAsync(); }
                 catch (Exception ex) when (ex is not OutOfMemoryException) { if (vm is not null) vm.StatusMessage = $"CubaneCloud indisponible : {ex.Message}"; }
+                if (vm is not null && window?.IsVisible == true) await vm.StartUpdateChecksAsync();
             };
         }
 

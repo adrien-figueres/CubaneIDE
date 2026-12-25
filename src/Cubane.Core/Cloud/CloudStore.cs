@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Cubane.Core.Files;
-using Cubane.Core.Remote;
+using Cubane.Core.Cloud;
 
 namespace Cubane.Core.Cloud;
 
@@ -22,7 +22,7 @@ public sealed class CloudStore
     private const int MaxNameLength = 60;
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
     // Vérifiée quand le nom est inconnu : la durée de la réponse ne révèle pas quels comptes existent.
-    private static readonly Lazy<string> UnknownUserHash = new(() => RemotePassword.Hash(Guid.NewGuid().ToString()));
+    private static readonly Lazy<string> UnknownUserHash = new(() => CloudPassword.Hash(Guid.NewGuid().ToString()));
 
     private sealed record State(int Version, CloudUser[] Users, CloudDevice[] Devices, string? InstalledHash = null);
 
@@ -79,7 +79,7 @@ public sealed class CloudStore
     {
         name = CheckName(name, "Choisissez un nom d'utilisateur.");
         CheckPassword(password);
-        var user = new CloudUser(NewId(), name, RemotePassword.Hash(password), isAdmin, false, NewId(), _clock.GetUtcNow());
+        var user = new CloudUser(NewId(), name, CloudPassword.Hash(password), isAdmin, false, NewId(), _clock.GetUtcNow());
         Change(state =>
         {
             if (first && state.Users.Length > 0) throw new CloudException("Le premier administrateur existe déjà.");
@@ -93,7 +93,7 @@ public sealed class CloudStore
     public CloudUser? SignIn(string name, string password)
     {
         var user = Users.FirstOrDefault(u => SameName(u.Name, name.Trim()));
-        var valid = RemotePassword.Verify(password, user?.PasswordHash ?? UnknownUserHash.Value);
+        var valid = CloudPassword.Verify(password, user?.PasswordHash ?? UnknownUserHash.Value);
         // Relu après le calcul : le compte a pu être suspendu ou son mot de passe changé entre-temps.
         return valid && user is not null && FindUser(user.Id) is { Suspended: false } current && current.Stamp == user.Stamp ? current : null;
     }
@@ -101,7 +101,7 @@ public sealed class CloudStore
     public void SetPassword(string userId, string password)
     {
         CheckPassword(password);
-        var hash = RemotePassword.Hash(password);
+        var hash = CloudPassword.Hash(password);
         ChangeUser(userId, user => user with { PasswordHash = hash, Stamp = NewId() });
     }
 
@@ -185,8 +185,8 @@ public sealed class CloudStore
 
     private static void CheckPassword(string password)
     {
-        if (password.Length < RemotePassword.MinimumLength)
-            throw new CloudException($"Le mot de passe doit compter au moins {RemotePassword.MinimumLength} caractères.");
+        if (password.Length < CloudPassword.MinimumLength)
+            throw new CloudException($"Le mot de passe doit compter au moins {CloudPassword.MinimumLength} caractères.");
     }
 
     private static bool SameName(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);

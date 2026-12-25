@@ -6,7 +6,7 @@
 #define AppExe "Cubane.exe"
 #define AppDir "..\dist\installeur\app"
 #define FileVersion GetVersionNumbersString(AppDir + "\" + AppExe)
-; Numéro affiché (01.000.01) : celui de Directory.Build.props, sans le suffixe « +commit » ajouté par .NET.
+; Numéro affiché (1.000.01) : celui de Directory.Build.props, sans le suffixe « +commit » ajouté par .NET.
 #define AppVersion GetStringFileInfo(AppDir + "\" + AppExe, "ProductVersion")
 #if Pos("+", AppVersion) > 0
   #define AppVersion Copy(AppVersion, 1, Pos("+", AppVersion) - 1)
@@ -54,3 +54,11 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; Mise à jour lancée depuis Cubane (Cubane.Core/Updates/DesktopUpdate.cs) : l'application se rouvre d'elle-même.
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: RelaunchAfterUpdate
+
+[Code]
+function RelaunchAfterUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELANCER|0}') = '1');
+end;

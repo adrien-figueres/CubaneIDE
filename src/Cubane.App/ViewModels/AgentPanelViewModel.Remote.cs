@@ -4,7 +4,7 @@ using Cubane.Core.Settings;
 
 namespace Cubane.App.ViewModels;
 
-/// <summary>Liaison avec Cubane Remote : état des tours publié, messages reçus envoyés comme depuis la saisie (ADR 0034).</summary>
+/// <summary>Liaison avec CubaneCloud : état des tours publié, messages reçus envoyés comme depuis la saisie (ADR 0034).</summary>
 public partial class AgentPanelViewModel
 {
     private RemoteHost? _remote;
@@ -46,7 +46,7 @@ public partial class AgentPanelViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            System.Diagnostics.Trace.WriteLine($"État Cubane Remote non publié : {ex.Message}");
+            System.Diagnostics.Trace.WriteLine($"État CubaneCloud non publié : {ex.Message}");
         }
         finally { _remoteBusy = false; }
     }
@@ -125,7 +125,7 @@ public partial class AgentPanelViewModel
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            session.AddNotice($"Message envoyé depuis Cubane Remote interrompu : {ex.Message}");
+            session.AddNotice($"Message envoyé depuis CubaneCloud interrompu : {ex.Message}");
         }
     }
 }

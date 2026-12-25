@@ -115,13 +115,14 @@ public partial class MainWindow : Window
         Closed += (_, _) => _themeTimer.Stop();
         _scheduleTimer.Tick += async (_, _) => await CheckSchedulesAsync();
         Opened += async (_, _) => await CheckSchedulesAsync();
-        SizeChanged += (_, e) => Classes.Set("compact", e.NewSize.Width < 980);
+        SizeChanged += (_, e) => { Classes.Set("compact", e.NewSize.Width < 980); Classes.Set("narrow", e.NewSize.Width < 780); };
         MainGrid.SizeChanged += (_, _) => UpdatePanelConstraints();
         CenterGrid.SizeChanged += (_, _) => UpdatePreviewConstraints();
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
         ConversationsSidebar.AddHandler(KeyDownEvent, OnConversationSelectionKeyDown, RoutingStrategies.Tunnel);
         ConversationsScroll.AddHandler(PointerPressedEvent, OnConversationPointerPressed, RoutingStrategies.Tunnel);
         Closed += (_, _) => _attention?.Dispose();
+        Closed += (_, _) => ApplyPendingUpdate();
         Activated += async (_, _) =>
         {
             RefreshCalendarTheme();
@@ -153,6 +154,7 @@ public partial class MainWindow : Window
             _vm.PropertyChanged -= OnVmPropertyChanged;
             _vm.AgentActivityRequested -= ShowAgentActivity;
             _vm.RecapRequested -= ShowRecap;
+            _vm.UpdateRequested -= ShowUpdate;
         }
         _attention?.Dispose();
         BottomEditors.Children.Clear();
@@ -169,6 +171,7 @@ public partial class MainWindow : Window
         _vm.PropertyChanged += OnVmPropertyChanged;
         _vm.AgentActivityRequested += ShowAgentActivity;
         _vm.RecapRequested += ShowRecap;
+        _vm.UpdateRequested += ShowUpdate;
         _attention = new Services.ConversationAttentionService(_vm);
         _attention.IsConversationVisible = () => IsActive && AgentPanel.IsVisible && RightPanel.IsVisible && _vm.IsAgentsView;
         _readingNotice = new Button { IsVisible = false, Margin = new Thickness(0, 0, 12, 0) };

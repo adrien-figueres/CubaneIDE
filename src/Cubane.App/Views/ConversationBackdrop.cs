@@ -122,7 +122,7 @@ public sealed class ConversationBackdrop : UserControl
         { visual.StopAnimation("Offset"); visual.StopAnimation("Opacity"); visual.Offset = _baseline; visual.Opacity = 1; }
         IsMotionRunning = false;
     }
-    private static bool SystemAllowsAnimation()
+    internal static bool SystemAllowsAnimation()
     {
         if (!OperatingSystem.IsWindows()) return Environment.GetEnvironmentVariable("GTK_ENABLE_ANIMATIONS") != "0";
         return !SystemParametersInfo(0x1042, 0, out var enabled, 0) || enabled != 0;

@@ -170,6 +170,91 @@ internal static class Program
                 Console.WriteLine("OK : fêtes annuelles, millésimes 2026 à 2028, mode fixe et retour au thème clair.");
                 return 0;
             }
+            if (args.Contains("update"))
+            {
+                // Faux GitHub : aucune demande ne sort de la machine.
+                var app = Path.Combine(config, "app"); Directory.CreateDirectory(app);
+                File.WriteAllText(Path.Combine(app, "unins000.exe"), "");
+                var setup = new byte[400_000];
+                var fakeSums = true;
+                HttpResponseMessage Answer(HttpRequestMessage request)
+                {
+                    var name = request.RequestUri!.Segments[^1];
+                    var sum = fakeSums ? new string('0', 64) : Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(setup));
+                    return new(System.Net.HttpStatusCode.OK) { Content = name switch
+                    {
+                        "version.json" => new StringContent(System.Text.Json.JsonSerializer.Serialize(new { tag = "v1.000.42",
+                            notes = "Projets et mises à jour.\n\n- Chaque projet se présente comme un dossier à onglet.\n- Cubane et **CubaneCloud** se mettent à jour seuls.\n- Correction de l'affichage des sous-agents.",
+                            files = new[] { new { name = "Cubane-Setup-1.000.42.exe", size = setup.Length, sha256 = sum } } })),
+                        _ => new ByteArrayContent(setup),
+                    } };
+                }
+                vm.UpdateFeed = new(new HttpClient(new FakeGitHub(Answer)));
+                vm.DesktopUpdate = new(app);
+                Directory.CreateDirectory("artifacts");
+                var pill = window.FindControl<Button>("UpdatePill")!;
+                UpdateWindow? Opened() => window.OwnedWindows.OfType<UpdateWindow>().SingleOrDefault();
+                void Shot(Window target, string name, int width, int height)
+                {
+                    using var image = new RenderTargetBitmap(new PixelSize(width, height)); image.Render(target);
+                    image.Save($"artifacts/update-{name}.png", PngBitmapEncoderOptions.Default);
+                }
+                // Déjà dans Cubane : la pastille clignote, aucune fenêtre ne s'ouvre.
+                Check(!pill.IsVisible, "Pas de pastille sans mise à jour");
+                Wait(vm.LookForUpdateAsync());
+                Layout(1280);
+                Check(pill.IsEffectivelyVisible && Opened() is null, "Pastille sans fenêtre");
+                Check(vm.IsUpdateBlinking == pill.Classes.Contains("blink"), "Clignotement selon les préférences d’animation");
+                vm.IsUpdateBlinking = true; Layout(1280);
+                var seen = new HashSet<double>(); var until = DateTime.UtcNow.AddSeconds(2);
+                Until(() => { seen.Add(Math.Round(pill.Opacity, 1)); return DateTime.UtcNow > until; });
+                Check(seen.Min() <= .5 && seen.Max() >= .9, "La pastille clignote : " + string.Join(" ", seen));
+                vm.IsUpdateBlinking = false;
+                foreach (var (theme, width) in new[] { ("Dark", 1280), ("Light", 900), ("Aurora", 640) })
+                {
+                    vm.SetThemeCommand.Execute(theme); Layout(width);
+                    var right = pill.TranslatePoint(new Point(pill.Bounds.Width, 0), window)!.Value.X;
+                    Check(right > width / 2.0 && right <= width - 100, $"Pastille en haut à droite : {theme}, {width}, {right}");
+                    var closeButton = window.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("cubaneClose"));
+                    var edge = closeButton.TranslatePoint(new Point(closeButton.Bounds.Width, 0), window)!.Value.X;
+                    Check(edge <= width, $"Boutons de la fenêtre visibles : {theme}, {width}, {edge}");
+                    Shot(window, $"pastille-{theme}-{width}", width, 900);
+                }
+                // Au lancement : la fenêtre s'ouvre une fois par version.
+                Wait(vm.StartUpdateChecksAsync());
+                var dialog = Opened()!; Check(Opened() is not null, "Fenêtre proposée au lancement");
+                Check(!vm.IsUpdateBlinking, "Pastille fixe une fois la version présentée");
+                var install = dialog!.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "InstallUpdate");
+                Dispatcher.UIThread.RunJobs();
+                Console.WriteLine($"Boîte : {dialog.ClientSize}, échelle {dialog.RenderScaling}");
+                Shot(dialog, "fenetre", (int)dialog.ClientSize.Width, (int)dialog.ClientSize.Height);
+                install.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Until(() => Equals(install.Content, "Réessayer"));
+                Check(vm.PendingUpdate is null && !Directory.GetFiles(vm.UpdateDirectory).Any(), "Empreinte fausse refusée");
+                Shot(dialog, "refusee", 560, 460);
+                dialog.Close();
+                Check(pill.IsVisible && vm.Settings.AnnouncedUpdate == "1.000.42", "Pastille conservée après « Plus tard »");
+                // Installation : la fermeture passe par les confirmations habituelles, et un refus abandonne la mise à jour.
+                fakeSums = false;
+                Wait(vm.LookForUpdateAsync());
+                Check(!vm.IsUpdateBlinking, "Une version déjà présentée ne clignote plus");
+                vm.NewUntitledCommand.Execute(null); vm.ActiveDocument!.Document.Text = "non enregistré";
+                vm.ShowUpdateCommand.Execute(null);
+                dialog = Opened()!;
+                install = dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "InstallUpdate");
+                install.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Until(() => window.OwnedWindows.OfType<DialogWindow>().Any());
+                Check(vm.PendingUpdate is { } package && File.Exists(package), "Installeur vérifié, en attente de la fermeture");
+                window.OwnedWindows.OfType<DialogWindow>().Single().Close();
+                Until(() => vm.PendingUpdate is null);
+                Check(window.IsVisible, "Refuser de quitter garde Cubane ouvert");
+                // Copie compilée sur place : la page de téléchargement remplace l'installation.
+                vm.DesktopUpdate = new(config);
+                vm.ShowUpdateCommand.Execute(null); Dispatcher.UIThread.RunJobs();
+                Shot(Opened()!, "manuelle", 560, 460);
+                Console.WriteLine("OK : mise à jour annoncée, vérifiée, reportée et refusée.");
+                return 0;
+            }
             if (args.Contains("folders"))
             {
                 // Projet en forme de dossier : conversations enfants, titre long, projets repliés et projet vide.
@@ -713,6 +798,10 @@ internal static class Program
             }
         }
         catch (Exception e) { Console.Error.WriteLine(e); return 1; }
+    }
+    sealed class FakeGitHub(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => Task.FromResult(answer(request));
     }
     static void Check(bool success, string message) { if (!success) throw new Exception(message); }
     static void Wait(Task task) { Until(() => task.IsCompleted); task.GetAwaiter().GetResult(); }

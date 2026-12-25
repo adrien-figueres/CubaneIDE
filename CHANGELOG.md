@@ -2,7 +2,14 @@
 
 La section d'une version devient le texte de sa release GitHub.
 
-## 01.000.01
+## À venir
+
+- Cubane cherche les nouvelles versions au lancement, puis toutes les quatre heures. Une pastille « Mise à jour disponible » clignote en haut à droite ; un clic montre les nouveautés, installe et redémarre. Le contrôle se coupe dans le menu Aide.
+- CubaneCloud s'installe désormais depuis la release, sous Windows, Linux et Docker, et se met à jour seul la nuit. L'administration annonce la version disponible.
+- Nouveau format de version : `1.000.02`.
+- Depuis la version 01.000.01, installez celle-ci à la main : les suivantes arriveront seules.
+
+## 1.000.01
 
 Première version publiée de Cubane.
 

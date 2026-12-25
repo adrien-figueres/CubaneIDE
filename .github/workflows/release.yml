@@ -1,4 +1,5 @@
-# Tag v<version> : tests, installeur Windows, archive Linux, puis release GitHub.
+# Tag v<version> : tests, installeur Windows, archive Linux, paquets de CubaneCloud, puis release GitHub.
+# version.json et les noms de fichiers sont lus par les mises à jour automatiques (docs/adr/0037).
 # Lancement manuel : mêmes étapes, sans publication. Voir docs/publier-une-version.md.
 name: Release
 
@@ -85,10 +86,30 @@ jobs:
           path: cubane-*.tar.gz
           if-no-files-found: error
 
+  cloud:
+    name: Paquets de CubaneCloud
+    needs: verifier
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Fabriquer les paquets
+        shell: powershell
+        run: tools\Build-CloudInstaller.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cloud
+          path: |
+            dist/cloud/CubaneCloud-Setup-${{ needs.verifier.outputs.version }}.exe
+            dist/cloud/cubane-cloud-${{ needs.verifier.outputs.version }}-*.tar.gz
+          if-no-files-found: error
+
   publier:
     name: Publier la release
     if: github.ref_type == 'tag'
-    needs: [verifier, windows, linux]
+    needs: [verifier, windows, linux, cloud]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -104,8 +125,16 @@ jobs:
           VERSION: ${{ needs.verifier.outputs.version }}
         run: |
           cd fichiers
-          sha256sum Cubane-Setup-* cubane-* > SHA256SUMS.txt
+          # Un paquet absent bloquerait les mises à jour automatiques.
+          for fichier in "Cubane-Setup-$VERSION.exe" "cubane-$VERSION-linux-x64.tar.gz" "CubaneCloud-Setup-$VERSION.exe" \
+            "cubane-cloud-$VERSION-linux-x64.tar.gz" "cubane-cloud-$VERSION-linux-arm64.tar.gz"; do
+            [ -f "$fichier" ] || { echo "::error::$fichier manque."; exit 1; }
+          done
+          sha256sum Cubane-Setup-* CubaneCloud-Setup-* cubane-* > SHA256SUMS.txt
+          jq --null-input --arg tag "$GITHUB_REF_NAME" --rawfile notes notes.md --rawfile sommes SHA256SUMS.txt \
+            --argjson tailles "$(stat --format '{"%n":%s}' Cubane-Setup-* CubaneCloud-Setup-* cubane-* | jq --slurp add)" \
+            '{tag: $tag, notes: $notes, files: [$sommes | split("\n")[] | select(. != "") | split("  ") | {name: .[1], size: $tailles[.[1]], sha256: .[0]}]}' > version.json
           options=()
           case "$VERSION" in *-*) options+=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" Cubane-Setup-* cubane-* SHA256SUMS.txt \
+          gh release create "$GITHUB_REF_NAME" Cubane-Setup-* CubaneCloud-Setup-* cubane-* SHA256SUMS.txt version.json \
             --verify-tag --title "Cubane $VERSION" --notes-file notes.md "${options[@]}"

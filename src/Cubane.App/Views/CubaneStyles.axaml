@@ -713,6 +713,34 @@
     <Setter Property="Foreground" Value="{DynamicResource CubaneTextBrush}" />
     <Setter Property="Background" Value="{DynamicResource CubaneSelectedBrush}" />
   </Style>
+  <!-- Pastille « Mise à jour disponible » : clignote lentement jusqu'à ce qu'on l'ouvre. -->
+  <Style Selector="Button.updatepill">
+    <Setter Property="Background" Value="{DynamicResource CubaneAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneAccentTextBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Margin" Value="0,0,6,0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.updatepill:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.updatepill:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
+    <Setter Property="Foreground" Value="{DynamicResource CubaneAccentTextBrush}" />
+  </Style>
+  <Style Selector="Button.updatepill.blink">
+    <Style.Animations>
+      <Animation Duration="0:0:1.6" IterationCount="INFINITE" Easing="SineEaseInOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.35" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
   <Style Selector="Button.titletool">
     <Setter Property="Width" Value="30" />
     <Setter Property="Height" Value="30" />

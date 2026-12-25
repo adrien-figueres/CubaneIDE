@@ -23,6 +23,10 @@ public sealed class AppSettings
     /// <summary>La connexion à CubaneCloud a été proposée au premier lancement ; elle reste accessible par le menu.</summary>
     public bool CloudPromptShown { get; set; }
     public bool ConversationBackgroundAnimationEnabled { get; set; } = true;
+    /// <summary>Chercher une nouvelle version de Cubane au lancement, puis régulièrement tant que l'application est ouverte.</summary>
+    public bool UpdateCheckEnabled { get; set; } = true;
+    /// <summary>Dernière version présentée au lancement : elle n'est plus proposée qu'avec la pastille.</summary>
+    public string? AnnouncedUpdate { get; set; }
 
     // Éditeur
     public double EditorFontSize { get; set; } = 14;

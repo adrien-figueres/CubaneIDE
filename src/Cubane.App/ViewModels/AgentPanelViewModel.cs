@@ -850,7 +850,7 @@ public partial class AgentPanelViewModel : ObservableObject
         using var operation = Loading.Begin("Ouverture de la conversation…");
         var record = await Task.Run(() => _historyStore.Load(id));
         if (version != _sessionOpenVersion) return;
-        // Cubane Remote a pu lancer un tour dans cette conversation pendant sa lecture.
+        // CubaneCloud a pu lancer un tour dans cette conversation pendant sa lecture.
         if (_live.TryGetValue(id, out live))
         {
             AttachSession(live);

@@ -21,7 +21,7 @@ Cubane est un environnement de développement gratuit. Vous discutez avec vos ag
 
 - **Plusieurs agents à la fois** : Claude Code et Codex, avec des conversations rangées par projet.
 - **Chez vous** : projets et historique restent sur votre machine. Les agents utilisent votre propre compte.
-- **À distance, si vous voulez** : [CubaneCloud](src/Cubane.Remote/README.md), encore en chantier, permet de suivre vos agents depuis un navigateur.
+- **À distance, si vous voulez** : [CubaneCloud](src/Cubane.Cloud/README.md), encore en chantier, permet de suivre vos agents depuis un navigateur.
 
 ## Installer
 
@@ -32,6 +32,8 @@ Cubane est un environnement de développement gratuit. Vous discutez avec vos ag
 3. Installez et connectez [Claude Code](https://docs.anthropic.com/en/docs/claude-code) ou [Codex](https://github.com/openai/codex), puis ouvrez un projet.
 
 L'installeur n'est pas signé : Windows peut afficher un avertissement au premier lancement.
+
+Cubane annonce ensuite les nouvelles versions et les installe en un clic. Pour le serveur, voir [CubaneCloud](src/Cubane.Cloud/README.md#mises-à-jour).
 
 > [!NOTE]
 > Cubane est un prototype, en français uniquement, utilisé au quotidien sous Windows 11. Les agents s'exécutent avec vos droits, sans bac à sable.

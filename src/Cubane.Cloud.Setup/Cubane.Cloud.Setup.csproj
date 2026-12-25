@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cubane.Cloud.Setup</RootNamespace>
+    <Product>CubaneCloud</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Cubane.App\Assets\cubane-app-icon.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\Cubane.App\Assets\cubane-app-icon.png" Link="Assets\cubane-app-icon.png" />
+    <ProjectReference Include="..\Cubane.Core\Cubane.Core.csproj" />
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <!-- Archives du serveur, préparées par tools/Build-CloudInstaller.ps1. Sans elles, l'assistant s'affiche mais n'installe rien. -->
+  <ItemGroup Condition="'$(PayloadDirectory)' != ''">
+    <EmbeddedResource Include="$(PayloadDirectory)\server.zip" LogicalName="server.zip" />
+    <EmbeddedResource Include="$(PayloadDirectory)\docker.zip" LogicalName="docker.zip" />
+  </ItemGroup>
+
+</Project>

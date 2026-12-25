@@ -1,5 +1,4 @@
 using Cubane.Core.Cloud;
-using Cubane.Core.Remote;
 
 namespace Cubane.Core.Tests;
 
@@ -103,13 +102,13 @@ public sealed class CloudStoreTests : IDisposable
     public void Installer_password_is_applied_once()
     {
         var store = new CloudStore(_root);
-        var hash = RemotePassword.Hash(Password);
+        var hash = CloudPassword.Hash(Password);
         store.ApplyInstalledAdmin("admin", hash);
         var admin = store.SignIn("admin", Password)!;
         store.SetPassword(admin.Id, "changé dans le backoffice");
         store.ApplyInstalledAdmin("admin", hash);
         Assert.Null(store.SignIn("admin", Password));
-        store.ApplyInstalledAdmin("admin", RemotePassword.Hash("retrouvé par installeur"));
+        store.ApplyInstalledAdmin("admin", CloudPassword.Hash("retrouvé par installeur"));
         Assert.Equal(admin.Id, store.SignIn("admin", "retrouvé par installeur")!.Id);
         Assert.Single(store.Users);
     }

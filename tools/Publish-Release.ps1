@@ -5,7 +5,7 @@
 .DESCRIPTION
   1. Contrôles : branche main à jour, accès GitHub.
   2. Dépendances NuGet : mises à jour disponibles et vulnérabilités connues.
-  3. Version MM.mmm.BB (majeure, mineure, build), écrite dans Directory.Build.props et les manifestes.
+  3. Version M.mmm.BB (majeure, mineure, build), écrite dans Directory.Build.props et les manifestes.
      Une version jamais publiée (pas de tag sur GitHub) est reprise telle quelle.
   4. Compilation, tests sous WSL, installeur de Cubane et paquets de CubaneCloud.
   5. Après confirmation : commit de tout le dossier, push de main et du tag. Le tag déclenche
@@ -110,22 +110,24 @@ try {
 
     Write-Step 'Version'
     $current = ([xml][IO.File]::ReadAllText((Join-Path $root 'Directory.Build.props'))).Project.PropertyGroup.Version
-    if ($current -notmatch '^(\d{2})\.(\d{3})\.(\d{2})$') { throw "Version $current invalide : format attendu 00.000.00." }
+    if ($current -notmatch '^(\d)\.(\d{3})\.(\d{2})$') { throw "Version $current invalide : format attendu 0.000.00." }
     $major, $minor, $build = [int] $Matches[1], [int] $Matches[2], [int] $Matches[3]
-    $remoteTag = git @auth ls-remote --tags origin "refs/tags/v$current"
+    # La première version est étiquetée à l'ancien format, avec un zéro de plus : v01.000.01.
+    $remoteTag = git @auth ls-remote --tags origin "refs/tags/v$current" "refs/tags/v0$current"
     Assert-Success 'Lecture des tags impossible'
     if ($remoteTag) {
         switch ($Niveau) {
-            'majeure' { $major++; $minor = 0; $build = 0 }
-            'mineure' { $minor++; $build = 0 }
+            'majeure' { $major++; $minor = 0; $build = 1 }
+            'mineure' { $minor++; $build = 1 }
             'build' { $build++ }
         }
-        if ($build -gt 99) { throw 'Numéro de build épuisé (99) : lancez build.cmd mineure.' }
+        # Après le build 99, la mineure augmente et le build repart à 01.
+        if ($build -gt 99) { $minor++; $build = 1 }
         if ($minor -gt 999) { throw 'Version mineure épuisée (999) : lancez build.cmd majeure.' }
-        if ($major -gt 99) { throw 'Version majeure épuisée (99).' }
+        if ($major -gt 9) { throw 'Version majeure épuisée (9).' }
     }
     elseif ($PSBoundParameters.ContainsKey('Niveau')) { Write-Warning "$current n'a jamais été publiée : elle est reprise sans changer de numéro." }
-    $version = '{0:00}.{1:000}.{2:00}' -f $major, $minor, $build
+    $version = '{0}.{1:000}.{2:00}' -f $major, $minor, $build
     $tag = "v$version"
 
     $changelog = [IO.File]::ReadAllText((Join-Path $root 'CHANGELOG.md'))
@@ -134,7 +136,7 @@ try {
         Set-FileText 'CHANGELOG.md' '(?m)^## À venir[ \t]*(?=\r?$)' "## $version"
     }
     Set-FileText 'Directory.Build.props' '<Version>[^<]*</Version>' "<Version>$version</Version>"
-    foreach ($manifest in 'src\Cubane.App\app.manifest', 'src\Cubane.Remote.Setup\app.manifest') {
+    foreach ($manifest in 'src\Cubane.App\app.manifest', 'src\Cubane.Cloud.Setup\app.manifest') {
         Set-FileText $manifest '(?<=<assemblyIdentity version=")[\d.]+' "$major.$minor.$build.0"
     }
     Write-Host "$current -> $version"
@@ -149,7 +151,7 @@ try {
     Invoke-Tool 'Build-Installer.ps1'
     Assert-Success "L'installeur de Cubane a échoué"
     Write-Step 'Paquets de CubaneCloud'
-    Invoke-Tool 'Build-RemoteInstaller.ps1'
+    Invoke-Tool 'Build-CloudInstaller.ps1'
     Assert-Success 'Les paquets de CubaneCloud ont échoué'
 
     if ($SansPublier) {

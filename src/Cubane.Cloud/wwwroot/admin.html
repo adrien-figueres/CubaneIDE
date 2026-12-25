@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration · CubaneCloud</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Cubane<span class="badge">CLOUD</span></div>
+    <span class="link"></span>
+    <a id="update" class="update-pill" href="#update-title" hidden>Mise à jour disponible</a>
+    <a class="button" href="/">Mes conversations</a>
+  </header>
+  <main id="admin-page" class="admin" hidden>
+    <h1>Administration</h1>
+    <p id="admin-status" role="status"></p>
+    <section id="update-card" class="card" aria-labelledby="update-title" hidden>
+      <h2 id="update-title" tabindex="-1"></h2>
+      <p id="update-text"></p>
+      <p id="update-error" class="error" hidden></p>
+      <a id="update-page" class="button" target="_blank" rel="noopener noreferrer">Voir les nouveautés</a>
+    </section>
+    <section class="card" aria-labelledby="users-title">
+      <h2 id="users-title">Utilisateurs</h2>
+      <div id="users"></div>
+    </section>
+    <form id="new-user" class="card" aria-labelledby="new-title">
+      <h2 id="new-title">Ajouter un utilisateur</h2>
+      <div class="fields">
+        <div><label for="new-name">Nom d’utilisateur</label><input id="new-name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required></div>
+        <div><label for="new-password">Mot de passe (12 caractères au moins)</label><input id="new-password" type="password" autocomplete="new-password" minlength="12" required></div>
+      </div>
+      <label class="check"><input id="new-admin" type="checkbox"> Administrateur</label>
+      <button class="primary" type="submit">Ajouter</button>
+    </form>
+    <section class="card" aria-labelledby="agents-title">
+      <h2 id="agents-title">Lieu d’exécution des agents</h2>
+      <p>Sur les PC des utilisateurs.</p>
+      <p class="hint">L’exécution sur le serveur et le choix par utilisateur ne sont pas encore disponibles.</p>
+    </section>
+    <section class="card" aria-labelledby="server-title">
+      <h2 id="server-title">Serveur</h2>
+      <dl id="server" class="facts"></dl>
+      <p class="hint">Pour changer l’accès, le port ou le certificat, relancez l’installeur sur le serveur.</p>
+    </section>
+  </main>
+  <dialog id="limit" aria-labelledby="limit-title">
+    <form method="dialog">
+      <h2 id="limit-title"></h2>
+      <p class="hint">Avertissement à 80 %, puis nouveaux messages bloqués. Un tour en cours se termine toujours. L’utilisateur voit sa limite.</p>
+      <label class="check"><input id="limit-on" type="checkbox"> Limiter l’utilisation</label>
+      <div id="limit-fields" class="fields">
+        <div><label for="limit-max">Maximum</label><input id="limit-max" type="number" min="1" max="1000000000000" step="1" required></div>
+        <div><label for="limit-unit">Unité</label><select id="limit-unit"><option value="messages">Messages</option><option value="tokens">Jetons</option></select></div>
+        <div><label for="limit-period">Période</label><select id="limit-period"><option value="day">Par jour</option><option value="month">Par mois</option></select></div>
+      </div>
+      <p class="hint">Les jetons comptent tout ce que l’agent traite, cache compris : le total monte vite. Cette limite aide à gérer une équipe ; elle n’empêche pas de lancer un agent hors de Cubane.</p>
+      <div class="actions"><button class="primary" value="ok">Enregistrer</button><button value="cancel" formnovalidate>Annuler</button></div>
+    </form>
+  </dialog>
+  <dialog id="ask" aria-labelledby="ask-title">
+    <form method="dialog">
+      <h2 id="ask-title"></h2>
+      <p id="ask-text"></p>
+      <div id="ask-field"><label for="ask-password">Nouveau mot de passe</label><input id="ask-password" type="password" autocomplete="new-password" minlength="12"></div>
+      <div class="actions"><button class="primary" value="ok">Valider</button><button value="cancel" formnovalidate>Annuler</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

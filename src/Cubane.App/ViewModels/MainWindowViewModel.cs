@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Reflection;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -1924,7 +1923,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [RelayCommand]
     private Task About() => _dialogs.ShowMessageAsync("À propos de Cubane",
-        $"Cubane IDE {typeof(MainWindowViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]}\n\n" +
+        $"Cubane IDE {Cubane.Core.Versioning.ReleaseVersion.Current}\n\n" +
         "Crée par Adrien FIGUERES\n\n" +
         "Environnement de développement libre d'accès pour Windows et Linux.\n" +
         $"Préférences : {_store.FilePath}\n" +
@@ -1956,7 +1955,12 @@ public partial class MainWindowViewModel : ViewModelBase
         _exiting = true;
     }
 
-    public void CancelExit() => _exiting = false;
+    public void CancelExit()
+    {
+        _exiting = false;
+        // Refuser de quitter, c'est aussi remettre la mise à jour à plus tard.
+        PendingUpdate = null;
+    }
 
     private void CaptureSettings()
     {
@@ -2002,6 +2006,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public async Task ShutdownAsync()
     {
         CliUpdates.Dispose();
+        StopUpdateChecks();
         Agents.StopRemote();
         Agents.CancelAll();
         Commands.StopAllOnExit();

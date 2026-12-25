@@ -22,6 +22,18 @@
       <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
       <Setter Property="Opacity" Value="1" />
     </Style>
+    <!-- Fenêtre étroite : la pastille de mise à jour prend la place de deux raccourcis présents ailleurs (menu, liste),
+         pour que les boutons de la fenêtre restent visibles. -->
+    <Style Selector="TextBlock.updateshort, Window.narrow TextBlock.updatelong, Window.narrow Button.yields">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Window.narrow Button.updatepill">
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="Window.narrow TextBlock.updateshort">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
     <Style Selector="Window.compact Panel.rosterhost">
       <Setter Property="IsVisible" Value="False" />
     </Style>
@@ -415,6 +427,12 @@
           </MenuItem>
           <MenuItem Header="Ai_de">
             <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefInfo}" /></MenuItem.Icon>
+            <MenuItem Header="Rechercher une mise à jour…" Command="{Binding CheckForUpdateCommand}">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefRefresh}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Vérifier automatiquement les mises à jour" ToggleType="CheckBox" IsChecked="{Binding IsUpdateCheckEnabled, Mode=OneWay}"
+                      Command="{Binding ToggleUpdateCheckCommand}" ToolTip.Tip="Au lancement, puis toutes les quatre heures. La demande à GitHub est anonyme." />
+            <Separator />
             <MenuItem Header="À _propos de Cubane" Command="{Binding AboutCommand}">
               <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefInfo}" /></MenuItem.Icon>
             </MenuItem>
@@ -455,14 +473,19 @@
       <views:CubaneTitleBar.TrailingContent>
         <Border BorderThickness="0,0,1,0" BorderBrush="{DynamicResource CubaneBorderBrush}" Padding="0,0,10,0">
           <StackPanel Orientation="Horizontal" Spacing="4">
-            <Button Classes="workspace" Background="{DynamicResource CubanePanelBrush}" Click="OnQuickOpenClick" ToolTip.Tip="Rechercher un fichier (Ctrl+P)" AutomationProperties.Name="Rechercher un fichier">
+            <Button x:Name="UpdatePill" Classes="updatepill" Classes.blink="{Binding IsUpdateBlinking}" IsVisible="{Binding IsUpdateAvailable}"
+                    Command="{Binding ShowUpdateCommand}" ToolTip.Tip="{Binding UpdateToolTip}" AutomationProperties.Name="{Binding UpdateToolTip}"
+                    AutomationProperties.LiveSetting="Polite">
+              <Panel><TextBlock Classes="updatelong" Text="Mise à jour disponible" /><TextBlock Classes="updateshort" Text="Mise à jour" /></Panel>
+            </Button>
+            <Button Classes="workspace" Classes.yields="{Binding IsUpdateAvailable}" Background="{DynamicResource CubanePanelBrush}" Click="OnQuickOpenClick" ToolTip.Tip="Rechercher un fichier (Ctrl+P)" AutomationProperties.Name="Rechercher un fichier">
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <Image Classes="relief" Source="{DynamicResource ReliefSearch}" VerticalAlignment="Center" />
                 <TextBlock Classes="quicklabel" Text="Fichier" />
                 <TextBlock Classes="quicklabel" Text="Ctrl+P" FontSize="11" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <Button Classes="titletool" Command="{Binding ShowQuickPromptCommand}" ToolTip.Tip="Nouvelle conversation (Ctrl+Maj+N)" AutomationProperties.Name="Nouvelle conversation">
+            <Button Classes="titletool" Classes.yields="{Binding IsUpdateAvailable}" Command="{Binding ShowQuickPromptCommand}" ToolTip.Tip="Nouvelle conversation (Ctrl+Maj+N)" AutomationProperties.Name="Nouvelle conversation">
               <Image Classes="relief" Source="{DynamicResource ReliefCompose}" />
             </Button>
             <Button Classes="titletool" Classes.selected="{Binding IsIncognito}" Command="{Binding ToggleIncognitoCommand}"
