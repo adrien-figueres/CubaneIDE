@@ -2,6 +2,11 @@
 
 La section d'une version devient le texte de sa release GitHub.
 
+## 1.000.03
+
+- Présentation du projet réécrite dans un ton plus simple.
+- Aucun changement dans l'application ni dans CubaneCloud. Cette version sert aussi à vérifier la mise à jour automatique depuis la 1.000.02.
+
 ## 1.000.02
 
 - Cubane cherche les nouvelles versions au lancement, puis toutes les quatre heures. Une pastille « Mise à jour disponible » clignote en haut à droite ; un clic montre les nouveautés, installe et redémarre. Le contrôle se coupe dans le menu Aide.

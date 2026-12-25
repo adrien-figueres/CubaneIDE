@@ -1,6 +1,6 @@
 ﻿# Cubane IDE — Cahier des charges initial
 
-> Document de cadrage vivant destiné aux personnes et aux agents IA qui conçoivent Cubane. Version initiale : 26 novembre 2026. Les choix techniques et priorités indiqués comme ouverts doivent être validés au fil du projet.
+> Document de cadrage vivant destiné aux personnes qui conçoivent Cubane. Version initiale : 26 novembre 2026. Les choix techniques et priorités indiqués comme ouverts doivent être validés au fil du projet.
 
 ## 1. Vision
 
