@@ -8,47 +8,47 @@
   <a href="#compiler-cubane">Compiler</a>
 </p>
 
-Cubane est un environnement de développement gratuit. Vous discutez avec vos agents IA, vous voyez ce qu'ils changent, et vous gardez la main.
+Cubane est un environnement de développement gratuit, construit autour des agents IA. On discute avec eux dans une conversation, et on voit au fur et à mesure ce qu'ils modifient dans le projet.
 
 ![Accueil de Cubane, avec la liste des conversations et la zone de saisie](docs/images/accueil.png)
 
-## Ce que vous pouvez faire
+## Ce qu'on peut faire avec
 
 | Suivre chaque modification | Garder le code sous les yeux |
 |---|---|
 | ![Conversation avec la liste des fichiers modifiés](docs/images/modifications.png) | ![Conversation et éditeur côte à côte](docs/images/editeur.png) |
-| Comparez avant et après, puis restaurez un fichier ou un simple bloc. | Éditeur, terminal, Git, aperçu web et documents, à côté de la conversation. |
+| On compare le fichier avant et après, et on peut restaurer tout le fichier ou seulement un bloc. | L'éditeur, le terminal, Git, l'aperçu web et les documents s'ouvrent à côté de la conversation. |
 
-- **Plusieurs agents à la fois** : Claude Code et Codex, avec des conversations rangées par projet.
-- **Chez vous** : projets et historique restent sur votre machine. Les agents utilisent votre propre compte.
-- **À distance, si vous voulez** : [CubaneCloud](src/Cubane.Cloud/README.md), encore en chantier, permet de suivre vos agents depuis un navigateur.
+Cubane fonctionne avec Claude Code et Codex. Plusieurs agents peuvent travailler en même temps, et les conversations sont rangées par projet.
+
+Les projets et l'historique restent sur votre machine, et les agents utilisent votre propre compte. Il existe aussi [CubaneCloud](src/Cubane.Cloud/README.md), encore en chantier, qui permet de suivre ses agents depuis un navigateur.
 
 ## Installer
 
 1. Téléchargez la [dernière version](https://github.com/adrien-figueres/CubaneIDE/releases/latest).
 2. Installez-la :
-   - **Windows 10 et 11** : lancez `Cubane-Setup-….exe`. .NET est inclus et les droits administrateur ne sont pas nécessaires.
+   - **Windows 10 et 11** : lancez `Cubane-Setup-….exe`. .NET est inclus et il n'y a pas besoin des droits administrateur.
    - **Linux x64 (expérimental)** : décompressez `cubane-…-linux-x64.tar.gz`, puis lancez `./Cubane`.
 3. Installez et connectez [Claude Code](https://docs.anthropic.com/en/docs/claude-code) ou [Codex](https://github.com/openai/codex), puis ouvrez un projet.
 
-L'installeur n'est pas signé : Windows peut afficher un avertissement au premier lancement.
+Comme l'installeur n'est pas signé, Windows peut afficher un avertissement au premier lancement.
 
-Cubane annonce ensuite les nouvelles versions et les installe en un clic. Pour le serveur, voir [CubaneCloud](src/Cubane.Cloud/README.md#mises-à-jour).
+Par la suite, Cubane vous prévient quand une nouvelle version sort et peut l'installer directement. Pour le serveur, voir [CubaneCloud](src/Cubane.Cloud/README.md#mises-à-jour).
 
 > [!NOTE]
-> Cubane est un prototype, en français uniquement, utilisé au quotidien sous Windows 11. Les agents s'exécutent avec vos droits, sans bac à sable.
+> Cubane est encore un prototype. Il est utilisé tous les jours sous Windows 11 et n'existe qu'en français pour l'instant. Attention, les agents s'exécutent avec vos droits, sans bac à sable.
 
 ## Compiler Cubane
 
-Avec le [SDK .NET 10](https://dotnet.microsoft.com/download) :
+Il faut le [SDK .NET 10](https://dotnet.microsoft.com/download). Ensuite :
 
 ```sh
 dotnet run --project src/Cubane.App      # lancer
 dotnet test                              # tester
 ```
 
-Pour aller plus loin : [publier une version](docs/publier-une-version.md) · [décisions d'architecture](docs/adr) · [cahier des charges](CAHIER_DES_CHARGES.md)
+La documentation explique aussi comment [publier une version](docs/publier-une-version.md). Les [décisions d'architecture](docs/adr) et le [cahier des charges](CAHIER_DES_CHARGES.md) sont dans le dépôt.
 
 ## Crédits
 
-Créé par Adrien FIGUERES. Icônes de fichiers : [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT). Affichage des SVG : [Svg.Skia](https://github.com/wieslawsoltes/Svg.Skia) (MIT).
+Cubane est créé par Adrien FIGUERES. Les icônes de fichiers viennent de [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) et l'affichage des SVG repose sur [Svg.Skia](https://github.com/wieslawsoltes/Svg.Skia), tous deux sous licence MIT.
