@@ -209,6 +209,8 @@ Ces critères décrivent la cible globale ; ils seront déclinés en tests et cr
 
 ## 8. Consignes de collaboration
 
+*Demande du 25/12/2026, d’après un croquis de l’utilisateur, validée après essai : présenter chaque projet comme un dossier. Un onglet en haut à gauche porte le chevron, l’icône et le nom ; le même contour entoure ses conversations. Le compteur et le « + » restent à droite de l’onglet. Un projet replié ne montre que son onglet. Des traits verticaux continus relient les sections, conversations enfants et sous-agents à leur parent. Pas de carte par section. Ordre, replis, recherche et sélection multiple inchangés. Cette présentation remplace la liste sans contour de projet du 10/12/2026.*
+
 *Demande du 24/12/2026 : Cubane Remote devient CubaneCloud, serveur central de l’environnement Cubane. Mot de passe administrateur saisi à l’installation ; backoffice de gestion des utilisateurs et des appareils ; connexion de Cubane Desktop avec un compte utilisateur ; chaque utilisateur retrouve ses appareils et leurs conversations. Accès local ou par Internet, modifiable à tout moment. Agents exécutés sur les PC par défaut, sur le serveur ou au choix selon le réglage de l’administrateur, toujours affiché à l’utilisateur. Copie des conversations sur le serveur désactivée par défaut et activable par l’utilisateur. Voir ADR 0036.*
 
 *Précision du 24/12/2026 : CubaneCloud est facultatif. Cubane Desktop reste entièrement utilisable seul et hors ligne. Le serveur apporte le contrôle à distance des agents et la gestion d’une équipe ou d’un espace de coworking : utilisateurs, appareils et limites d’utilisation. Il est gratuit, comme Cubane. Voir ADR 0036.*

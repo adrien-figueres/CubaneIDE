@@ -1,5 +1,6 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Cubane.App.Views">
 
   <Styles.Resources>
     <ResourceDictionary>
@@ -10,6 +11,7 @@
           <SolidColorBrush x:Key="CubanePanelBrush" Color="#292630" />
           <SolidColorBrush x:Key="CubaneProjectGroupBrush" Color="#151517" />
           <SolidColorBrush x:Key="CubaneSeparatorBrush" Color="#747479" />
+          <SolidColorBrush x:Key="CubaneTreeGuideBrush" Color="#5F5B66" />
           <SolidColorBrush x:Key="CubaneEditorBrush" Color="#201E26" />
           <SolidColorBrush x:Key="CubaneWindowBrush" Color="#201E26" />
           <SolidColorBrush x:Key="CubaneConversationBrush" Color="#201E26" />
@@ -41,6 +43,7 @@
           <SolidColorBrush x:Key="CubanePanelBrush" Color="#F3EDE4" />
           <SolidColorBrush x:Key="CubaneProjectGroupBrush" Color="#E4E2DC" />
           <SolidColorBrush x:Key="CubaneSeparatorBrush" Color="#7F807B" />
+          <SolidColorBrush x:Key="CubaneTreeGuideBrush" Color="#B9B1AA" />
           <SolidColorBrush x:Key="CubaneEditorBrush" Color="#FBF7F0" />
           <SolidColorBrush x:Key="CubaneWindowBrush" Color="#FBF7F0" />
           <SolidColorBrush x:Key="CubaneConversationBrush" Color="#FBF7F0" />
@@ -293,14 +296,27 @@
   <Style Selector="Border.projectgroup">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Margin" Value="8,0,8,8" />
+    <Setter Property="Margin" Value="8,0,8,10" />
+  </Style>
+  <!-- Projet en forme de dossier : le contour réunit l'onglet du titre et le corps des conversations. -->
+  <Style Selector="views|FolderOutline.projectoutline">
+    <Setter Property="Fill" Value="{DynamicResource CubanePanelBrush}" />
+    <Setter Property="Stroke" Value="{DynamicResource CubaneTreeGuideBrush}" />
+  </Style>
+  <Style Selector="Border.projecttab">
+    <Setter Property="Padding" Value="4,1,6,1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BackgroundSizing" Value="InnerBorderEdge" />
+  </Style>
+  <Style Selector="Border.projecttab:pointerover">
+    <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
   </Style>
   <Style Selector="Border.projectheading">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="{DynamicResource CubaneSeparatorBrush}" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="7" />
-    <Setter Property="Padding" Value="2,4" />
   </Style>
   <Style Selector="Border.sectionheading Button.projectlink">
     <Setter Property="Padding" Value="2,4" />
@@ -370,19 +386,12 @@
     <Setter Property="BorderBrush" Value="{DynamicResource CubaneCompletionBrush}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
-  <!-- En-têtes de sections : une section se détache par un filet et un titre plus marqué ;
+  <!-- En-têtes de sections : les traits verticaux (TreeGuides) relient chaque section à son contenu ;
        une sous-section reste plus légère pour que la hiérarchie se lise d'un coup d'œil. -->
   <Style Selector="Border.sectionheading">
-    <Setter Property="Padding" Value="4,4,0,2" />
-    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="0,2" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CubaneRowCornerRadius}" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="{DynamicResource CubaneSeparatorBrush}" />
-    <Setter Property="BorderThickness" Value="1,0,0,0" />
-  </Style>
-  <Style Selector="Border.sectionheading.subsection">
-    <Setter Property="Padding" Value="4,2,0,2" />
-    <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="BorderThickness" Value="1,0,0,0" />
   </Style>
   <Style Selector="Border.sectionheading:pointerover">
     <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />

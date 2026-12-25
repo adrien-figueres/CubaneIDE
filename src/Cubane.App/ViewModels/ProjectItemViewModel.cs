@@ -247,8 +247,14 @@ public partial class ProjectSessionItemViewModel(ProjectItemViewModel project, s
     public bool IsActive { get; } = isActive;
     public string? ParentId { get; } = parentId;
     public int Depth { get; } = depth;
+    private const double ChildStep = 16;
+    private int VisualDepth => Math.Min(Depth, 6);
+    private double RootIndent => Section is null ? 0 : Section.Indent + SectionItemViewModel.IndentStep;
     /// <summary>Retrait : niveau dans la conversation principale, plus un niveau sous l'en-tête de sa section.</summary>
-    public double Indent => (Section?.Indent ?? 0) + SectionItemViewModel.IndentStep + Math.Min(Depth, 6) * 12;
+    public double Indent => RootIndent + VisualDepth * ChildStep;
+    /// <summary>Traits verticaux : un par section englobante, puis un par conversation parente, sous leur chevron.</summary>
+    public IReadOnlyList<double> GuideOffsets =>
+        [.. Section?.ContentGuideOffsets ?? [], .. Enumerable.Range(0, VisualDepth).Select(d => RootIndent + d * ChildStep + 10)];
     public Avalonia.Thickness RowMargin => new(Indent, 1, 2, 1);
     public bool HasChildren { get; } = hasChildren;
     /// <summary>Identifiant de reprise côté CLI (claude --resume, codex exec resume) ; null avant le premier tour.</summary>
@@ -336,11 +342,15 @@ public partial class SectionItemViewModel(ProjectItemViewModel project, string i
     public int Depth { get; init; }
     public SectionItemViewModel? ParentSection { get; init; }
     public bool IsSubsection => ParentSection is not null;
-    /// <summary>Un cran depuis le projet, puis un cran par niveau ; les conversations ajoutent un cran sous leur section.</summary>
+    /// <summary>Le contour du projet marque déjà l'appartenance : un cran par niveau, plus un sous la section pour ses conversations.</summary>
     public const double IndentStep = 18;
-    public double Indent => (Depth + 1) * IndentStep;
+    public double Indent => Depth * IndentStep;
+    /// <summary>Traits verticaux des sections englobantes, à prolonger devant cet en-tête.</summary>
+    public IReadOnlyList<double> GuideOffsets => ParentSection?.ContentGuideOffsets ?? [];
+    /// <summary>Traits verticaux devant le contenu de la section : ceux de ses parents et le sien, sous son chevron.</summary>
+    public IReadOnlyList<double> ContentGuideOffsets => [.. GuideOffsets, Indent + 9];
     /// <summary>Plus d'air au-dessus d'une section que d'une sous-section : les blocs du premier niveau se détachent.</summary>
-    public Avalonia.Thickness HeaderMargin => new(Indent, Depth == 0 ? 16 : 8, 0, 3);
+    public Avalonia.Thickness HeaderMargin => new(Indent, Depth == 0 ? 10 : 4, 2, 2);
     /// <summary>Vrai si une section englobante est repliée.</summary>
     public bool IsHiddenByAncestor
     {

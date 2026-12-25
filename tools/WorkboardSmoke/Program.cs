@@ -170,6 +170,37 @@ internal static class Program
                 Console.WriteLine("OK : fêtes annuelles, millésimes 2026 à 2028, mode fixe et retour au thème clair.");
                 return 0;
             }
+            if (args.Contains("folders"))
+            {
+                // Projet en forme de dossier : conversations enfants, titre long, projets repliés et projet vide.
+                foreach (var (id, title, parent) in new[] { ("child", "Comparer deux présentations", "review"), ("grandchild", "Mesurer les contrastes", "child"), ("free", "Préparer la prochaine version", (string?)null) })
+                    Wait(history.SaveAsync(new AgentSessionRecord { Id = id, Title = title, ParentSessionId = parent, ProviderId = "codex",
+                        WorkingDirectory = project, Updated = now, Events = [new UserPromptEvent("Demande")] }, touch: false));
+                var longName = Path.Combine(config, "Application de gestion des interventions techniques"); Directory.CreateDirectory(longName);
+                var closed = Path.Combine(config, "Site vitrine"); Directory.CreateDirectory(closed);
+                vm.Settings.RecentFolders.AddRange([longName, closed]);
+                vm.RefreshProjects(); Until(() => vm.Projects.Sum(p => p.Sessions.Count) == 6 && vm.Projects.Count == 4);
+                vm.Projects.Single(p => p.Path == longName).IsExpanded = true;
+                Directory.CreateDirectory("artifacts");
+                foreach (var theme in new[] { "Dark", "Light", "Aurora" })
+                {
+                    vm.SetThemeCommand.Execute(theme);
+                    foreach (var width in new[] { 1440, 640 })
+                    {
+                        Layout(width, 1150);
+                        foreach (var outline in sidebar.GetVisualDescendants().OfType<FolderOutline>().Where(o => o.IsEffectivelyVisible))
+                        {
+                            var origin = outline.Tab!.TranslatePoint(default, outline)!.Value;
+                            Check(origin == default && outline.Tab!.Bounds.Width < outline.Bounds.Width - 30, $"Onglet dans le coin du dossier : {theme}, {width}");
+                        }
+                        using var image = new RenderTargetBitmap(new PixelSize(Math.Min(width, 460) * 2, 2300), new Vector(192, 192));
+                        image.Render(window);
+                        image.Save($"artifacts/folders-{theme}-{width}.png", PngBitmapEncoderOptions.Default);
+                    }
+                }
+                Console.WriteLine("OK : projets en forme de dossier.");
+                return 0;
+            }
             if (args.Contains("subagents"))
             {
                 Directory.CreateDirectory("artifacts");

@@ -601,8 +601,11 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ProjectItemViewModel">
                   <Border Classes="projectgroup" IsVisible="{Binding MatchesSearch}">
+                  <Panel>
+                  <!-- Un seul contour : l'onglet porte le titre, le corps contient les conversations. -->
+                  <views:FolderOutline Classes="projectoutline" Tab="{Binding #ProjectTab}" />
                   <StackPanel>
-                    <Border Classes="projectheading" Classes.current="{Binding IsCurrent}">
+                    <Border Classes="projectheading">
                       <Border.ContextMenu>
                         <ContextMenu AutomationProperties.Name="{Binding Name, StringFormat='Actions pour le projet {0}'}">
                           <MenuItem Header="{Binding NewConversationToolTip}" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSessionInProjectCommand}" CommandParameter="{Binding}">
@@ -677,7 +680,9 @@
                           </MenuItem>
                         </ContextMenu>
                       </Border.ContextMenu>
-                      <Grid ColumnDefinitions="Auto,22,*,Auto,Auto">
+                      <Grid ColumnDefinitions="*,Auto,Auto">
+                        <Border x:Name="ProjectTab" Classes="projecttab" HorizontalAlignment="Left">
+                        <Grid ColumnDefinitions="Auto,22,*">
                         <CheckBox Classes="conversationcheck" Margin="2,0,0,0"
                                   IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsConversationSelectionMode}"
                                   IsEnabled="{Binding HasConversations}" IsChecked="{Binding ConversationSelectionState, Mode=OneWay}"
@@ -712,7 +717,9 @@
                             </TextBlock>
                           </Grid>
                         </Button>
-                        <Border Grid.Column="3" Padding="5,2" Margin="4,0"
+                        </Grid>
+                        </Border>
+                        <Border Grid.Column="1" Padding="5,2" Margin="8,0,2,0"
                                 VerticalAlignment="Center">
                           <ToolTip.Tip>
                             <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
@@ -727,17 +734,20 @@
                             <TextBlock Text="{Binding NavigationCountText}" FontSize="10.5" Classes="muted" />
                           </StackPanel>
                         </Border>
-                        <Button Grid.Column="4" Classes="treeaction rowaction" Margin="0,0,2,0"
+                        <Button Grid.Column="2" Classes="treeaction rowaction" Margin="0,0,2,0"
                                 Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).NewSessionInProjectCommand}" CommandParameter="{Binding}"
                                 ToolTip.Tip="{Binding NewConversationToolTip}" AutomationProperties.Name="{Binding NewConversationToolTip}">
                           <Image Classes="relief" Width="17" Height="17" Source="{DynamicResource ReliefTreePlus}" />
                         </Button>
                       </Grid>
                     </Border>
-                    <Border Margin="4,0,4,6" IsVisible="{Binding ShowSessions}">
+                    <Border Margin="6,6,6,8" IsVisible="{Binding ShowSessions}">
                       <ItemsControl ItemsSource="{Binding DisplayedRows}">
                         <ItemsControl.DataTemplates>
                           <DataTemplate DataType="vm:SectionItemViewModel">
+                            <Panel>
+                            <views:TreeGuides Offsets="{Binding GuideOffsets}" Stroke="{DynamicResource CubaneTreeGuideBrush}"
+                                                IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).IsConversationSelectionMode}" />
                             <Border Classes="sectionheading" Classes.subsection="{Binding IsSubsection}" Margin="{Binding HeaderMargin}">
                               <ToolTip.Tip>
                                 <MultiBinding Converter="{x:Static views:IncognitoConverter.Instance}">
@@ -810,8 +820,12 @@
                                 </Border>
                               </Grid>
                             </Border>
+                            </Panel>
                           </DataTemplate>
                           <DataTemplate DataType="vm:ProjectSessionItemViewModel">
+                            <Panel>
+                            <views:TreeGuides Offsets="{Binding GuideOffsets}" Stroke="{DynamicResource CubaneTreeGuideBrush}"
+                                                IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).IsConversationSelectionMode}" />
                             <StackPanel>
                             <Grid ColumnDefinitions="Auto,*" KeyDown="OnConversationKeyDown">
                             <CheckBox Classes="conversationcheck"
@@ -951,7 +965,7 @@
                                     IsVisible="{Binding ShowCompletionFrame}" />
                             </Grid>
                             <Panel Margin="{Binding RowMargin}" IsVisible="{Binding Work.HasSubAgents, FallbackValue=False}">
-                              <Border Margin="10,0,0,2" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource CubaneBorderBrush}"
+                              <Border Margin="10,-1,0,-1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource CubaneTreeGuideBrush}"
                                       IsVisible="{Binding !IsEnabled, Source={x:Static services:IncognitoMode.Current}}">
                                 <ItemsControl ItemsSource="{Binding Work.SubAgents}">
                                   <ItemsControl.ItemTemplate>
@@ -981,12 +995,14 @@
                               </Border>
                             </Panel>
                             </StackPanel>
+                            </Panel>
                           </DataTemplate>
                         </ItemsControl.DataTemplates>
                       </ItemsControl>
                     </Border>
-                    <TextBlock Classes="muted" IsVisible="{Binding ShowEmpty}" Text="{Binding EmptyText}" FontSize="11.5" Margin="28,10,12,6" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" IsVisible="{Binding ShowEmpty}" Text="{Binding EmptyText}" FontSize="11.5" Margin="14,10,12,12" TextWrapping="Wrap" />
                   </StackPanel>
+                  </Panel>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

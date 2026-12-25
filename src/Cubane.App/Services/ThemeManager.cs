@@ -96,6 +96,8 @@ public static class ThemeManager
         Brush(d, "CubanePopupBrush", popup);
         Brush(d, "CubaneBorderBrush", border);
         Brush(d, "CubaneSeparatorBrush", Mix(panel, text, dark ? 0.44 : 0.56));
+        // Contour des projets et traits de l'arbre : visibles sans concurrencer le texte.
+        Brush(d, "CubaneTreeGuideBrush", Mix(panel, text, dark ? 0.26 : 0.30));
         Brush(d, "CubaneSelectedBrush", selection);
         Brush(d, "CubaneHoverBrush", hover);
         Brush(d, "CubaneAccentBrush", accent);
