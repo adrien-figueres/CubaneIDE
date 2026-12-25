@@ -3,11 +3,11 @@
 1. Décrivez les nouveautés dans `CHANGELOG.md`, sous un titre `## À venir`. Le script le remplace par le numéro de version.
 2. À la racine du dépôt, lancez `build.cmd` :
 
-| Commande | Exemple depuis `00.002.00` |
+| Commande | Exemple depuis `01.000.01` |
 | --- | --- |
-| `build.cmd` | `00.002.01` |
-| `build.cmd mineure` | `00.003.00` |
-| `build.cmd majeure` | `01.000.00` |
+| `build.cmd` | `01.000.02` |
+| `build.cmd mineure` | `01.001.00` |
+| `build.cmd majeure` | `02.000.00` |
 
 Ajoutez `-SansPublier` pour un essai complet qui s'arrête avant le commit.
 

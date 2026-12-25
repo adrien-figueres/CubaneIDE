@@ -5,7 +5,12 @@
 #define AppName "Cubane"
 #define AppExe "Cubane.exe"
 #define AppDir "..\dist\installeur\app"
-#define AppVersion GetVersionNumbersString(AppDir + "\" + AppExe)
+#define FileVersion GetVersionNumbersString(AppDir + "\" + AppExe)
+; Numéro affiché (01.000.01) : celui de Directory.Build.props, sans le suffixe « +commit » ajouté par .NET.
+#define AppVersion GetStringFileInfo(AppDir + "\" + AppExe, "ProductVersion")
+#if Pos("+", AppVersion) > 0
+  #define AppVersion Copy(AppVersion, 1, Pos("+", AppVersion) - 1)
+#endif
 
 [Setup]
 ; Identifiant fixe : ne jamais le changer, sinon les mises à jour s'installent à côté de l'ancienne version.
@@ -14,7 +19,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppName}
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#FileVersion}
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes

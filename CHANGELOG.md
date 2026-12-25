@@ -2,7 +2,7 @@
 
 La section d'une version devient le texte de sa release GitHub.
 
-## 00.002.00
+## 01.000.01
 
 Première version publiée de Cubane.
 
