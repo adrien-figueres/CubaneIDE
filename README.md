@@ -49,6 +49,10 @@ dotnet test                              # tester
 
 La documentation explique aussi comment [publier une version](docs/publier-une-version.md). Les [décisions d'architecture](docs/adr) et le [cahier des charges](CAHIER_DES_CHARGES.md) sont dans le dépôt.
 
+## Licence
+
+Cubane est gratuit, y compris au travail, mais ce n'est pas un logiciel libre. Le code est public pour que chacun puisse le lire et le compiler pour son propre usage. Le reprendre dans un autre projet, le modifier ou le redistribuer demande mon accord écrit. Les détails sont dans le fichier [LICENSE](LICENSE).
+
 ## Crédits
 
 Cubane est créé par Adrien FIGUERES. Les icônes de fichiers viennent de [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) et l'affichage des SVG repose sur [Svg.Skia](https://github.com/wieslawsoltes/Svg.Skia), tous deux sous licence MIT.

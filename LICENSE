@@ -1,0 +1,72 @@
+LICENCE PROPRIÉTAIRE DE CUBANE
+Copyright (c) 2026 Adrien FIGUERES. Tous droits réservés.
+
+Le code source de Cubane est public pour pouvoir être consulté. Ce n'est pas un
+logiciel libre ni open source : sa réutilisation est interdite.
+
+1. Objet
+
+   « Cubane » désigne le contenu de ce dépôt (code source, documentation, images,
+   nom et logo) et les programmes publiés à partir de lui, dont CubaneCloud, à
+   l'exception des composants tiers visés à l'article 5.
+
+2. Ce qui est autorisé
+
+   Toute personne peut, gratuitement :
+   a) lire le code source ;
+   b) installer et utiliser, y compris dans un cadre professionnel, les
+      programmes publiés par l'auteur ;
+   c) compiler le code source non modifié pour son propre usage.
+
+3. Ce qui est interdit
+
+   Sans l'accord écrit et préalable de l'auteur, il est interdit, en tout ou en
+   partie, à titre gratuit ou payant :
+   a) de réutiliser ou de copier le code source dans un autre projet ;
+   b) de modifier, traduire ou adapter Cubane, ou d'en tirer une œuvre dérivée ;
+   c) de publier, redistribuer, vendre, louer ou sous-licencier Cubane, sous
+      forme de code source ou de programme ;
+   d) d'utiliser le code source pour entraîner ou affiner un modèle
+      d'intelligence artificielle ;
+   e) d'utiliser le nom ou le logo de Cubane pour un autre produit, ou de
+      retirer les mentions d'auteur.
+
+4. Réserves
+
+   Cette licence ne limite pas les droits que la loi accorde sans l'accord de
+   l'auteur, ni ceux que les conditions d'utilisation de GitHub donnent à ses
+   utilisateurs pour consulter et dupliquer (« fork ») un dépôt public sur
+   GitHub. Une telle duplication ne donne aucun autre droit sur le code.
+
+5. Composants tiers
+
+   Les composants tiers restent soumis à leur propre licence, qui s'applique à
+   eux seuls. C'est le cas des icônes de Material Icon Theme (licence MIT, voir
+   src/Cubane.App/Assets/FileIcons/LICENSE) et des bibliothèques utilisées par
+   Cubane.
+
+6. Absence de garantie
+
+   Cubane est fourni « en l'état », sans garantie d'aucune sorte. Dans les
+   limites permises par la loi, l'auteur n'est pas responsable des dommages liés
+   à son utilisation.
+
+7. Fin des droits
+
+   Le non-respect de cette licence met fin aux autorisations de l'article 2.
+
+Pour demander une autorisation : https://github.com/adrien-figueres/CubaneIDE/issues
+
+--------------------------------------------------------------------------------
+
+ENGLISH SUMMARY (the French text above prevails)
+
+Copyright (c) 2026 Adrien FIGUERES. All rights reserved.
+
+This source code is public for reading only. It is not open source. You may read
+it, use the official releases free of charge, including at work, and build the
+unmodified source for your own use. Without the author's prior written
+permission, you may not reuse, copy, modify, publish, distribute, sell or
+sublicense any part of it, nor use it to train artificial intelligence models.
+Third-party components remain under their own licenses. Provided "as is", without
+warranty of any kind.
