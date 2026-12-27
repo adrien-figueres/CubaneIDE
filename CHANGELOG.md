@@ -2,7 +2,7 @@
 
 La section d'une version devient le texte de sa release GitHub.
 
-## À venir
+## 1.000.04
 
 - Nouvelle vue « Bureau » en 3D (Ctrl+Maj+D). Chaque projet est une pièce, chaque conversation récente une personne à son poste, et son écran montre ce qu'elle est en train de faire. On s'y promène à pied ou on regarde l'ensemble du dessus ; un clic sur quelqu'un mène à sa conversation.
 
