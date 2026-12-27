@@ -261,6 +261,7 @@ public partial class ProjectSessionItemViewModel(ProjectItemViewModel project, s
     public string? ProviderSessionId { get; } = providerSessionId;
     public bool HasProviderSessionId => !string.IsNullOrEmpty(ProviderSessionId);
     public string CopyProviderSessionIdHeader => $"Copier l'identifiant de reprise {(string.IsNullOrEmpty(ProviderLabel) ? "CLI" : ProviderLabel)}";
+    public DateTimeOffset Updated { get; } = updated;
     public string Age { get; } = isRunning ? "En cours" : FormatAge(updated);
     public string ProviderLabel { get; } = providerId switch { "claude-code" => "Claude Code", "codex" => "Codex", "gemini" => "Gemini", _ => providerId };
     public string Metadata => IsRunning ? "En cours" : IsUnread ? $"À lire · {Age}" : string.IsNullOrEmpty(ProviderLabel) ? Age : $"{ProviderLabel} · {Age}";
@@ -297,7 +298,7 @@ public partial class ProjectSessionItemViewModel(ProjectItemViewModel project, s
     public Avalonia.Media.IBrush AgeBrush { get; private init; } = Avalonia.Media.Brushes.SlateGray;
     public Avalonia.Media.IBrush AgeTextBrush { get; private init; } = Avalonia.Media.Brushes.White;
     public bool HasStatus => IsRunning || IsUnread;
-    public string ToolTip => $"{Title}\n{(ParentId is null ? "Conversation principale" : "Conversation enfant")} · Dernière activité : {updated.ToLocalTime():dd/MM/yyyy HH:mm}"
+    public string ToolTip => $"{Title}\n{(ParentId is null ? "Conversation principale" : "Conversation enfant")} · Dernière activité : {Updated.ToLocalTime():dd/MM/yyyy HH:mm}"
         + (AssociatedFolders.Count > 0 ? $"\nDossiers associés :\n{string.Join("\n", AssociatedFolders)}" : string.Empty)
         + (ProjectOnlyFolders is { Count: > 0 } shared ? $"\nDossiers du projet (toutes ses conversations) :\n{string.Join("\n", shared)}" : string.Empty);
     /// <summary>Dossiers du projet que la conversation n'a pas déjà parmi ses propres dossiers associés.</summary>

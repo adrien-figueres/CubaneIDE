@@ -34,7 +34,7 @@
     <Style Selector="Window.narrow TextBlock.updateshort">
       <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="Window.compact Panel.rosterhost">
+    <Style Selector="Window.compact Panel.rosterhost, Panel.rosterhost.office">
       <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="Button.subagentlink.selected /template/ ContentPresenter#PART_ContentPresenter">
@@ -121,6 +121,7 @@
     <KeyBinding Gesture="Ctrl+E" Command="{Binding ToggleCodePanelCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding ShowSideViewCommand}" CommandParameter="explorer" />
     <KeyBinding Gesture="Ctrl+Shift+G" Command="{Binding ShowSideViewCommand}" CommandParameter="agents" />
+    <KeyBinding Gesture="Ctrl+Shift+D" Command="{Binding ShowSideViewCommand}" CommandParameter="office" />
     <KeyBinding Gesture="Ctrl+Shift+Y" Command="{Binding ShowAgentActivityCommand}" />
     <KeyBinding Gesture="Ctrl+B" Command="{Binding ShowSideViewCommand}" CommandParameter="agents" />
     <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding ShowQuickPromptCommand}" />
@@ -276,6 +277,10 @@
             </MenuItem>
 <MenuItem Header="Réponses à _lire" InputGesture="Ctrl+Shift+Y" Command="{Binding ShowAgentActivityCommand}">
               <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefActivity}" /></MenuItem.Icon>
+            </MenuItem>
+<MenuItem Header="_Bureau des agents" InputGesture="Ctrl+Shift+D" Command="{Binding ShowSideViewCommand}" CommandParameter="office"
+                      ToolTip.Tip="Se promener en 3D parmi les agents, chacun à son poste dans la pièce de son projet">
+              <MenuItem.Icon><Image Classes="menuRelief" Source="{DynamicResource ReliefOffice}" /></MenuItem.Icon>
             </MenuItem>
 <MenuItem Header="Historique · jour / semaine…" InputGesture="Ctrl+Shift+R" Command="{Binding ShowRecapCommand}" CommandParameter="{x:Null}"
                       ToolTip.Tip="Ce qui a été fait avec les agents dans la journée ou la semaine, projet par projet">
@@ -447,6 +452,13 @@
               <TextBlock Text="Fil" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
+          <Button x:Name="OfficeWorkspaceButton" Classes="workspace" Classes.active="{Binding IsOfficeView}" Command="{Binding ShowSideViewCommand}" CommandParameter="office"
+                  ToolTip.Tip="Bureau des agents en 3D (Ctrl+Maj+D)" AutomationProperties.Name="Bureau des agents">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Image Classes="relief" Source="{DynamicResource ReliefOffice}" VerticalAlignment="Center" />
+              <TextBlock Text="Bureau" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
           <Button Classes="workspace" Classes.active="{Binding IsExplorerView}" Command="{Binding ShowSideViewCommand}" CommandParameter="explorer"
                   ToolTip.Tip="Explorateur (Ctrl+Maj+E)" AutomationProperties.Name="Fichiers">
             <StackPanel Orientation="Horizontal" Spacing="7">
@@ -545,7 +557,7 @@
     <Panel x:Name="WorkspaceHost" Background="{DynamicResource CubaneRailBrush}">
     <DockPanel>
     <!-- Agents qui travaillent en même temps : volet affiché automatiquement à droite (voir AgentRosterViewModel). -->
-    <Panel DockPanel.Dock="Right" Classes="rosterhost">
+    <Panel DockPanel.Dock="Right" Classes="rosterhost" Classes.office="{Binding IsOfficeView}">
       <views:AgentRosterView Width="290" DataContext="{Binding Agents.Roster}" IsVisible="{Binding IsVisible}" />
     </Panel>
     <Grid x:Name="MainGrid" ColumnDefinitions="0,300,4,420,4,*">
@@ -1034,7 +1046,10 @@
         </ScrollViewer>
       </DockPanel>
       </Panel>
-      <DockPanel x:Name="AuxiliaryWorkspace" Grid.Column="3" Grid.ColumnSpan="3" ZIndex="20" IsVisible="{Binding !IsAgentsView}" Margin="4,8,8,0">
+      <!-- Bureau des agents en 3D : la vue n'existe que pendant sa consultation (voir UpdateOffice). -->
+      <Border x:Name="OfficeHost" Grid.Column="3" Grid.ColumnSpan="3" ZIndex="20" IsVisible="{Binding IsOfficeView}" Margin="4,8,8,0"
+              ClipToBounds="True" CornerRadius="{DynamicResource CubaneOverlayCornerRadius}" />
+      <DockPanel x:Name="AuxiliaryWorkspace" Grid.Column="3" Grid.ColumnSpan="3" ZIndex="20" IsVisible="{Binding IsAuxiliaryView}" Margin="4,8,8,0">
         <Border ClipToBounds="True" Padding="16">
         <DockPanel>
         <Button DockPanel.Dock="Top" Command="{Binding ShowSideViewCommand}" CommandParameter="agents" HorizontalAlignment="Left" Classes="workspace" Margin="0,0,0,12" ><StackPanel Orientation="Horizontal" Spacing="6"><views:VectorIcon Symbol="←" /><TextBlock Text="Conversation" VerticalAlignment="Center" /></StackPanel></Button>

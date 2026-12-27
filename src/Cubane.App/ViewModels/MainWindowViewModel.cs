@@ -78,7 +78,7 @@ public partial class MainWindowViewModel : ViewModelBase
         };
         Agents.SessionsChanged += () =>
         {
-            if (IsAgentsView)
+            if (IsAgentsView || IsOfficeView)
                 RefreshProjects();
         };
         Agents.SessionRequested += FocusAgentPrompt;
@@ -383,11 +383,18 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     public const string CommandsView = "commands";
+    public const string OfficeView = "office";
+
+    /// <summary>Bureau des agents en 3D.</summary>
+    public OfficeViewModel Office => field ??= new(this);
 
     // Sans projet Android, une vue « appareils » mémorisée s'affiche comme l'explorateur, sans perdre la préférence.
     public bool IsExplorerView => SideView == ExplorerView;
     public bool IsAgentsView => SideView == AgentsView;
     public bool IsCommandsView => SideView == CommandsView;
+    public bool IsOfficeView => SideView == OfficeView;
+    /// <summary>Vue d'outil au centre, avec retour à la conversation (explorateur, commandes).</summary>
+    public bool IsAuxiliaryView => !IsAgentsView && !IsOfficeView;
     public bool IsExplorerSelected => IsSidePanelVisible && IsExplorerView;
     public bool IsAgentsSelected => IsSidePanelVisible && IsAgentsView;
     public bool IsCommandsSelected => IsSidePanelVisible && IsCommandsView;
@@ -403,11 +410,11 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (view == AgentsView)
             IsCodeExpanded = false;
-        if (view is not (AgentsView or ExplorerView or CommandsView)) return;
+        if (view is not (AgentsView or ExplorerView or CommandsView or OfficeView)) return;
         var current = SideView;
         SideView = view == current && view != AgentsView ? AgentsView : view;
         IsSidePanelVisible = true;
-        if (view == AgentsView)
+        if (view is AgentsView or OfficeView)
             RefreshProjects();
         if (view == CommandsView)
             Commands.Refresh();
@@ -439,6 +446,8 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsAgentsSelected));
         OnPropertyChanged(nameof(IsCommandsView));
         OnPropertyChanged(nameof(IsCommandsSelected));
+        OnPropertyChanged(nameof(IsOfficeView));
+        OnPropertyChanged(nameof(IsAuxiliaryView));
 
 
     }

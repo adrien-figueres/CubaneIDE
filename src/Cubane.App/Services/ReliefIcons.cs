@@ -249,6 +249,17 @@ internal static class ReliefIcons
                 dc.DrawEllipse(warm, null, p, 3.2, 3.2);
             }
         });
+        Icon("Office", dc =>
+        {
+            Face(dc, slate, "M3 3Q3 1 5 1H14Q16 1 16 3V21H3Z");
+            Face(dc, gold, "M13 9H20Q21 9 21 10V21H13Z");
+            foreach (var y in new[] { 4.5, 9, 13.5 })
+            {
+                dc.DrawRectangle(glint, null, new Rect(5.5, y, 2.6, 2.6), .5, .5);
+                dc.DrawRectangle(glint, null, new Rect(9.6, y, 2.6, 2.6), .5, .5);
+            }
+            dc.DrawRectangle(ink, null, new Rect(15.6, 15.5, 3, 5.5), .6, .6);
+        });
         Icon("Toolbox", dc =>
         {
             Detail(dc, "M8 7V3H16V7", slate, 3);

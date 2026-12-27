@@ -1,0 +1,151 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cubane.App.ViewModels"
+             xmlns:views="using:Cubane.App.Views"
+             xmlns:office="using:Cubane.App.Views.Office"
+             x:Class="Cubane.App.Views.Office.OfficeView"
+             x:DataType="vm:OfficeViewModel"
+             Focusable="True"
+             AutomationProperties.Name="Bureau des agents">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.officemuted">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.officeheading">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="Border.officeoverlay">
+      <Setter Property="Background" Value="{DynamicResource CubanePopupBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CubaneBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Button.officetool">
+      <Setter Property="Padding" Value="11,6" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="Button.officetool.active">
+      <Setter Property="Background" Value="{DynamicResource CubaneCurrentThreadBrush}" />
+    </Style>
+    <Style Selector="Button.officetool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CubaneHoverBrush}" />
+    </Style>
+    <Style Selector="Border.officestate">
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="6,1" />
+      <Setter Property="Background" Value="{DynamicResource CubaneStatusBrush}" />
+    </Style>
+    <Style Selector="Border.officestate > TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource CubaneMutedBrush}" />
+    </Style>
+    <Style Selector="Border.officestate.working"><Setter Property="Background" Value="{DynamicResource CubaneRunningStatusBrush}" /></Style>
+    <Style Selector="Border.officestate.working > TextBlock"><Setter Property="Foreground" Value="{DynamicResource CubaneRunningStatusTextBrush}" /></Style>
+    <Style Selector="Border.officestate.waiting"><Setter Property="Background" Value="{DynamicResource CubaneWarningBrush}" /></Style>
+    <Style Selector="Border.officestate.waiting > TextBlock"><Setter Property="Foreground" Value="{DynamicResource CubaneWarningTextBrush}" /></Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <office:OfficeSceneControl x:Name="Scene" />
+    <!-- La surface 3D ne reçoit pas les clics : ce calque les prend pour elle. -->
+    <Border x:Name="Surface" Background="Transparent" />
+    <office:OfficeLabels x:Name="Labels" />
+
+    <Border x:Name="Toolbar" Classes="officeoverlay" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" Padding="4">
+      <WrapPanel>
+        <Button x:Name="OverviewButton" Classes="officetool" Content="Vue d'ensemble" Click="OnOverviewClick" ToolTip.Tip="Voir tout le bâtiment du dessus (V)" />
+        <Button x:Name="WalkButton" Classes="officetool" Content="À pied" Click="OnWalkClick" ToolTip.Tip="Se promener dans le bâtiment (V)" />
+        <Border Width="1" Margin="5,4" Background="{DynamicResource CubaneBorderBrush}" />
+        <Button Classes="officetool" Command="{Binding NextCommand}" IsEnabled="{Binding !IsEmpty}" Content="Agent suivant"
+                ToolTip.Tip="Aller voir l'agent suivant : au travail d'abord, puis les réponses à lire (N)" />
+      </WrapPanel>
+    </Border>
+
+    <Border x:Name="Status" Classes="officeoverlay" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Padding="12,7" MaxWidth="620" IsHitTestVisible="False">
+      <StackPanel Spacing="2">
+        <TextBlock Text="{Binding Summary}" FontSize="12.5" FontWeight="SemiBold" IsVisible="{Binding !IsEmpty}" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock Classes="officemuted" Text="{Binding HiddenText}" IsVisible="{Binding HiddenText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock x:Name="Hint" Classes="officemuted" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <Border x:Name="Notice" Classes="officeoverlay" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="22,16" MaxWidth="420" IsHitTestVisible="False" IsVisible="False">
+      <StackPanel Spacing="6">
+        <TextBlock x:Name="NoticeTitle" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
+        <TextBlock x:Name="NoticeText" Classes="officemuted" FontSize="12.5" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <!-- Fiche de la personne choisie -->
+    <Border x:Name="Card" Classes="officeoverlay" HorizontalAlignment="Right" VerticalAlignment="Top" Width="310" Margin="12" IsVisible="{Binding HasSelection}">
+      <ContentControl Content="{Binding Selected}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:OfficeWorker">
+            <DockPanel>
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="16,12,8,0">
+                <TextBlock Classes="officemuted" Text="{Binding Project}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="treeaction" Command="{Binding $parent[office:OfficeView].((vm:OfficeViewModel)DataContext).CloseCardCommand}"
+                        ToolTip.Tip="Fermer la fiche (Échap)" AutomationProperties.Name="Fermer la fiche"><views:VectorIcon Symbol="✕" Width="12" Height="12" /></Button>
+              </Grid>
+              <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="16,10,16,14">
+                <Button Classes="accent" Content="Ouvrir la conversation" Command="{Binding $parent[office:OfficeView].((vm:OfficeViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" />
+                <Button Content="Aller le voir" Command="{Binding $parent[office:OfficeView].((vm:OfficeViewModel)DataContext).VisitCommand}" CommandParameter="{Binding}" />
+              </StackPanel>
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="16,2,16,0">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
+                  <WrapPanel Margin="0,2,0,0">
+                    <Border Classes="officestate" Classes.working="{Binding IsWorking}" Classes.waiting="{Binding IsWaiting}" Margin="0,0,8,0">
+                      <TextBlock Text="{Binding StateText}" />
+                    </Border>
+                    <TextBlock Classes="officemuted" Text="{Binding Provider}" VerticalAlignment="Center" />
+                  </WrapPanel>
+
+                  <TextBlock Classes="officeheading" Text="Tâche en cours" IsVisible="{Binding HasCurrentTodo}" />
+                  <TextBlock Text="{Binding CurrentTodo}" TextWrapping="Wrap" FontSize="12" IsVisible="{Binding HasCurrentTodo}" />
+
+                  <TextBlock Classes="officeheading" Text="Consigne" IsVisible="{Binding HasTask}" />
+                  <TextBlock Text="{Binding Task}" TextWrapping="Wrap" MaxLines="6" TextTrimming="CharacterEllipsis" FontSize="12" IsVisible="{Binding HasTask}" />
+
+                  <TextBlock Classes="officeheading" Text="Sous-agents" IsVisible="{Binding HasHelpers}" />
+                  <ItemsControl ItemsSource="{Binding Helpers}" IsVisible="{Binding HasHelpers}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:OfficeHelper">
+                        <Button Classes="officetool" Padding="8,5" Margin="-8,1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                Command="{Binding $parent[office:OfficeView].((vm:OfficeViewModel)DataContext).OpenHelperCommand}" CommandParameter="{Binding}"
+                                ToolTip.Tip="Ouvrir la conversation de ce sous-agent">
+                          <StackPanel>
+                            <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="officemuted" Text="{Binding LastAction}" TextTrimming="CharacterEllipsis"
+                                       IsVisible="{Binding LastAction, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <TextBlock Classes="officeheading" Text="Dernières actions" IsVisible="{Binding HasRecentActions}" />
+                  <ItemsControl ItemsSource="{Binding RecentActions}" IsVisible="{Binding HasRecentActions}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding}" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,1" ToolTip.Tip="{Binding}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="officemuted" Text="{Binding NoDetailsText}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="{Binding HasNoDetails}" />
+                </StackPanel>
+              </ScrollViewer>
+            </DockPanel>
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Border>
+  </Panel>
+</UserControl>

@@ -393,7 +393,7 @@ internal static class Program
                     }
                     var toolbarIcons = window.GetVisualDescendants().OfType<CubaneTitleBar>().Single()
                         .GetVisualDescendants().OfType<Image>().Where(i => i.Classes.Contains("relief")).ToArray();
-                    Check(toolbarIcons.Length == 8 && toolbarIcons.All(i => i.Source is DrawingImage && i.Bounds.Width >= 18),
+                    Check(toolbarIcons.Length == 9 && toolbarIcons.All(i => i.Source is DrawingImage && i.Bounds.Width >= 18),
                         $"Icônes de navigation en relief : {theme}, {width}");
                     var markers = sidebar.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Ellipse>()
                         .Where(e => e.Classes.Contains("completion") && e.IsVisible).ToArray();

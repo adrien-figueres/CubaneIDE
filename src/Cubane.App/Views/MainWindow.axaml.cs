@@ -239,6 +239,8 @@ public partial class MainWindow : Window
     {
         if (e.PropertyName is nameof(MainWindowViewModel.IsCodePanelVisible) or nameof(MainWindowViewModel.IsCodeExpanded) or nameof(MainWindowViewModel.SideView))
             UpdateAgentColumn();
+        if (e.PropertyName == nameof(MainWindowViewModel.SideView))
+            UpdateOffice();
         if (e.PropertyName == nameof(MainWindowViewModel.ActiveDocument) && _vm?.ActiveDocument is not null)
         {
             _vm.SideView = MainWindowViewModel.AgentsView;
@@ -256,6 +258,14 @@ public partial class MainWindow : Window
             if (_vm!.IsTerminalVisible && _vm.IsTerminalTab)
                 _terminalView?.FocusInput();
         }
+    }
+
+    // La scène 3D occupe la carte graphique : elle est créée à l'ouverture du bureau et libérée à sa fermeture.
+    private void UpdateOffice()
+    {
+        var shown = _vm?.IsOfficeView == true;
+        if (shown && OfficeHost.Child is null) OfficeHost.Child = new Office.OfficeView { DataContext = _vm!.Office };
+        else if (!shown) OfficeHost.Child = null;
     }
 
     private TerminalView? _terminalView;
