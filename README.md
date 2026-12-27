@@ -21,6 +21,16 @@ Cubane est un environnement de développement gratuit, construit autour des agen
 
 Cubane fonctionne avec Claude Code et Codex. Plusieurs agents peuvent travailler en même temps, et les conversations sont rangées par projet.
 
+### Le mode Bureau
+
+Le mode Bureau montre les agents dans un bâtiment en 3D. Chaque projet est une pièce et chaque conversation récente une personne à son poste. On voit d'un coup d'œil qui travaille et qui attend qu'on lise sa réponse.
+
+![Vue d'ensemble du Bureau, avec une pièce par projet et l'état de chaque agent](docs/images/bureau.png)
+
+On peut aussi s'y promener à pied. L'écran de chaque agent affiche sa tâche et ses dernières actions, et un clic sur lui ouvre une fiche qui mène à sa conversation. Le Bureau s'ouvre depuis la barre du haut ou avec Ctrl+Maj+D.
+
+![Un agent à son poste, avec sa fiche ouverte à droite](docs/images/bureau-poste.png)
+
 Les projets et l'historique restent sur votre machine, et les agents utilisent votre propre compte. Il existe aussi [CubaneCloud](src/Cubane.Cloud/README.md), encore en chantier, qui permet de suivre ses agents depuis un navigateur.
 
 ## Installer
